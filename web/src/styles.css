@@ -1106,3 +1106,27 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .cat-courses { width: 100%; border-collapse: collapse; font-size: var(--fs-small); margin-bottom: var(--sp-2); }
 .cat-courses th, .cat-courses td { text-align: left; vertical-align: top; padding: 5px 6px; border-bottom: 1px solid var(--line); }
 .cat-courses th { color: var(--muted); font-weight: 500; }
+
+/* ---------- Earth's history timeline (bottom) ---------- */
+.history {
+  position: absolute; left: 50%; bottom: var(--sp-3); transform: translateX(-50%); z-index: 6;
+  width: min(760px, calc(100% - 140px)); display: flex; align-items: center; gap: var(--sp-2);
+  padding: 6px var(--sp-3); background: var(--glass); border: 1px solid var(--line); border-radius: var(--r-3); backdrop-filter: blur(8px);
+}
+.history-play {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--panel-2);
+  color: var(--text); cursor: pointer; font-size: 12px; line-height: 1;
+}
+.history-play:hover { background: var(--panel-3); }
+.history-range { flex: 1; min-width: 60px; accent-color: var(--accent); cursor: pointer; }
+.history-edge { flex: none; font-size: var(--fs-micro); color: var(--muted); }
+.history-now { flex: none; display: grid; line-height: 1.1; min-width: 92px; text-align: right; }
+.history-now b { font-size: var(--fs-title); }
+.history-count { font-size: var(--fs-micro); color: var(--muted); }
+.app:has(.history) .inv-strip { bottom: 72px; }
+.app:has(.history) .maplibregl-ctrl-bottom-left,
+.app:has(.history) .maplibregl-ctrl-bottom-right { bottom: 176px; }
+@media (max-width: 700px) {
+  .history { width: calc(100% - 24px); }
+  .history-edge { display: none; }
+}

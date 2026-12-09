@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import { IconClose } from './icons';
-import { CATEGORY_COLOR, CATEGORY_LABEL, fmtEventDate } from '../lib';
+import { CATEGORY_COLOR, CATEGORY_LABEL } from '../lib';
 import type { SarEvent } from '../types';
 import { MAARIF } from '../content/maarif';
 import { getLang, onLangChange } from '../i18n';
@@ -9,13 +9,11 @@ const TECHNIQUE: Record<SarEvent['technique'], string> = { insar: 'Ground motion
 
 function InvestigationCard({ e, onSelect }: { e: SarEvent; onSelect: (id: string) => void }) {
   return (
-    <button type="button" className="inv-card" onClick={() => onSelect(e.id)}>
+    <button type="button" className="inv-card" onClick={() => onSelect(e.id)} aria-label={CATEGORY_LABEL[e.category]}>
       <span className="inv-kicker">
         <span className="dot" style={{ background: CATEGORY_COLOR[e.category] }} />
         {CATEGORY_LABEL[e.category]}
-        <span className="mono faint">{e.date ? fmtEventDate(e) : 'date pending'}</span>
       </span>
-      <span className="inv-title">{e.title}</span>
       {MAARIF[e.category] ? (
         <span className="inv-sub" data-no-i18n>
           {MAARIF[e.category]!.question[getLang()]}

@@ -3,7 +3,7 @@ import { CATEGORY_COLOR } from '../lib';
 import { FONT } from './style';
 
 export function addMarkers(map: MlMap) {
-  map.addSource('ctx', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 38, clusterMaxZoom: 6 });
+  map.addSource('ctx', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: false }); // no number bubbles: every event is its own dot (simpler for first-time users)
   map.addSource('sar', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   const catColor: any = ['match', ['get', 'category'], ...Object.entries(CATEGORY_COLOR).flat(), '#9aa3ad'];
   // Everything gets a dark fill/outline so it reads on bright satellite imagery.

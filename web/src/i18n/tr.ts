@@ -7,6 +7,11 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   // ---- App shell and top bar
   'Earth change explorer': 'Dünya’daki değişimleri keşfet',
   'More tools': 'Daha fazla araç',
+  "Earth's history timeline": 'Dünyanın tarihi zaman çizelgesi',
+  'Pause': 'Durdur',
+  'Play history': 'Tarihi oynat',
+  'events so far': 'olay',
+  'Show events up to year': 'Bu yıla kadarki olayları göster',
   'Fewer tools': 'Daha az araç',
   'Hide extra tools': 'Ek araçları gizle',
   'Show extra tools: filters, satellite layers, SAR lens, coverage probe': 'Ek araçları göster: filtreler, uydu katmanları, SAR merceği, kapsama sondası',

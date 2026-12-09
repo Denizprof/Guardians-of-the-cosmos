@@ -9,6 +9,7 @@ import ContextPanel from './components/ContextPanel';
 import InspectPanel from './components/InspectPanel';
 import type { Box } from './inspect';
 import CategoryExplorer from './components/CategoryExplorer';
+import HistoryTimeline from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
 import { IconAsk, IconFilters, IconInfo, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './components/icons';
@@ -923,6 +924,7 @@ export default function App() {
       )}
 
       {!panelOpen && <InvestigationStrip events={events} onSelect={openCategory} />}
+      {!panelOpen && <HistoryTimeline min={1900} max={new Date().getUTCFullYear()} years={years} count={mapContext.length} onYears={setYears} />}
 
       {selected ? (
         <EventPanel
