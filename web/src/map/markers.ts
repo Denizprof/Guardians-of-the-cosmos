@@ -1,5 +1,8 @@
 import type { Map as MlMap } from 'maplibre-gl';
-import { CATEGORY_COLOR } from '../lib';
+import { CATEGORY_COLOR, MAP_KEY } from '../lib';
+
+export const HEAT_IDS = MAP_KEY.map((c) => `heat-${c}`);
+const hexRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 import { FONT } from './style';
 
 export function addMarkers(map: MlMap) {
@@ -16,14 +19,26 @@ export function addMarkers(map: MlMap) {
     layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 11, 'text-font': FONT, 'text-allow-overlap': true },
     paint: { 'text-color': '#f1f3f5' },
   });
-  // Soft glow in the event's colour, so regions with many events light up (an earthquake belt glows orange).
-  map.addLayer({
-    id: 'ctx-glow', type: 'circle', source: 'ctx', filter: ['!', ['has', 'point_count']],
-    paint: { 'circle-color': catColor, 'circle-opacity': 0.28, 'circle-blur': 1, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 10, 6, 22] },
-  });
+  // Affected regions: one heatmap per event type, in that type's colour. Where events crowd together the
+  // area glows; earthquakes weigh by magnitude. Individual dots appear only when zoomed in (to click one).
+  for (const cat of MAP_KEY) {
+    const [r, g, b] = hexRgb(CATEGORY_COLOR[cat]);
+    map.addLayer({
+      id: `heat-${cat}`, type: 'heatmap', source: 'ctx', maxzoom: 9, filter: ['==', ['get', 'category'], cat],
+      paint: {
+        'heatmap-weight': cat === 'earthquake' ? ['interpolate', ['linear'], ['get', 'mag'], 6, 0.35, 7, 0.7, 9, 1.6] : 0.6,
+        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 6, 1.6],
+        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 1, 14, 4, 30, 8, 60],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'],
+          0, `rgba(${r},${g},${b},0)`, 0.15, `rgba(${r},${g},${b},0.25)`, 0.5, `rgba(${r},${g},${b},0.55)`, 1, `rgba(${r},${g},${b},0.85)`],
+        'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.9, 9, 0.35],
+      },
+    });
+  }
   map.addLayer({
     id: 'ctx-points', type: 'circle', source: 'ctx', filter: ['!', ['has', 'point_count']],
-    paint: { 'circle-color': catColor, 'circle-opacity': 0.95, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.2, 6, 5], 'circle-stroke-color': '#05070a', 'circle-stroke-width': 0.8 },
+    minzoom: 4,
+    paint: { 'circle-color': catColor, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 5, 0.95], 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 5, 1], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 3, 8, 5.5], 'circle-stroke-color': '#05070a', 'circle-stroke-width': 0.8 },
   });
   map.addLayer({
     id: 'sar-halo-casing', type: 'circle', source: 'sar',

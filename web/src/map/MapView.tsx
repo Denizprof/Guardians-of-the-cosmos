@@ -24,7 +24,7 @@ import {
   addOverlays, createLensDropPolicy, detachLayer, leaseObjectUrl, overlayUrls, reattachLayer, syncImageLayers, syncTileOverlays,
 } from './overlays';
 import type { DetachedLayer, TileOverlay } from './overlays';
-import { addMarkers, addSimLayers } from './markers';
+import { HEAT_IDS, addMarkers, addSimLayers } from './markers';
 import { circleRing } from '../sim/geo';
 import { CinemaOverlay, type CinemaState } from './cinema';
 import { drawStars } from './starfield';
@@ -469,7 +469,7 @@ function MapView(p: MapViewProps) {
         ? p.context
             .filter((e) => p.visibleCategories.has(e.category))
             // The panel looks the full record up by id, so the map only carries what it draws.
-            .map((e) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [e.lon, e.lat] }, properties: { id: e.id, category: e.category } }))
+            .map((e) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [e.lon, e.lat] }, properties: { id: e.id, category: e.category, mag: e.magnitude ?? 0 } }))
         : [],
     };
     (a.getSource('sar') as GeoJSONSource).setData(sar);
@@ -482,7 +482,7 @@ function MapView(p: MapViewProps) {
     if (!loaded) return;
     const { a } = maps.current!;
     const vis = hasSelection ? 'none' : 'visible';
-    for (const id of ['ctx-clusters', 'ctx-count', 'ctx-glow', 'ctx-points', 'sar-labels']) a.setLayoutProperty(id, 'visibility', vis);
+    for (const id of ['ctx-clusters', 'ctx-count', 'ctx-points', 'sar-labels', ...HEAT_IDS]) a.setLayoutProperty(id, 'visibility', vis);
   }, [loaded, hasSelection]);
 
   // ---- Inspect area: the box the side panel is about, and a crosshair while the tool is on
