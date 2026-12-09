@@ -8,6 +8,7 @@ import AssistantSidePanel from './components/AssistantSidePanel';
 import ContextPanel from './components/ContextPanel';
 import InspectPanel from './components/InspectPanel';
 import type { Box } from './inspect';
+import CategoryExplorer from './components/CategoryExplorer';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
 import { IconAsk, IconFilters, IconInfo, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './components/icons';
@@ -43,7 +44,7 @@ const NO_PINS: Pin[] = [];
 const ALL_CATS: Category[] = GROUPS.flatMap((g) => g.categories);
 
 /** What the on-demand side panel shows when no investigation is open. */
-type PanelView = 'none' | 'about' | 'probe' | 'context' | 'assistant' | 'inspect' | 'sim';
+type PanelView = 'none' | 'about' | 'probe' | 'context' | 'assistant' | 'inspect' | 'sim' | 'category';
 type Popover = null | 'investigations' | 'filters' | 'layers';
 
 export default function App() {
@@ -351,6 +352,47 @@ export default function App() {
     [clearCoverage]
   );
 
+  /** The landing cards open their type as an activity: every past event of that type, searchable. */
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const openCategory = useCallback(
+    (id: string) => {
+      selectEvent(null);
+      clearCoverage();
+      setCtxSel(null);
+      setCategoryId(id);
+      setPanelView('category');
+      setPanelCollapsed(false);
+      setPopover(null);
+    },
+    [selectEvent, clearCoverage]
+  );
+  const openCatalogEvent = useCallback((ev: ContextEvent) => {
+    setCtxSel(ev);
+    setPanelView('context');
+    setPanelCollapsed(false);
+    setFlyTo({ lon: ev.lon, lat: ev.lat, zoom: 6, nonce: Date.now() });
+  }, []);
+  const categoryEvent = events.find((e) => e.id === categoryId) ?? null;
+
+  /** Simple mode (default): only the tools a first-time student needs. "More tools" reveals the rest. */
+  const [advanced, setAdvanced] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('gsar-advanced') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleAdvanced = useCallback(() => {
+    setAdvanced((v) => {
+      try {
+        window.localStorage.setItem('gsar-advanced', v ? '0' : '1');
+      } catch {
+        // not persisted
+      }
+      return !v;
+    });
+  }, []);
+
   const panelOpen = !!selected || panelView !== 'none';
 
   // Focus management (keyboard / screen-reader users): when the side panel opens or switches to new content,
@@ -525,6 +567,7 @@ export default function App() {
   }, [frontOpen]);
   /** Start the interactive tutorial on a clean tool: nothing open, so its first steps make sense. */
   const startTutorial = useCallback(() => {
+    setAdvanced(true); // the tutorial visits every tool
     markIntroSeen();
     selectEvent(null);
     closePanel();
@@ -626,6 +669,8 @@ export default function App() {
             <IconInvestigations />
             <span className="tool-label">Investigations</span>
           </button>
+          {advanced && (
+            <>
           <button className="tool" aria-expanded={popover === 'filters'} onClick={() => toggle('filters')} title="Categories, event catalogs and years" aria-label="Filters">
             <IconFilters />
             <span className="tool-label">Filters</span>
@@ -657,6 +702,8 @@ export default function App() {
               <IconInspect />
               <span className="tool-label">Inspect area</span>
             </button>
+          )}
+            </>
           )}
           <button
             className="tool"
@@ -702,6 +749,10 @@ export default function App() {
           >
             <IconInfo />
             <span className="tool-label">About</span>
+          </button>
+          <button className="tool" aria-pressed={advanced} onClick={toggleAdvanced} title={advanced ? 'Hide extra tools' : 'Show extra tools: filters, satellite layers, SAR lens, coverage probe'} aria-label={advanced ? 'Fewer tools' : 'More tools'}>
+            <span aria-hidden="true">{advanced ? '−' : '+'}</span>
+            <span className="tool-label">{advanced ? 'Fewer tools' : 'More tools'}</span>
           </button>
           <LangSwitch />
         </div>
@@ -871,7 +922,7 @@ export default function App() {
         />
       )}
 
-      {!panelOpen && <InvestigationStrip events={events} onSelect={selectEvent} />}
+      {!panelOpen && <InvestigationStrip events={events} onSelect={openCategory} />}
 
       {selected ? (
         <EventPanel
@@ -919,6 +970,8 @@ export default function App() {
           onHelp={setHelpTopic}
           tryExample={tryExample}
         />
+      ) : panelView === 'category' && categoryEvent ? (
+        <CategoryExplorer key={categoryEvent.category} event={categoryEvent} context={context} onOpenInvestigation={selectEvent} onOpenEvent={openCatalogEvent} onClose={closePanel} />
       ) : panelView === 'assistant' ? (
         <AssistantSidePanel mapView={mapView} collapsed={panelCollapsed} onToggleCollapsed={toggleCollapsed} onClose={closePanel} />
       ) : panelView === 'about' || panelView === 'probe' ? (

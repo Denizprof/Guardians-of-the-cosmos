@@ -17,9 +17,10 @@ function initialLang(): Lang {
     const saved = window.localStorage.getItem(KEY);
     if (saved === 'tr' || saved === 'en') return saved;
   } catch {
-    // storage blocked: fall back to English
+    // storage blocked: use the default
   }
-  return 'en';
+  // Turkish is the site's main language (school use); English stays one click away.
+  return 'tr';
 }
 
 let current: Lang = typeof window === 'undefined' ? 'en' : initialLang();

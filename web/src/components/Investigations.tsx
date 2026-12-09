@@ -1,7 +1,9 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { IconClose } from './icons';
 import { CATEGORY_COLOR, CATEGORY_LABEL, fmtEventDate } from '../lib';
 import type { SarEvent } from '../types';
+import { MAARIF } from '../content/maarif';
+import { getLang, onLangChange } from '../i18n';
 
 const TECHNIQUE: Record<SarEvent['technique'], string> = { insar: 'Ground motion', backscatter: 'Surface change', timeseries: 'Time series' };
 
@@ -14,18 +16,26 @@ function InvestigationCard({ e, onSelect }: { e: SarEvent; onSelect: (id: string
         <span className="mono faint">{e.date ? fmtEventDate(e) : 'date pending'}</span>
       </span>
       <span className="inv-title">{e.title}</span>
-      <span className="inv-sub">
-        {TECHNIQUE[e.technique]} · {e.layers.length} NISAR layers
-      </span>
+      {MAARIF[e.category] ? (
+        <span className="inv-sub" data-no-i18n>
+          {MAARIF[e.category]!.question[getLang()]}
+        </span>
+      ) : (
+        <span className="inv-sub">
+          {TECHNIQUE[e.technique]} · {e.layers.length} NISAR layers
+        </span>
+      )}
     </button>
   );
 }
 
 /** Landing strip: the curated investigations, one tap away, without a permanent panel. */
 export const InvestigationStrip = memo(function InvestigationStrip({ events, onSelect }: { events: SarEvent[]; onSelect: (id: string) => void }) {
+  const [lang, setLang] = useState(getLang());
+  useEffect(() => onLangChange(setLang), []);
   if (!events.length) return null;
   return (
-    <nav className="inv-strip" aria-label="Investigations">
+    <nav className="inv-strip" key={lang} aria-label="Investigations">
       {events.map((e) => (
         <InvestigationCard key={e.id} e={e} onSelect={onSelect} />
       ))}

@@ -59,6 +59,7 @@ describe('map labels', () => {
 describe('page translation', () => {
   it('switches rendered text to Turkish and restores the English exactly', async () => {
     document.body.innerHTML = '<div id="t"><button aria-label="Close panel">Investigations</button><span data-no-i18n>Investigations</span></div>';
+    setLang('en');
     startDomTranslation(document.body);
     expect(getLang()).toBe('en');
     setLang('tr');

@@ -1076,3 +1076,33 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
   .tut-title { font-size: var(--fs-lead); }
   .tut-text { font-size: var(--fs-body); }
 }
+
+/* ---------- category explorer: an investigation type as a learning activity ---------- */
+.cat-body { padding: var(--sp-3) var(--sp-4) var(--sp-4); display: grid; grid-template-columns: minmax(0, 1fr); overflow-x: hidden; gap: var(--sp-4); align-content: start; }
+.cat-featured {
+  min-width: 0; display: grid; gap: 2px; text-align: left; padding: 10px var(--sp-3) 11px; cursor: pointer; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--r-3);
+}
+.cat-featured:hover { border-color: var(--line-3); background: var(--panel-3); }
+.cat-featured .inv-title { font-weight: 600; }
+.cat-section h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-body); font-weight: 600; }
+.cat-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; color: var(--text-2, var(--text)); }
+.cat-search {
+  width: 100%; min-height: var(--ctl); padding: 0 var(--sp-3); margin-bottom: var(--sp-2);
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); border-radius: var(--r-2); font: inherit;
+}
+.cat-search:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.cat-list { list-style: none; margin: var(--sp-2) 0; padding: 0; display: grid; gap: 2px; }
+.cat-row {
+  width: 100%; display: grid; gap: 1px; text-align: left; padding: 7px var(--sp-2); cursor: pointer; color: var(--text);
+  background: transparent; border: 1px solid transparent; border-radius: var(--r-2);
+}
+.cat-row:hover { background: var(--panel-2); border-color: var(--line); }
+.cat-row .inv-title { font-size: var(--fs-small); line-height: 1.3; }
+.cat-meta { font-size: var(--fs-micro); }
+.cat-tags { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--sp-3); margin: 0 0 var(--sp-3); font-size: var(--fs-small); }
+.cat-tags dt { color: var(--muted); }
+.cat-tags dd { margin: 0; }
+.cat-courses { width: 100%; border-collapse: collapse; font-size: var(--fs-small); margin-bottom: var(--sp-2); }
+.cat-courses th, .cat-courses td { text-align: left; vertical-align: top; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+.cat-courses th { color: var(--muted); font-weight: 500; }

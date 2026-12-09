@@ -5,7 +5,12 @@
 // No prototype: a lookup such as TR['constructor'] must miss, not return an inherited Object member.
 export const TR: Record<string, string> = Object.assign(Object.create(null) as Record<string, string>, {
   // ---- App shell and top bar
-  'Earth change explorer': 'Dünya değişim gezgini',
+  'Earth change explorer': 'Dünya’daki değişimleri keşfet',
+  'More tools': 'Daha fazla araç',
+  'Fewer tools': 'Daha az araç',
+  'Hide extra tools': 'Ek araçları gizle',
+  'Show extra tools: filters, satellite layers, SAR lens, coverage probe': 'Ek araçları göster: filtreler, uydu katmanları, SAR merceği, kapsama sondası',
+  'Tap a card to start': 'Başlamak için bir karta dokun',
   'Investigations': 'Araştırmalar',
   'Filters': 'Filtreler',
   'Satellite layers': 'Uydu katmanları',
