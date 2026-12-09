@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CATEGORY_COLOR, CATEGORY_LABEL, MAP_KEY } from '../lib';
 
 interface Props {
   min: number;
@@ -61,6 +62,14 @@ export default function HistoryTimeline({ min, max, years, count, onYears }: Pro
           {count.toLocaleString()} <span>events so far</span>
         </span>
       </span>
+      <ul className="history-key" aria-label="Colour key">
+        {MAP_KEY.map((c) => (
+          <li key={c}>
+            <span className="dot" style={{ background: CATEGORY_COLOR[c] }} />
+            {CATEGORY_LABEL[c]}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

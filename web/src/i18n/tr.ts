@@ -7,6 +7,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   // ---- App shell and top bar
   'Earth change explorer': 'Dünya’daki değişimleri keşfet',
   'More tools': 'Daha fazla araç',
+  'Colour key': 'Renk açıklaması',
   "Earth's history timeline": 'Dünyanın tarihi zaman çizelgesi',
   'Pause': 'Durdur',
   'Play history': 'Tarihi oynat',

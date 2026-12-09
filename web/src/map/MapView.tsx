@@ -482,7 +482,7 @@ function MapView(p: MapViewProps) {
     if (!loaded) return;
     const { a } = maps.current!;
     const vis = hasSelection ? 'none' : 'visible';
-    for (const id of ['ctx-clusters', 'ctx-count', 'ctx-points', 'sar-labels']) a.setLayoutProperty(id, 'visibility', vis);
+    for (const id of ['ctx-clusters', 'ctx-count', 'ctx-glow', 'ctx-points', 'sar-labels']) a.setLayoutProperty(id, 'visibility', vis);
   }, [loaded, hasSelection]);
 
   // ---- Inspect area: the box the side panel is about, and a crosshair while the tool is on

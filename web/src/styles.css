@@ -1130,3 +1130,10 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
   .history { width: calc(100% - 24px); }
   .history-edge { display: none; }
 }
+.history { flex-wrap: wrap; }
+.history-key { flex: 1 0 100%; list-style: none; margin: 0; padding: 2px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; font-size: var(--fs-micro); color: var(--muted); }
+.history-key li { display: flex; align-items: center; gap: 5px; }
+.history-key .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+.app:has(.history) .inv-strip { bottom: 96px; }
+.app:has(.history) .maplibregl-ctrl-bottom-left,
+.app:has(.history) .maplibregl-ctrl-bottom-right { bottom: 200px; }

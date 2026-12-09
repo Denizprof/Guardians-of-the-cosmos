@@ -26,9 +26,20 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 export const CATEGORY_GROUP = Object.fromEntries(GROUPS.flatMap((g) => g.categories.map((c) => [c, g.id]))) as Record<Category, CategoryGroup>;
 
 /** One accent colour per group, shared by all its categories. */
-export const CATEGORY_COLOR = Object.fromEntries(
-  GROUPS.flatMap((g) => g.categories.map((c) => [c, g.color]))
-) as Record<Category, string>;
+export const CATEGORY_COLOR = {
+  ...(Object.fromEntries(GROUPS.flatMap((g) => g.categories.map((c) => [c, g.color]))) as Record<Category, string>),
+  // the types with real events on the globe each get their own colour, so a student can tell them apart
+  earthquake: '#ff7a1a',
+  volcano: '#ff2d2d',
+  tsunami: '#22d3ee',
+  landslide: '#c68642',
+  wildfire: '#ffd400',
+  deforestation: '#3ecf5a',
+  flood: '#3f7dff',
+} as Record<Category, string>;
+
+/** Colour key shown under the history timeline. */
+export const MAP_KEY: Category[] = ['earthquake', 'volcano', 'tsunami', 'flood', 'wildfire', 'landslide', 'deforestation'];
 
 export const EVIDENCE_LABEL: Record<EvidenceClass, string> = {
   observation: 'Satellite observation',

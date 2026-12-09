@@ -16,9 +16,14 @@ export function addMarkers(map: MlMap) {
     layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 11, 'text-font': FONT, 'text-allow-overlap': true },
     paint: { 'text-color': '#f1f3f5' },
   });
+  // Soft glow in the event's colour, so regions with many events light up (an earthquake belt glows orange).
+  map.addLayer({
+    id: 'ctx-glow', type: 'circle', source: 'ctx', filter: ['!', ['has', 'point_count']],
+    paint: { 'circle-color': catColor, 'circle-opacity': 0.28, 'circle-blur': 1, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 10, 6, 22] },
+  });
   map.addLayer({
     id: 'ctx-points', type: 'circle', source: 'ctx', filter: ['!', ['has', 'point_count']],
-    paint: { 'circle-color': catColor, 'circle-opacity': 0.95, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.2, 6, 5], 'circle-stroke-color': '#05070a', 'circle-stroke-width': 1.5 },
+    paint: { 'circle-color': catColor, 'circle-opacity': 0.95, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.2, 6, 5], 'circle-stroke-color': '#05070a', 'circle-stroke-width': 0.8 },
   });
   map.addLayer({
     id: 'sar-halo-casing', type: 'circle', source: 'sar',
