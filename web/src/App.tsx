@@ -22,7 +22,7 @@ import { zoneRadiusAt } from './sim/time';
 import { depthToDataUrl, frameAt } from './sim/floodRender';
 import { cinemaFor } from './map/cinema';
 import type { SimOverlay } from './map/MapView';
-import { InvestigationStrip, InvestigationsMenu } from './components/Investigations';
+import { InvestigationsMenu } from './components/Investigations';
 import { readHash } from './app/readHash';
 import { markIntroSeen, shouldShowIntro } from './app/introSeen';
 import Welcome from './components/Welcome';
@@ -922,7 +922,7 @@ export default function App() {
         </div>
       )}
 
-      {popover === 'investigations' && <InvestigationsMenu events={events} selectedId={selectedId} onSelect={selectEvent} onClose={closePopover} />}
+      {popover === 'investigations' && <InvestigationsMenu events={events} selectedId={selectedId} onSelect={openCategory} onClose={closePopover} />}
       {popover === 'layers' && <LayersPanel layers={catalogLayers} state={layerState} level={level} onChange={onLayerChange} onClose={closePopover} error={layersError} />}
       {popover === 'filters' && (
         <Filters
@@ -945,11 +945,7 @@ export default function App() {
         />
       )}
 
-      {!panelOpen && <InvestigationStrip events={events} onSelect={openCategory} />}
       {!panelOpen && <HistoryTimeline date={historyDate} onDate={setHistoryDate} />}
-      <p className="map-credit" data-no-i18n>
-        © Esri, Maxar · EOX Sentinel-2 cloudless 2024 · © OpenStreetMap, OpenMapTiles · NASA{historyDate ? ' GIBS MODIS' : ''}
-      </p>
 
       {selected ? (
         <EventPanel
