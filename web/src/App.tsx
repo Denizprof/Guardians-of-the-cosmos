@@ -8,7 +8,7 @@ import AssistantSidePanel from './components/AssistantSidePanel';
 import ContextPanel from './components/ContextPanel';
 import InspectPanel from './components/InspectPanel';
 import type { Box } from './inspect';
-import CategoryExplorer from './components/CategoryExplorer';
+import CategoryExplorer, { CATALOG_FOR } from './components/CategoryExplorer';
 import HistoryTimeline from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
@@ -361,11 +361,14 @@ export default function App() {
       clearCoverage();
       setCtxSel(null);
       setCategoryId(id);
+      const cat = events.find((e) => e.id === id)?.category;
+      const cid = cat ? CATALOG_FOR[cat] : undefined;
+      if (cid && !activeCatalogs.has(cid)) onToggleCatalog(cid);
       setPanelView('category');
       setPanelCollapsed(false);
       setPopover(null);
     },
-    [selectEvent, clearCoverage]
+    [selectEvent, clearCoverage, events, activeCatalogs, onToggleCatalog]
   );
   const openCatalogEvent = useCallback((ev: ContextEvent) => {
     setCtxSel(ev);
@@ -790,6 +793,7 @@ export default function App() {
         onMapError={onMapError}
         onViewChange={setMapView}
         sim={selected ? null : simOverlay}
+        highlight={panelView === 'category' && categoryEvent ? categoryEvent.category : panelView === 'context' && ctxSel ? ctxSel.category : null}
       />
 
       {mapErrors.size > 0 && (

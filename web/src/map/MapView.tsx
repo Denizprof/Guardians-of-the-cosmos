@@ -85,6 +85,8 @@ export interface MapViewProps {
   onViewChange?: (view: { center: [number, number]; zoom: number; bbox: [number, number, number, number] }) => void;
   /** Planetary Simulation Lab: the active scenario's zones at the current simulation time, plus compared scenarios. */
   sim?: SimOverlay | null;
+  /** The event type to light up on the globe (chosen card or event). Null: plain globe, no event overlay. */
+  highlight?: Category | null;
 }
 
 export interface SimOverlay {
@@ -482,7 +484,7 @@ function MapView(p: MapViewProps) {
     if (!loaded) return;
     const { a } = maps.current!;
     const vis = hasSelection ? 'none' : 'visible';
-    for (const id of ['ctx-clusters', 'ctx-count', 'ctx-points', 'sar-labels', ...HEAT_IDS]) a.setLayoutProperty(id, 'visibility', vis);
+    for (const id of ['sar-labels']) a.setLayoutProperty(id, 'visibility', vis);
   }, [loaded, hasSelection]);
 
   // ---- Inspect area: the box the side panel is about, and a crosshair while the tool is on
@@ -539,6 +541,16 @@ function MapView(p: MapViewProps) {
     set('sim-compare', { type: 'FeatureCollection', features: sim.compare.map((c) => poly(c.lat, c.lon, c.radiusKm, { label: c.label })) });
     set('sim-point', { type: 'Feature', geometry: { type: 'Point', coordinates: [sim.lon, sim.lat] }, properties: {} } as unknown as GeoJSON.FeatureCollection);
   }, [loaded, p.sim]);
+  // ---- highlight: the globe stays plain until a type is chosen; then that type's regions glow and its dots show
+  const highlight = p.highlight ?? null;
+  useEffect(() => {
+    if (!loaded) return;
+    const { a } = maps.current!;
+    for (const id of HEAT_IDS) a.setLayoutProperty(id, 'visibility', !hasSelection && highlight && id === `heat-${highlight}` ? 'visible' : 'none');
+    for (const id of ['ctx-clusters', 'ctx-count']) a.setLayoutProperty(id, 'visibility', 'none');
+    a.setLayoutProperty('ctx-points', 'visibility', !hasSelection && highlight ? 'visible' : 'none');
+    if (highlight) a.setFilter('ctx-points', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'category'], highlight]]);
+  }, [loaded, highlight, hasSelection]);
 
   // ---- focus ring: the reported event or probed point the side panel is about
   useEffect(() => {
