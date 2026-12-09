@@ -146,7 +146,7 @@ function makeMap(container: HTMLElement, reducedMotion: () => boolean): MlMap {
     style: STYLE,
     center: HOME_CENTER,
     zoom: homeZoom(),
-    attributionControl: { compact: true },
+    attributionControl: false, // credits are a small fixed line instead (.map-credit in App)
     maxPitch: 75,
     fadeDuration: 0,
     // Two terrain-enabled maps at 3x device pixels is too heavy for phones.

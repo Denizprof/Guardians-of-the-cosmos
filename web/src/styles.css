@@ -1137,3 +1137,34 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .app:has(.history) .inv-strip { bottom: 96px; }
 .app:has(.history) .maplibregl-ctrl-bottom-left,
 .app:has(.history) .maplibregl-ctrl-bottom-right { bottom: 200px; }
+
+/* ---------- "More tools" side drawer ---------- */
+.tools-drawer {
+  position: absolute; left: var(--sp-3); top: var(--under-bar); z-index: 8; width: 240px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-3); box-shadow: var(--shadow);
+  display: flex; flex-direction: column; animation: drawer-in 160ms ease-out;
+}
+@keyframes drawer-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+.tools-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--line); }
+.tools-drawer-head h2 { font-size: var(--fs-body); font-weight: 600; margin: 0; }
+.tools-drawer-body { display: grid; gap: 4px; padding: var(--sp-2); }
+.tools-drawer-body .tool { width: 100% !important; padding: 0 var(--sp-3) !important; justify-content: flex-start; gap: var(--sp-2); padding: 0 var(--sp-3); }
+.tools-drawer-body .tool .tool-label { display: inline !important; }
+.app:has(.tools-drawer) .maplibregl-ctrl-top-left { display: none; }
+@media (max-width: 700px) { .tools-drawer { width: calc(100% - 24px); } }
+.map-credit {
+  position: absolute; right: 6px; bottom: 2px; z-index: 4; margin: 0; pointer-events: none;
+  font-size: 9px; line-height: 1.2; color: rgba(255, 255, 255, 0.55); text-shadow: 0 0 3px #000; max-width: 60%; text-align: right;
+}
+.history-step {
+  flex: none; min-width: 28px; height: 28px; padding: 0 6px; border-radius: var(--r-2); border: 1px solid var(--line-2);
+  background: var(--panel-2); color: var(--text); cursor: pointer; font-size: 13px;
+}
+.history-step:hover { background: var(--panel-3); }
+.history-date { flex: none; height: 28px; padding: 0 6px; border-radius: var(--r-2); border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); color-scheme: dark; }
+.history-note { flex: 1 0 100%; text-align: center; font-size: var(--fs-micro); color: var(--muted); }
+.history-today { font-size: var(--fs-micro); }
+.app:has(.history) .inv-strip { bottom: 108px; }
+.app:has(.history) .maplibregl-ctrl-bottom-left,
+.app:has(.history) .maplibregl-ctrl-bottom-right { bottom: 212px; }
+@media (max-width: 700px) { .app:has(.history) .inv-strip { bottom: 160px; } }

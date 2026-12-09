@@ -9,7 +9,7 @@ import ContextPanel from './components/ContextPanel';
 import InspectPanel from './components/InspectPanel';
 import type { Box } from './inspect';
 import CategoryExplorer, { CATALOG_FOR } from './components/CategoryExplorer';
-import HistoryTimeline from './components/HistoryTimeline';
+import HistoryTimeline, { historyOverlay } from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
 import { IconAsk, IconFilters, IconInfo, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './components/icons';
@@ -168,9 +168,14 @@ export default function App() {
       });
   }, []);
 
+  /** The day the history slider shows; null keeps today's cloud-free base map. */
+  const [historyDate, setHistoryDate] = useState<string | null>(null);
   const tileOverlays = useMemo(
-    () => catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
-    [catalogLayers, layerState]
+    () => [
+      ...(historyDate ? [historyOverlay(historyDate)] : []),
+      ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
+    ],
+    [catalogLayers, layerState, historyDate]
   );
 
   const { activeCatalogs, catalogEvents, catalogErrors, catalogRetrieved, catalogLimits, catalogCounts, onToggleCatalog } = useCatalogs();
@@ -590,7 +595,9 @@ export default function App() {
   const endTutorial = useCallback(() => setTutorialOn(false), []);
   const probed = probe !== null;
   const flyNonce = flyTo?.nonce ?? 0;
-  const layersOn = tileOverlays.length;
+  /** Layers the visitor switched on (the history picture is not one of them). */
+  const layerCount = tileOverlays.filter((o) => o.id !== 'history-truecolor').length;
+  const layersOn = layerCount;
   const assistantOpen = selected ? panelAskOpen : panelView === 'assistant';
   const tutorialState = useMemo<TutorialState>(
     () => ({ selectedId, mode, level, layersOn, lensOn, probed, flyNonce, assistantOpen }),
@@ -674,42 +681,6 @@ export default function App() {
             <IconInvestigations />
             <span className="tool-label">Investigations</span>
           </button>
-          {advanced && (
-            <>
-          <button className="tool" aria-expanded={popover === 'filters'} onClick={() => toggle('filters')} title="Categories, event catalogs and years" aria-label="Filters">
-            <IconFilters />
-            <span className="tool-label">Filters</span>
-          </button>
-          <button
-            className="tool"
-            aria-expanded={popover === 'layers'}
-            onClick={() => toggle('layers')}
-            title="Global satellite layers (NASA, ESA, partners)"
-            data-tut="layers"
-            aria-label={`Satellite layers${tileOverlays.length ? ` (${tileOverlays.length})` : ''}`}
-          >
-            <IconLayers />
-            <span className="tool-label">Satellite layers</span>
-            {tileOverlays.length > 0 && <span className="tool-count">{tileOverlays.length}</span>}
-          </button>
-          <button className="tool sar" aria-pressed={lensOn} onClick={() => (lensOn ? closeLens() : setLensOn(true))} title="A movable square that shows the same view in radar" aria-label="SAR lens" data-tut="lens">
-            <IconLens />
-            <span className="tool-label">SAR lens</span>
-          </button>
-          {!selected && (
-            <button className="tool" aria-pressed={coverageMode} onClick={() => { setInspectMode(false); setCoverageMode((v) => !v); }} title="Click the map to list real NISAR acquisitions there" aria-label="Coverage probe" data-tut="probe">
-              <IconProbe />
-              <span className="tool-label">Coverage probe</span>
-            </button>
-          )}
-          {!selected && (
-            <button className="tool" aria-pressed={inspectMode} onClick={toggleInspect} title="Drag a box on the globe to see what is known inside it" aria-label="Inspect area" data-tut="inspect">
-              <IconInspect />
-              <span className="tool-label">Inspect area</span>
-            </button>
-          )}
-            </>
-          )}
           <button
             className="tool"
             aria-pressed={!selected && panelView === 'sim'}
@@ -762,6 +733,51 @@ export default function App() {
           <LangSwitch />
         </div>
       </header>
+      {advanced && (
+        <aside className="tools-drawer" aria-label="More tools">
+          <div className="tools-drawer-head">
+            <h2>More tools</h2>
+            <button className="close" onClick={toggleAdvanced} aria-label="Close tools">
+              ×
+            </button>
+          </div>
+          <div className="tools-drawer-body" role="toolbar" aria-orientation="vertical">
+          <button className="tool" aria-expanded={popover === 'filters'} onClick={() => toggle('filters')} title="Categories, event catalogs and years" aria-label="Filters">
+            <IconFilters />
+            <span className="tool-label">Filters</span>
+          </button>
+          <button
+            className="tool"
+            aria-expanded={popover === 'layers'}
+            onClick={() => toggle('layers')}
+            title="Global satellite layers (NASA, ESA, partners)"
+            data-tut="layers"
+            aria-label={`Satellite layers${layerCount ? ` (${layerCount})` : ''}`}
+          >
+            <IconLayers />
+            <span className="tool-label">Satellite layers</span>
+            {layerCount > 0 && <span className="tool-count">{layerCount}</span>}
+          </button>
+          <button className="tool sar" aria-pressed={lensOn} onClick={() => (lensOn ? closeLens() : setLensOn(true))} title="A movable square that shows the same view in radar" aria-label="SAR lens" data-tut="lens">
+            <IconLens />
+            <span className="tool-label">SAR lens</span>
+          </button>
+          {!selected && (
+            <button className="tool" aria-pressed={coverageMode} onClick={() => { setInspectMode(false); setCoverageMode((v) => !v); }} title="Click the map to list real NISAR acquisitions there" aria-label="Coverage probe" data-tut="probe">
+              <IconProbe />
+              <span className="tool-label">Coverage probe</span>
+            </button>
+          )}
+          {!selected && (
+            <button className="tool" aria-pressed={inspectMode} onClick={toggleInspect} title="Drag a box on the globe to see what is known inside it" aria-label="Inspect area" data-tut="inspect">
+              <IconInspect />
+              <span className="tool-label">Inspect area</span>
+            </button>
+          )}
+          </div>
+        </aside>
+      )}
+
 
       <MapView
         events={events}
@@ -930,7 +946,10 @@ export default function App() {
       )}
 
       {!panelOpen && <InvestigationStrip events={events} onSelect={openCategory} />}
-      {!panelOpen && <HistoryTimeline min={1900} max={new Date().getUTCFullYear()} years={years} count={mapContext.length} onYears={setYears} />}
+      {!panelOpen && <HistoryTimeline date={historyDate} onDate={setHistoryDate} />}
+      <p className="map-credit" data-no-i18n>
+        © Esri, Maxar · EOX Sentinel-2 cloudless 2024 · © OpenStreetMap, OpenMapTiles · NASA{historyDate ? ' GIBS MODIS' : ''}
+      </p>
 
       {selected ? (
         <EventPanel
