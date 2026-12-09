@@ -377,6 +377,7 @@ export default function App() {
     setFlyTo({ lon: ev.lon, lat: ev.lat, zoom: 6, nonce: Date.now() });
   }, []);
   const categoryEvent = events.find((e) => e.id === categoryId) ?? null;
+  const glowEvent = useMemo(() => (panelView === 'context' && ctxSel ? { id: ctxSel.id, category: ctxSel.category } : null), [panelView, ctxSel]);
 
   /** Simple mode (default): only the tools a first-time student needs. "More tools" reveals the rest. */
   const [advanced, setAdvanced] = useState<boolean>(() => {
@@ -794,6 +795,7 @@ export default function App() {
         onViewChange={setMapView}
         sim={selected ? null : simOverlay}
         highlight={panelView === 'category' && categoryEvent ? categoryEvent.category : panelView === 'context' && ctxSel ? ctxSel.category : null}
+        glow={glowEvent}
       />
 
       {mapErrors.size > 0 && (

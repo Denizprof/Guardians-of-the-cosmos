@@ -87,6 +87,8 @@ export interface MapViewProps {
   sim?: SimOverlay | null;
   /** The event type to light up on the globe (chosen card or event). Null: plain globe, no event overlay. */
   highlight?: Category | null;
+  /** The one event the user clicked: only this glows. */
+  glow?: { id: string; category: Category } | null;
 }
 
 export interface SimOverlay {
@@ -543,14 +545,19 @@ function MapView(p: MapViewProps) {
   }, [loaded, p.sim]);
   // ---- highlight: the globe stays plain until a type is chosen; then that type's regions glow and its dots show
   const highlight = p.highlight ?? null;
+  const glow = p.glow ?? null;
   useEffect(() => {
     if (!loaded) return;
     const { a } = maps.current!;
-    for (const id of HEAT_IDS) a.setLayoutProperty(id, 'visibility', !hasSelection && highlight && id === `heat-${highlight}` ? 'visible' : 'none');
+    for (const id of HEAT_IDS) {
+      const on = !hasSelection && !!glow && id === `heat-${glow.category}`;
+      a.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+      if (on) a.setFilter(id, ['==', ['get', 'id'], glow!.id]);
+    }
     for (const id of ['ctx-clusters', 'ctx-count']) a.setLayoutProperty(id, 'visibility', 'none');
     a.setLayoutProperty('ctx-points', 'visibility', !hasSelection && highlight ? 'visible' : 'none');
     if (highlight) a.setFilter('ctx-points', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'category'], highlight]]);
-  }, [loaded, highlight, hasSelection]);
+  }, [loaded, highlight, glow, hasSelection]);
 
   // ---- focus ring: the reported event or probed point the side panel is about
   useEffect(() => {

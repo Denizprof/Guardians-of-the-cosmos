@@ -26,9 +26,9 @@ export function addMarkers(map: MlMap) {
     map.addLayer({
       id: `heat-${cat}`, type: 'heatmap', source: 'ctx', maxzoom: 9, filter: ['==', ['get', 'category'], cat],
       paint: {
-        'heatmap-weight': cat === 'earthquake' ? ['interpolate', ['linear'], ['get', 'mag'], 6, 0.35, 7, 0.7, 9, 1.6] : 0.6,
+        'heatmap-weight': 1,
         'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 6, 1.6],
-        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 1, 14, 4, 30, 8, 60],
+        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 1, 30, 4, 60, 8, 120],
         'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'],
           0, `rgba(${r},${g},${b},0)`, 0.15, `rgba(${r},${g},${b},0.25)`, 0.5, `rgba(${r},${g},${b},0.55)`, 1, `rgba(${r},${g},${b},0.85)`],
         'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.9, 9, 0.35],
@@ -37,8 +37,7 @@ export function addMarkers(map: MlMap) {
   }
   map.addLayer({
     id: 'ctx-points', type: 'circle', source: 'ctx', filter: ['!', ['has', 'point_count']],
-    minzoom: 4,
-    paint: { 'circle-color': catColor, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 5, 0.95], 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 5, 1], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 3, 8, 5.5], 'circle-stroke-color': '#05070a', 'circle-stroke-width': 0.8 },
+    paint: { 'circle-color': catColor, 'circle-opacity': 0.9, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 2.6, 8, 5.5], 'circle-stroke-color': '#05070a', 'circle-stroke-width': 0.8 },
   });
   map.addLayer({
     id: 'sar-halo-casing', type: 'circle', source: 'sar',
