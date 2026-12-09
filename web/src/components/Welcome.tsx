@@ -117,7 +117,7 @@ export default function Welcome({ onClose, onCredits }: Props) {
     <div className="welcome">
       <div ref={dialog} className="welcome-card tour" role="dialog" aria-modal="true" aria-label="Global SAR introduction">
         <div className="tour-top">
-          <p className="welcome-kicker" lang="en">NASA Space Apps Challenge 2026 · Dancing with the SARs</p>
+          <p className="welcome-kicker">Started at NASA Space Apps Challenge 2026</p>
           {step < last && (
             <button type="button" className="link tour-skip" onClick={onClose}>
               Skip tour

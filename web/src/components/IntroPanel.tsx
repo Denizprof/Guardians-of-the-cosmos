@@ -153,7 +153,7 @@ function IntroPanel(p: Props) {
     <section className={`panel${p.collapsed ? ' collapsed' : ''}`} aria-label={probing ? 'Coverage probe' : 'About Global SAR'}>
       <header className="panel-head">
         <div className="kicker">
-          <span className="kicker-text">{probing ? <>Coverage probe{at ? <> · <span className="mono">{fmtCoord(at.lon, at.lat)}</span></> : null}</> : 'NASA Space Apps 2026 · Dancing with the SARs'}</span>
+          <span className="kicker-text">{probing ? <>Coverage probe{at ? <> · <span className="mono">{fmtCoord(at.lon, at.lat)}</span></> : null}</> : 'Global SAR'}</span>
           <button className="close mobile-only" onClick={p.onToggleCollapsed} aria-label={p.collapsed ? 'Expand panel' : 'Collapse panel'}>
             <IconChevron up={p.collapsed} />
           </button>

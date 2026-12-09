@@ -119,7 +119,7 @@ export default function FrontPage({ onStart, onTutorial }: Props) {
       <main className="fp-main">
         <section className="fp-hero">
           <div className="fp-hero-text">
-            <p className="fp-kicker" lang="en" data-no-i18n>NASA Space Apps Challenge 2026 · Dancing with the SARs</p>
+            <p className="fp-kicker">Started at NASA Space Apps Challenge 2026</p>
             <h1 ref={heading} tabIndex={-1}>Watch the surface of the Earth change, through radar.</h1>
             <p className="fp-lede">Global SAR is a globe you can explore. It compares real satellite observations from before and after earthquakes, floods, eruptions, fires and forest clearing, so you can see what changed on the ground.</p>
             <p className="fp-sub">It is led by NISAR, the NASA and ISRO radar satellite that sees through clouds and darkness and returns to the same place every 12 days.</p>
@@ -209,7 +209,7 @@ export default function FrontPage({ onStart, onTutorial }: Props) {
       </main>
 
       <footer className="fp-foot">
-        <span>Global SAR, built for the NASA Space Apps Challenge 2026</span>
+        <span>Global SAR, started at the NASA Space Apps Challenge 2026</span>
         <span>Not affiliated with or endorsed by NASA or ISRO</span>
       </footer>
     </div>

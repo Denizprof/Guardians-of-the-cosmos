@@ -1168,3 +1168,4 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .app:has(.history) .maplibregl-ctrl-bottom-left,
 .app:has(.history) .maplibregl-ctrl-bottom-right { bottom: 212px; }
 @media (max-width: 700px) { .app:has(.history) .inv-strip { bottom: 160px; } }
+.history-year { flex: none; min-width: 44px; text-align: center; font-size: var(--fs-title); }

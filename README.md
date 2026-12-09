@@ -320,7 +320,7 @@ Guardians-of-the-cosmos/
 
 **Guardians of the Cosmos**: Azra, Ece, Berk, Daniel, Efe and Arte.
 
-Built for the **NASA Space Apps Challenge 2026**, challenge *Dancing with the SARs*.
+Development started at the **NASA Space Apps Challenge 2026** (challenge *Dancing with the SARs*) and continues beyond it.
 
 ---
 

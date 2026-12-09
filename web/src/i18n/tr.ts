@@ -7,6 +7,12 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   // ---- App shell and top bar
   'Earth change explorer': 'Dünya’daki değişimleri keşfet',
   'More tools': 'Daha fazla araç',
+  'Started at NASA Space Apps Challenge 2026': "NASA Space Apps Challenge 2026'da başladı",
+  'Global SAR, started at the NASA Space Apps Challenge 2026': "Global SAR, NASA Space Apps Challenge 2026'da geliştirilmeye başlandı",
+  'Earth through the years': 'Yıllar içinde Dünya',
+  'Choose a year': 'Bir yıl seç',
+  'Cloud-free satellite picture of the whole Earth in this year': 'Bu yılın bulutsuz, tüm Dünya uydu görüntüsü',
+  'Pick a year to see how the Earth looked': "Dünya'nın o yıl nasıl göründüğünü görmek için bir yıl seç",
   'Earth through time': 'Zaman içinde Dünya',
   'Play the years': 'Yılları oynat',
   'One year back': 'Bir yıl geri',

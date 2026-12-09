@@ -168,14 +168,14 @@ export default function App() {
       });
   }, []);
 
-  /** The day the history slider shows; null keeps today's cloud-free base map. */
-  const [historyDate, setHistoryDate] = useState<string | null>(null);
+  /** The year the history slider shows; null keeps today's map. */
+  const [historyYear, setHistoryYear] = useState<number | null>(null);
   const tileOverlays = useMemo(
     () => [
-      ...(historyDate ? [historyOverlay(historyDate)] : []),
+      ...(historyYear ? [historyOverlay(historyYear)] : []),
       ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
     ],
-    [catalogLayers, layerState, historyDate]
+    [catalogLayers, layerState, historyYear]
   );
 
   const { activeCatalogs, catalogEvents, catalogErrors, catalogRetrieved, catalogLimits, catalogCounts, onToggleCatalog } = useCatalogs();
@@ -945,7 +945,7 @@ export default function App() {
         />
       )}
 
-      {!panelOpen && <HistoryTimeline date={historyDate} onDate={setHistoryDate} />}
+      {!panelOpen && <HistoryTimeline year={historyYear} onYear={setHistoryYear} />}
 
       {selected ? (
         <EventPanel
