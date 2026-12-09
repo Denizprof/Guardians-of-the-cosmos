@@ -152,7 +152,10 @@ describe('tutorial step "Ask the assistant" with an investigation open', () => {
       },
       { timeout: 4000 },
     );
+    // a landing card opens its type as an activity; the investigation is the featured entry there
     fireEvent.click(container.querySelector<HTMLElement>('.inv-card')!);
+    await waitFor(() => expect(container.querySelector('.cat-featured')).toBeTruthy());
+    fireEvent.click(container.querySelector<HTMLElement>('.cat-featured')!);
     await screen.findByTestId('event-panel');
     expect(title()).toBe('Ask the assistant');
     return container;
