@@ -237,13 +237,16 @@ function IntroPanel(p: Props) {
               <dt>Context markers</dt>
               <dd>USGS (earthquakes M6.3+) and NASA EONET, past 12 months; wildfires past 30 days. Floods that EONET records only as an area, not a point, are not shown.</dd>
               <dt>Globe imagery</dt>
-              <dd>Sentinel-2 cloudless 2024 – <a href="https://cloudless.eox.at" target="_blank" rel="noopener">https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0.</dd>
+              <dd>
+                Sentinel-2 cloudless 2024 by EOX IT Services GmbH, modified by Global SAR with its own colour grading. Contains modified Copernicus Sentinel data 2024. Licence: CC BY-NC-SA 4.0.{' '}
+                <a href="https://cloudless.eox.at" target="_blank" rel="noopener">cloudless.eox.at</a>
+              </dd>
               <dt>Close-up imagery</dt>
-              <dd>Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS User Community), shown when zoomed in close.</dd>
+              <dd>Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS User Community), shown unaltered when zoomed in close.</dd>
               <dt>Terrain</dt>
               <dd>Mapzen/AWS Terrain Tiles.</dd>
               <dt>Borders and place names</dt>
-              <dd>© OpenStreetMap contributors, OpenMapTiles, served by OpenFreeMap.</dd>
+              <dd>© OpenStreetMap contributors, OpenMapTiles, served by OpenFreeMap. Restyled by Global SAR.</dd>
             </dl>
             <p className="faint fine credits-built">Data package built {fmtDate(p.generated)}.</p>
           </div>

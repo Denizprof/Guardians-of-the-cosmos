@@ -9,7 +9,7 @@ import ContextPanel from './components/ContextPanel';
 import InspectPanel from './components/InspectPanel';
 import type { Box } from './inspect';
 import CategoryExplorer, { CATALOG_FOR } from './components/CategoryExplorer';
-import HistoryTimeline, { historyOverlay } from './components/HistoryTimeline';
+import HistoryTimeline, { historyOverlay, radarOverlays } from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
 import { IconAsk, IconFilters, IconInfo, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './components/icons';
@@ -170,12 +170,14 @@ export default function App() {
 
   /** The year the history slider shows; null keeps today's map. */
   const [historyYear, setHistoryYear] = useState<number | null>(null);
+  const [radarView, setRadarView] = useState(false);
   const tileOverlays = useMemo(
     () => [
       ...(historyYear ? [historyOverlay(historyYear)] : []),
+      ...(radarView ? radarOverlays() : []),
       ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
     ],
-    [catalogLayers, layerState, historyYear]
+    [catalogLayers, layerState, historyYear, radarView]
   );
 
   const { activeCatalogs, catalogEvents, catalogErrors, catalogRetrieved, catalogLimits, catalogCounts, onToggleCatalog } = useCatalogs();
@@ -596,7 +598,7 @@ export default function App() {
   const probed = probe !== null;
   const flyNonce = flyTo?.nonce ?? 0;
   /** Layers the visitor switched on (the history picture is not one of them). */
-  const layerCount = tileOverlays.filter((o) => o.id !== 'history-truecolor').length;
+  const layerCount = tileOverlays.filter((o) => o.id !== 'history-truecolor' && !o.id.startsWith('radar-view-')).length;
   const layersOn = layerCount;
   const assistantOpen = selected ? panelAskOpen : panelView === 'assistant';
   const tutorialState = useMemo<TutorialState>(
@@ -945,7 +947,7 @@ export default function App() {
         />
       )}
 
-      {!panelOpen && <HistoryTimeline year={historyYear} onYear={setHistoryYear} />}
+      {!panelOpen && <HistoryTimeline year={historyYear} onYear={setHistoryYear} radar={radarView} onRadar={setRadarView} />}
 
       {selected ? (
         <EventPanel

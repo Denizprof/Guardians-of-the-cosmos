@@ -21,14 +21,41 @@ export function historyOverlay(year: number): TileOverlay {
   };
 }
 
+const GIBS_RTC =
+  'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/OPERA_L2_Radiometric_Terrain_Corrected_SAR_Sentinel-1/default';
+
+/**
+ * Radar view: the last 6 days of Sentinel-1 radar passes (OPERA RTC-S1 via NASA GIBS), oldest first so the newest
+ * day draws on top. Daily swaths do not cover the whole Earth, so the optical map shows through the gaps.
+ */
+export function radarOverlays(now = new Date()): TileOverlay[] {
+  const out: TileOverlay[] = [];
+  for (let back = 6; back >= 1; back--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - back));
+    const day = d.toISOString().slice(0, 10);
+    out.push({
+      id: `radar-view-${back}`,
+      url: `${GIBS_RTC}/${day}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`,
+      tileSize: 256,
+      minzoom: 0,
+      maxzoom: 12,
+      opacity: 1,
+      attribution: 'OPERA RTC-S1 (Copernicus Sentinel-1) via NASA GIBS',
+    });
+  }
+  return out;
+}
+
 interface Props {
   /** The year shown, or null for today's map. */
   year: number | null;
   onYear: (y: number | null) => void;
+  radar: boolean;
+  onRadar: (on: boolean) => void;
 }
 
 /** "Earth through the years": step or play through yearly cloud-free pictures of the whole planet. */
-export default function HistoryTimeline({ year, onYear }: Props) {
+export default function HistoryTimeline({ year, onYear, radar, onRadar }: Props) {
   const [playing, setPlaying] = useState(false);
   const cur = year ?? HISTORY_LAST;
   const ref = useRef(cur);
@@ -80,7 +107,22 @@ export default function HistoryTimeline({ year, onYear }: Props) {
           Today’s map
         </button>
       )}
-      <span className="history-note">{year !== null ? 'Cloud-free satellite picture of the whole Earth in this year' : 'Pick a year to see how the Earth looked'}</span>
+      <button
+        type="button"
+        className={'history-step history-radar' + (radar ? ' on' : '')}
+        aria-pressed={radar}
+        onClick={() => onRadar(!radar)}
+        title="Show the Earth as the Sentinel-1 radar sees it (last 6 days of passes)"
+      >
+        📡 Radar view
+      </button>
+      <span className="history-note">
+        {radar
+          ? 'Radar picture: bright = rough or built-up ground, dark = calm water. Gaps are places the satellite has not passed yet.'
+          : year !== null
+            ? 'Cloud-free satellite picture of the whole Earth in this year'
+            : 'Pick a year to see how the Earth looked'}
+      </span>
     </div>
   );
 }

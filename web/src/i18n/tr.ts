@@ -11,6 +11,9 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Global SAR, started at the NASA Space Apps Challenge 2026': "Global SAR, NASA Space Apps Challenge 2026'da geliştirilmeye başlandı",
   'Earth through the years': 'Yıllar içinde Dünya',
   'Choose a year': 'Bir yıl seç',
+  '📡 Radar view': '📡 Radar görünümü',
+  'Show the Earth as the Sentinel-1 radar sees it (last 6 days of passes)': "Dünya'yı Sentinel-1 radarının gördüğü gibi göster (son 6 günün geçişleri)",
+  'Radar picture: bright = rough or built-up ground, dark = calm water. Gaps are places the satellite has not passed yet.': 'Radar görüntüsü: parlak = engebeli ya da yapılaşmış zemin, koyu = durgun su. Boşluklar uydunun henüz geçmediği yerler.',
   'Cloud-free satellite picture of the whole Earth in this year': 'Bu yılın bulutsuz, tüm Dünya uydu görüntüsü',
   'Pick a year to see how the Earth looked': "Dünya'nın o yıl nasıl göründüğünü görmek için bir yıl seç",
   'Earth through time': 'Zaman içinde Dünya',
@@ -191,6 +194,12 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Context markers': 'Bağlam işaretçileri',
   'USGS (earthquakes M6.3+) and NASA EONET, past 12 months; wildfires past 30 days. Floods that EONET records only as an area, not a point, are not shown.': 'USGS (M6.3+ depremler) ve NASA EONET, son 12 ay; orman yangınları son 30 gün. EONET’in nokta olarak değil yalnızca alan olarak kaydettiği seller gösterilmez.',
   'Globe imagery': 'Küre görüntüleri',
+  'Sentinel-2 cloudless 2024 by EOX IT Services GmbH, modified by Global SAR with its own colour grading. Contains modified Copernicus Sentinel data 2024. Licence: CC BY-NC-SA 4.0.':
+    "EOX IT Services GmbH'nin Sentinel-2 cloudless 2024 mozaiğinden, Global SAR tarafından kendi renk ayarıyla değiştirilerek kullanılmıştır. Değiştirilmiş Copernicus Sentinel verisi (2024) içerir. Lisans: CC BY-NC-SA 4.0.",
+  'Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS User Community), shown unaltered when zoomed in close.':
+    'Esri World Imagery (Esri, Maxar, Earthstar Geographics ve GIS Kullanıcı Topluluğu); yakınlaşınca değiştirilmeden gösterilir.',
+  '© OpenStreetMap contributors, OpenMapTiles, served by OpenFreeMap. Restyled by Global SAR.':
+    '© OpenStreetMap katkıcıları, OpenMapTiles, OpenFreeMap üzerinden. Global SAR tarafından yeniden stillendirilmiştir.',
   'Terrain': 'Arazi',
   'Borders and place names': 'Sınırlar ve yer adları',
   'Interferometry: ground motion': 'İnterferometri: zemin hareketi',

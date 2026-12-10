@@ -42,6 +42,14 @@ const NAME: any = ['match', ['get', 'name_en'], 'Turkey', 'Türkiye', ['coalesce
 const IS_POINT: any = ['match', ['geometry-type'], ['MultiPoint', 'Point'], true, false];
 const LABEL_PAINT = { 'text-color': '#ffffff', 'text-halo-color': 'rgba(4, 7, 12, 0.85)', 'text-halo-width': 1.4, 'text-halo-blur': 0.4 };
 export const FONT = ['Noto Sans Regular'];
+/** Our own colour grade over the Sentinel-2 cloudless mosaic (also used for the history years). */
+export const GSAR_GRADE = {
+  'raster-saturation': 0.1,
+  'raster-contrast': 0.12,
+  'raster-brightness-min': 0.02,
+  'raster-brightness-max': 1,
+  'raster-hue-rotate': 4,
+} as const;
 
 export const STYLE: StyleSpecification = {
   version: 8,
@@ -77,6 +85,7 @@ export const STYLE: StyleSpecification = {
         '<a href="https://cloudless.eox.at" target="_blank" rel="noopener">Sentinel-2 cloudless 2024</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0',
     },
     // Close-up photo imagery (sub-metre in cities), faded in once Sentinel-2's 10 m pixels run out (~z13).
+    // Shown exactly as Esri serves it: its terms do not allow altering the imagery.
     'satellite-hires': {
       type: 'raster',
       tiles: [HIRES_URL], // loaded by hires.ts, which drops Esri's grey "no data" tiles
@@ -99,14 +108,10 @@ export const STYLE: StyleSpecification = {
   layers: [
     // Deep-ocean blue rather than near-black: the last-resort colour under any not-yet-loaded tile.
     { id: 'background', type: 'background', paint: { 'background-color': '#0b1d36' } },
-    {
-      id: 'satellite-base', type: 'raster', source: 'satellite-base',
-      paint: { 'raster-fade-duration': 0, 'raster-saturation': 0.12, 'raster-contrast': 0.06 },
-    },
-    {
-      id: 'satellite', type: 'raster', source: 'satellite',
-      paint: { 'raster-fade-duration': 100, 'raster-saturation': 0.12, 'raster-contrast': 0.06 },
-    },
+    // Global SAR colour grade applied to the Sentinel-2 mosaic: richer colour, deeper contrast, lifted shadows
+    // and a slight cool shift, so the globe has its own look rather than the stock mosaic's.
+    { id: 'satellite-base', type: 'raster', source: 'satellite-base', paint: { 'raster-fade-duration': 0, ...GSAR_GRADE } },
+    { id: 'satellite', type: 'raster', source: 'satellite', paint: { 'raster-fade-duration': 100, ...GSAR_GRADE } },
     {
       id: 'satellite-hires', type: 'raster', source: 'satellite-hires', minzoom: 12.5,
       paint: { 'raster-fade-duration': 150, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 12.5, 0, 14, 1] },

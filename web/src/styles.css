@@ -1164,6 +1164,8 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .history-date { flex: none; height: 28px; padding: 0 6px; border-radius: var(--r-2); border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); color-scheme: dark; }
 .history-note { flex: 1 0 100%; text-align: center; font-size: var(--fs-micro); color: var(--muted); }
 .history-today { font-size: var(--fs-micro); }
+.history-radar { font-size: var(--fs-micro); white-space: nowrap; }
+.history-radar.on { background: #22d3ee; color: #04121a; border-color: #22d3ee; }
 .app:has(.history) .inv-strip { bottom: 108px; }
 .app:has(.history) .maplibregl-ctrl-bottom-left,
 .app:has(.history) .maplibregl-ctrl-bottom-right { bottom: 212px; }
