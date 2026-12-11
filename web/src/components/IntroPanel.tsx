@@ -150,7 +150,7 @@ function IntroPanel(p: Props) {
   const probing = !!p.coverage || !!p.probe || p.coverageState !== 'idle';
   const at = p.probe ?? (p.coverage ? { lon: p.coverage.lon, lat: p.coverage.lat } : null);
   return (
-    <section className={`panel${p.collapsed ? ' collapsed' : ''}`} aria-label={probing ? 'Coverage probe' : 'About Global SAR'}>
+    <section className={`panel${p.collapsed ? ' collapsed' : ''}${probing ? '' : ' panel-left'}`} aria-label={probing ? 'Coverage probe' : 'About Global SAR'}>
       <header className="panel-head">
         <div className="kicker">
           <span className="kicker-text">{probing ? <>Coverage probe{at ? <> · <span className="mono">{fmtCoord(at.lon, at.lat)}</span></> : null}</> : 'Global SAR'}</span>

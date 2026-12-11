@@ -1190,3 +1190,8 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .history-x { position: absolute; top: 50%; transform: translateY(-50%); right: 10px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.12); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
 .history-x:hover { background: rgba(255,255,255,0.25); }
 .history-open { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; width: 44px; height: 26px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.3); background: rgba(12,16,22,0.85); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+
+/* About: opens at the left, right under the GLOBAL SAR name (like the Activities list) */
+.panel.panel-left { left: var(--sp-3); right: auto; top: var(--under-bar); bottom: auto; width: min(360px, calc(100% - 24px)); max-height: calc(100% - var(--under-bar) - var(--sp-4)); }
+.app:has(.panel-left) .topbar { right: var(--sp-3); }
+.app:has(.panel-left) .maplibregl-ctrl-bottom-right { right: 10px; max-width: none; }

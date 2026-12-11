@@ -251,8 +251,11 @@ function EventPanel(p: Props) {
               ))}
             </div>
           </div>
+          <details className="disclosure">
+            <summary><span>Choose other dates</span></summary>
           <ObsRow slot="B" layer={p.before} layers={ev.layers} onPick={p.onBefore} />
           <ObsRow slot="A" layer={p.after} layers={ev.layers} onPick={p.onAfter} />
+          </details>
           {p.before?.legend && <LegendBar label="Before" layer={p.before} />}
           {p.after?.legend && p.after.legend.units !== p.before?.legend?.units && <LegendBar label="After" layer={p.after} />}
           {p.after?.legend && p.after.legend.units === p.before?.legend?.units && p.after.legend.vmax !== p.before?.legend?.vmax && <LegendBar label="After" layer={p.after} />}
@@ -283,6 +286,8 @@ function EventPanel(p: Props) {
                 <li key={i}>{t}</li>
               ))}
             </ul>
+            <details className="disclosure">
+            <summary><span>Legend and details</span></summary>
             <h4>Legend</h4>
             {c.legend.map((l, i) => (
               <div key={i} className="legend-line">
@@ -310,9 +315,12 @@ function EventPanel(p: Props) {
             {c.caveats.map((t, i) => (
               <div key={i} className={`callout${i === 0 ? ' warn' : ''}`}>{t}</div>
             ))}
+            </details>
           </div>
         )}
 
+        <details className="disclosure more-details">
+        <summary><span>More details</span><span className="faint small">radar basics, data, weather, references</span></summary>
         <div className="section explain">
           <details className="disclosure">
             <summary>
@@ -357,6 +365,7 @@ function EventPanel(p: Props) {
             ))}
           </ul>
         </div>
+        </details>
       </div>
     </section>
   );
