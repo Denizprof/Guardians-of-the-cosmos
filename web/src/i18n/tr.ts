@@ -40,6 +40,9 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Show extra tools: filters, satellite layers, SAR lens, coverage probe': 'Ek araçları göster: filtreler, uydu katmanları, SAR merceği, kapsama sondası',
   'Tap a card to start': 'Başlamak için bir karta dokun',
   'Investigations': 'Araştırmalar',
+  "Our flood records (GDACS) start in 2000, so earlier years show no floods here.": "Sel kayıtlarımız (GDACS) 2000'de başlıyor; bu yüzden daha eski yıllarda burada sel görünmez.",
+  "Wildfires come from live satellite detections of the last day only, so no past year has fire records here.": "Orman yangınları yalnızca son günün canlı uydu tespitlerinden geliyor; bu yüzden geçmiş yıllar için burada yangın kaydı yok.",
+  "Forest loss is shown through the satellite investigation, not a year-by-year catalog.": "Orman kaybı, yıllara göre bir katalogla değil uydu incelemesiyle gösteriliyor.",
 
   "Reykjanes Peninsula": "Reykjanes Yarımadası",
   "Iceland": "İzlanda",

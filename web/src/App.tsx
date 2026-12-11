@@ -47,6 +47,13 @@ const NO_PINS: Pin[] = [];
 const ALL_CATS: Category[] = GROUPS.flatMap((g) => g.categories);
 
 /** What the on-demand side panel shows when no investigation is open. */
+/** Where each activity's records are thin in time: shown under the year bar so an empty year is not read as "nothing happened". */
+const GAP_NOTE: Partial<Record<Category, { before: number; text: string }>> = {
+  flood: { before: 2000, text: 'Our flood records (GDACS) start in 2000, so earlier years show no floods here.' },
+  wildfire: { before: 3000, text: 'Wildfires come from live satellite detections of the last day only, so no past year has fire records here.' },
+  deforestation: { before: 3000, text: 'Forest loss is shown through the satellite investigation, not a year-by-year catalog.' },
+};
+
 type PanelView = 'forecast' | 'none' | 'about' | 'probe' | 'context' | 'assistant' | 'inspect' | 'sim' | 'category';
 type Popover = null | 'investigations' | 'filters' | 'layers';
 
@@ -719,7 +726,7 @@ export default function App() {
         </h1>
         <SearchBox events={events} onEvent={selectEvent} onPlace={onPlace} />
         <div className="tools" role="toolbar" aria-label="Map tools">
-          <button className="tool" aria-expanded={popover === 'investigations'} onClick={() => toggle('investigations')} title="Curated before/after investigations" aria-label="Investigations" data-tut="investigations">
+          <button className="tool" aria-expanded={popover === 'investigations'} aria-pressed={!!activeCat} onClick={() => toggle('investigations')} title="Curated before/after investigations" aria-label="Investigations" data-tut="investigations">
             <IconInvestigations />
             <span className="tool-label">Investigations</span>
           </button>
@@ -850,7 +857,7 @@ export default function App() {
         onViewChange={setMapView}
         sim={selected ? null : simOverlay}
         faults={faults}
-        forecasts={predictOn ? FORECASTS : null}
+        forecasts={predictOn ? (activeCat ? FORECASTS.filter((f) => f.category === activeCat) : FORECASTS) : null}
         onForecast={(id) => { setForecastId(id); setPanelView('forecast'); setPanelCollapsed(false); }}
         allDots={historyYear !== null}
         dimBase={historyYear !== null && historyYear < HISTORY_IMAGE_FIRST}
@@ -991,7 +998,7 @@ export default function App() {
         />
       )}
 
-      {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} onClose={() => { setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
+      {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} onClose={() => { setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
       {!panelOpen && !predictOn && !timelineOpen && (
         <button type="button" className="history-open" onClick={() => setTimelineOpen(true)} aria-label="Open the year bar" title="Open the year bar">⌃</button>
       )}

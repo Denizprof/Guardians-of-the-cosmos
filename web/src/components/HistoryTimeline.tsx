@@ -55,10 +55,12 @@ interface Props {
   radar: boolean;
   onRadar: (on: boolean) => void;
   onClose: () => void;
+  /** Why this activity has no records for some years. */
+  gapNote?: { before: number; text: string };
 }
 
 /** "Earth through the years": step through yearly cloud-free pictures of the whole planet. */
-export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose }: Props) {
+export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose, gapNote }: Props) {
   const [last, setLast] = useState(HISTORY_LAST);
   const cur = year ?? last;
   const go = (y: number) => { const v = Math.min(HISTORY_LAST, Math.max(HISTORY_FIRST, y)); setLast(v); onYear(v); };
@@ -96,6 +98,11 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose 
       <span className="history-note">
         {radar ? (
           'Radar picture: bright = rough or built-up ground, dark = calm water. Gaps are places the satellite has not passed yet.'
+        ) : year !== null && gapNote && year < gapNote.before ? (
+          <>
+            <b className="mono history-note-year">{year}</b>
+            <span>{gapNote.text}</span>
+          </>
         ) : year !== null && year < HISTORY_IMAGE_FIRST ? (
           <>
             <b className="mono history-note-year">{year}</b>
