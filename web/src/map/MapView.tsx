@@ -94,6 +94,8 @@ export interface MapViewProps {
   highlight?: Category | null;
   /** History view: show every type's dots. */
   allDots?: boolean;
+  /** Flood regions: the chosen year only; null = the latest year (2025 and later). */
+  regionYear?: number | null;
   /** Draw the world's active fault lines. */
   faults?: boolean;
   /** Snapshot year of the historical country borders to draw (replaces today's borders), or null. */
@@ -635,6 +637,8 @@ function MapView(p: MapViewProps) {
       const acc = new Map<string, { x: number; y: number; v: number }>();
       for (const e of p.context) {
         if (e.category !== 'flood') continue;
+        const ey = new Date(e.date).getUTCFullYear();
+        if (p.regionYear ? ey !== p.regionYear : ey < 2025) continue;
         const w = /red/i.test(e.title) ? 1 : /orange/i.test(e.title) ? 0.65 : 0.35;
         const cx = Math.round(e.lon / STEP), cy = Math.round(e.lat / STEP), n = Math.round(REACH / STEP);
         for (let dx = -n; dx <= n; dx++) for (let dy = -n; dy <= n; dy++) {
@@ -679,7 +683,7 @@ function MapView(p: MapViewProps) {
     if (landCache) build(landCache);
     else fetch(`${import.meta.env.BASE_URL}data/countries-110m.json`).then((r) => r.json()).then((fc) => { landCache = fc.features; build(fc.features); }).catch(() => {});
     return () => { dead = true; };
-  }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
+  }, [loaded, highlight, hasSelection, p.context, p.forecasts, p.regionYear]);
 
   // ---- country borders of the highlighted type: every country that has such an event gets its outline in that type's colour
   const countriesRef = useRef<GeoJSON.Feature[] | null>(null);

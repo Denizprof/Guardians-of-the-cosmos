@@ -861,6 +861,7 @@ export default function App() {
         forecasts={predictOn ? (activeCat ? FORECASTS.filter((f) => f.category === activeCat) : FORECASTS) : null}
         onForecast={(id) => { setForecastId(id); setPanelView('forecast'); setPanelCollapsed(false); }}
         allDots={historyYear !== null}
+        regionYear={historyYear}
         highlight={panelView === 'context' && ctxSel ? ctxSel.category : activeCat}
         glow={glowEvent}
       />
