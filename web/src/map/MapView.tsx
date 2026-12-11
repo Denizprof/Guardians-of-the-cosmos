@@ -573,6 +573,8 @@ function MapView(p: MapViewProps) {
     const allDots = !!p.allDots;
     const fc = !!p.forecasts; // prediction lens: only forecasts, no real events
     for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', fc ? 'none' : 'visible');
+    // a chosen activity shows only its own investigation markers too
+    for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setFilter(id, highlight ? ['==', ['get', 'category'], highlight] : null);
     a.setLayoutProperty('ctx-points', 'visibility', !fc && !hasSelection && (highlight || allDots) ? 'visible' : 'none');
     if (highlight) a.setFilter('ctx-points', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'category'], highlight]]);
     else if (allDots) a.setFilter('ctx-points', ['!', ['has', 'point_count']]);
