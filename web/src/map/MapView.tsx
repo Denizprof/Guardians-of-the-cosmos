@@ -103,7 +103,7 @@ export interface MapViewProps {
   /** Snapshot year of the historical country borders to draw (replaces today's borders), or null. */
   historyBorders?: number | null;
   /** Prediction lens: published forecasts, drawn as orange regions. Null = lens off. */
-  forecasts?: { id: string; category: Category; lat: number; lon: number; region?: string; from?: number; to?: number }[] | null;
+  forecasts?: { id: string; category: Category; lat: number; lon: number; radiusKm?: number; region?: string; from?: number; to?: number }[] | null;
   onForecast?: (id: string) => void;
   /** The one event the user clicked: only this glows. */
   glow?: { id: string; category: Category } | null;
@@ -694,49 +694,39 @@ function MapView(p: MapViewProps) {
   }, [loaded, highlight, hasSelection, p.context, p.forecasts, p.regionYear]);
 
   // ---- country borders of the highlighted type: every country that has such an event gets its outline in that type's colour
-  const countriesRef = useRef<GeoJSON.Feature[] | null>(null);
   useEffect(() => {
     if (!loaded) return;
     const { a } = maps.current!;
     let dead = false;
-    const apply = (feats: GeoJSON.Feature[]) => {
+    const apply = () => {
       if (dead || !a.getSource('country-hl')) return;
-      const hit = new Map<string, { id: string; color: string }>();
       const fcs = p.forecasts ?? null;
-      if (fcs) { // countries are outlined only for forecasts; a chosen activity shows just its dots
-        const inRing = (x: number, y: number, ring: number[][]) => {
-          let c = false;
-          for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-            const [xi, yi] = ring[i], [xj, yj] = ring[j];
-            if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-          }
-          return c;
-        };
-        const polys = feats.map((f) => {
-          const g = f.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon;
-          const rings = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-          return { n: (f.properties as any).n as string, rings };
-        });
-        const pts: { lon: number; lat: number; id?: string; category: Category }[] = fcs ?? p.context.filter((e) => e.category === highlight);
-        for (const e of pts) {
-          for (const c of polys) {
-            if (c.rings.some((r) => inRing(e.lon, e.lat, r[0]))) { if (!hit.has(c.n)) hit.set(c.n, { id: fcs ? (e.id ?? '') : '', color: CATEGORY_COLOR[e.category] }); break; }
-          }
-        }
-      }
       const color = p.forecasts ? CATEGORY_COLOR.earthquake : highlight ? CATEGORY_COLOR[highlight] : '#ff7a1a';
       a.setPaintProperty('country-hl-line', 'line-color', ['coalesce', ['get', 'color'], color]);
       a.setPaintProperty('country-hl-line', 'line-dasharray', p.forecasts ? [1.5, 1.2] : [1, 0]);
       a.setPaintProperty('country-hl-fill', 'fill-color', ['coalesce', ['get', 'color'], color]);
-      (a.getSource('country-hl') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats.filter((f) => hit.has((f.properties as any).n)).map((f) => ({ ...f, properties: { ...f.properties, fid: hit.get((f.properties as any).n)!.id, color: hit.get((f.properties as any).n)!.color } })) });
+      // a forecast is drawn as a small area around its coordinates (not a whole country)
+      const circle = (lat: number, lon: number, km: number) => {
+        const ring: number[][] = [];
+        for (let k = 0; k <= 48; k++) {
+          const ang = (k / 48) * 2 * Math.PI;
+          const dLat = (km / 111.32) * Math.cos(ang);
+          const dLon = (km / (111.32 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)))) * Math.sin(ang);
+          ring.push([lon + dLon, Math.max(-85, Math.min(85, lat + dLat))]);
+        }
+        return ring;
+      };
+      const features: GeoJSON.Feature[] = fcs
+        ? fcs.map((f) => ({ type: 'Feature', properties: { fid: f.id ?? '', color: CATEGORY_COLOR[f.category] }, geometry: { type: 'Polygon', coordinates: [circle(f.lat, f.lon, f.radiusKm ?? 60)] } }))
+        : [];
+      (a.getSource('country-hl') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
     };
     if (!a.getSource('country-hl')) {
       a.addSource('country-hl', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       a.addLayer({ id: 'country-hl-fill', type: 'fill', source: 'country-hl', paint: { 'fill-color': '#ff7a1a', 'fill-opacity': 0.24 } }, 'ctx-points');
       a.addLayer({ id: 'country-hl-line', type: 'line', source: 'country-hl', paint: { 'line-color': '#ff7a1a', 'line-width': 2.2, 'line-opacity': 0.95 } }, 'ctx-points');
     }
-    if (countriesRef.current) apply(countriesRef.current);
-    else fetch(`${import.meta.env.BASE_URL}data/countries-110m.json`).then((r) => r.json()).then((fc) => { countriesRef.current = fc.features; apply(fc.features); }).catch(() => {});
+    apply();
     return () => { dead = true; };
   }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
 
