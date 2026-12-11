@@ -1031,7 +1031,7 @@ export default function App() {
       ) : panelView === 'category' && categoryEvent ? (
         <CategoryExplorer key={categoryEvent.category} event={categoryEvent} context={context} onOpenInvestigation={selectEvent} onOpenEvent={openCatalogEvent} onClose={closePanel} />
       ) : panelView === 'forecast' ? (
-        <ForecastPanel forecast={FORECASTS.find((x) => x.id === forecastId) ?? null} onPick={(id) => setForecastId(id || null)} onClose={() => { setForecastId(null); closePanel(); }} />
+        <ForecastPanel forecast={FORECASTS.find((x) => x.id === forecastId) ?? null} onClose={() => { setForecastId(null); closePanel(); }} />
       ) : panelView === 'assistant' ? (
         <AssistantSidePanel mapView={mapView} collapsed={panelCollapsed} onToggleCollapsed={toggleCollapsed} onClose={closePanel} />
       ) : panelView === 'about' || panelView === 'probe' ? (

@@ -93,7 +93,7 @@ export interface MapViewProps {
   /** Draw the world's active fault lines. */
   faults?: boolean;
   /** Prediction lens: published forecasts, drawn as orange regions. Null = lens off. */
-  forecasts?: { id: string; lat: number; lon: number }[] | null;
+  forecasts?: { id: string; lat: number; lon: number; region?: string; from?: number; to?: number }[] | null;
   onForecast?: (id: string) => void;
   dimBase?: boolean;
   /** The one event the user clicked: only this glows. */
@@ -607,6 +607,7 @@ function MapView(p: MapViewProps) {
       }
       const color = p.forecasts ? CATEGORY_COLOR.earthquake : highlight ? CATEGORY_COLOR[highlight] : '#ff7a1a';
       a.setPaintProperty('country-hl-line', 'line-color', color);
+      a.setPaintProperty('country-hl-line', 'line-dasharray', p.forecasts ? [1.5, 1.2] : [1, 0]);
       a.setPaintProperty('country-hl-fill', 'fill-color', color);
       (a.getSource('country-hl') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats.filter((f) => hit.has((f.properties as any).n)).map((f) => ({ ...f, properties: { ...f.properties, fid: hit.get((f.properties as any).n) } })) });
     };
@@ -627,10 +628,10 @@ function MapView(p: MapViewProps) {
     if (!a.getSource('fc')) {
       a.addSource('fc', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       a.addLayer({ id: 'fc-points', type: 'circle', source: 'fc', paint: { 'circle-color': 'rgba(255,122,26,0.35)', 'circle-stroke-color': '#ff7a1a', 'circle-stroke-width': 2.5, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 9, 6, 18] } });
-      a.addLayer({ id: 'fc-labels', type: 'symbol', source: 'fc', minzoom: 2.2, layout: { 'text-field': ['get', 'name'], 'text-size': 12.5, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-font': FONT }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(4,7,12,0.92)', 'text-halo-width': 1.8 } });
+      a.addLayer({ id: 'fc-labels', type: 'symbol', source: 'fc', minzoom: 0, layout: { 'text-field': ['get', 'name'], 'text-size': 12.5, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-font': FONT, 'text-allow-overlap': true }, paint: { 'text-color': '#ffd2a8', 'text-halo-color': 'rgba(4,7,12,0.92)', 'text-halo-width': 1.8 } });
     }
-    const names = (p.forecasts ?? []) as { id: string; lat: number; lon: number; region?: string }[];
-    (a.getSource('fc') as GeoJSONSource).setData({ type: 'FeatureCollection', features: names.map((f) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [f.lon, f.lat] }, properties: { id: f.id, name: f.region ?? '' } })) });
+    const names = (p.forecasts ?? []) as { id: string; lat: number; lon: number; region?: string; from?: number; to?: number }[];
+    (a.getSource('fc') as GeoJSONSource).setData({ type: 'FeatureCollection', features: names.map((f) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [f.lon, f.lat] }, properties: { id: f.id, name: f.region ? `${f.region}\n${f.from}–${f.to}` : '' } })) });
   }, [loaded, p.forecasts]);
 
   // fault lines (loaded the first time they are switched on)
