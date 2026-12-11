@@ -142,7 +142,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
         ) : fireMonth !== undefined && year !== null && year >= FIRE_PIXEL_FIRST && year <= FIRE_PIXEL_LAST ? (
           <>
             <b className="mono history-note-year">{year}</b>
-            <span>Orange dots are real fire detections from NASA satellites in the chosen month. The big fires of the year are named.</span>
+            <span>The burning regions are built from real fire detections from NASA satellites in the chosen month. The big fires of the year are named.</span>
           </>
         ) : year !== null && gapNote && year < gapNote.before ? (
           <>

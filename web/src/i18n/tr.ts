@@ -40,6 +40,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Show extra tools: filters, satellite layers, SAR lens, coverage probe': 'Ek araçları göster: filtreler, uydu katmanları, SAR merceği, kapsama sondası',
   'Tap a card to start': 'Başlamak için bir karta dokun',
   'Investigations': 'Etkinlikler',
+  "The burning regions are built from real fire detections from NASA satellites in the chosen month. The big fires of the year are named.": "Yanan bölgeler, seçilen aydaki gerçek NASA uydu yangın tespitlerinden oluşturulur. Yılın büyük yangınları adlarıyla gösterilir.",
   "Satellite fire detections here start in 2003, so earlier years show only the big named fires.": "Uydu yangın tespitleri burada 2003'te başlar; öncesinde yalnızca adı konmuş büyük yangınlar gösterilir.",
   "Orange dots are real fire detections from NASA satellites in the chosen month. The big fires of the year are named.": "Turuncu noktalar, seçilen aydaki gerçek NASA uydu yangın tespitleridir. Yılın büyük yangınları adlarıyla gösterilir.",
   "Month of the fire detections": "Yangın tespitlerinin ayı",

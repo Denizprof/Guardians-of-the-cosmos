@@ -4,6 +4,7 @@ import SearchBox from './components/SearchBox';
 import Filters from './components/Filters';
 import { historyBordersYear } from './map/historyBorders';
 import { bigFireEvents } from './data/bigFires';
+import { loadFirePoints, type FirePoint } from './data/fireYear';
 import ForecastPanel from './components/ForecastPanel';
 import { FORECASTS } from './data/forecasts';
 import EventPanel from './components/EventPanel';
@@ -13,7 +14,7 @@ import ContextPanel from './components/ContextPanel';
 import InspectPanel from './components/InspectPanel';
 import type { Box } from './inspect';
 import CategoryExplorer, { CATALOG_FOR } from './components/CategoryExplorer';
-import HistoryTimeline, { HISTORY_IMAGE_FIRST, historyOverlay, radarOverlays, fireOverlays, FIRE_PIXEL_FIRST, FIRE_PIXEL_LAST } from './components/HistoryTimeline';
+import HistoryTimeline, { HISTORY_IMAGE_FIRST, historyOverlay, radarOverlays, FIRE_PIXEL_FIRST, FIRE_PIXEL_LAST } from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
 import { IconAsk, IconFilters, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './components/icons';
@@ -188,14 +189,21 @@ export default function App() {
   const [radarView, setRadarView] = useState(false);
   const [activeCat, setActiveCat] = useState<Category | null>(null);
   const [fireMonth, setFireMonth] = useState(8);
+  const [firePoints, setFirePoints] = useState<FirePoint[]>([]);
+  useEffect(() => {
+    if (activeCat !== 'wildfire' || !historyYear || historyYear < FIRE_PIXEL_FIRST || historyYear > FIRE_PIXEL_LAST) { setFirePoints([]); return; }
+    const ac = new AbortController();
+    setFirePoints([]);
+    loadFirePoints(historyYear, fireMonth, ac.signal).then((p) => { if (!ac.signal.aborted) setFirePoints(p); }).catch(() => {});
+    return () => ac.abort();
+  }, [activeCat, historyYear, fireMonth]);
   const tileOverlays = useMemo(
     () => [
       ...(historyYear && historyYear >= HISTORY_IMAGE_FIRST ? [historyOverlay(historyYear)] : []),
       ...(radarView ? radarOverlays() : []),
-      ...(activeCat === 'wildfire' && historyYear && historyYear >= FIRE_PIXEL_FIRST && historyYear <= FIRE_PIXEL_LAST ? fireOverlays(historyYear, fireMonth) : []),
       ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
     ],
-    [catalogLayers, layerState, historyYear, radarView, activeCat, fireMonth]
+    [catalogLayers, layerState, historyYear, radarView]
   );
 
   const { activeCatalogs, catalogEvents, catalogErrors, catalogRetrieved, catalogLimits, catalogCounts, onToggleCatalog } = useCatalogs();
@@ -873,6 +881,7 @@ export default function App() {
         onForecast={(id) => { setForecastId(id); setPanelView('forecast'); setPanelCollapsed(false); }}
         allDots={historyYear !== null}
         regionYear={historyYear}
+        firePoints={firePoints}
         highlight={panelView === 'context' && ctxSel ? ctxSel.category : activeCat}
         glow={glowEvent}
       />

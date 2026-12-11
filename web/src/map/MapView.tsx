@@ -96,6 +96,8 @@ export interface MapViewProps {
   allDots?: boolean;
   /** Flood regions: the chosen year only; null = the latest year (2025 and later). */
   regionYear?: number | null;
+  /** Real fire detections of the chosen month, drawn as burning regions. */
+  firePoints?: { lon: number; lat: number }[];
   /** Draw the world's active fault lines. */
   faults?: boolean;
   /** Snapshot year of the historical country borders to draw (replaces today's borders), or null. */
@@ -608,13 +610,14 @@ function MapView(p: MapViewProps) {
     const features: GeoJSON.Feature[] = on
       ? p.context.filter((e) => e.category === 'wildfire').map((e) => ({ type: 'Feature', properties: { w: e.id.startsWith('bigfire-') ? 4 : 1 }, geometry: { type: 'Point', coordinates: [e.lon, e.lat] } }))
       : [];
+    if (on && p.firePoints) for (const f of p.firePoints) features.push({ type: 'Feature', properties: { w: 1 }, geometry: { type: 'Point', coordinates: [f.lon, f.lat] } });
     (a.getSource('fire-area') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
     if (!a.getSource('fire-names')) {
       a.addSource('fire-names', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       a.addLayer({ id: 'fire-names', type: 'symbol', source: 'fire-names', layout: { 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 9, 'text-allow-overlap': false }, paint: { 'text-color': '#ffe9c7', 'text-halo-color': 'rgba(10,12,16,0.95)', 'text-halo-width': 1.6 } });
     }
     (a.getSource('fire-names') as GeoJSONSource).setData({ type: 'FeatureCollection', features: on ? p.context.filter((e) => e.id.startsWith('bigfire-')).map((e) => ({ type: 'Feature', properties: { name: e.title.split(',')[0] }, geometry: { type: 'Point', coordinates: [e.lon, e.lat] } })) : [] });
-  }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
+  }, [loaded, highlight, hasSelection, p.context, p.forecasts, p.firePoints]);
 
   // ---- flood: affected REGIONS on LAND only. Each event spreads a soft weight over a grid; cells whose centre is in the sea are dropped.
   // Darker blue = more affected (GDACS alert level, and overlapping events add up).
