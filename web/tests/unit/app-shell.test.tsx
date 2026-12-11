@@ -154,7 +154,7 @@ describe('tutorial step "Ask the assistant" with an investigation open', () => {
     );
     // a landing card opens its type as an activity; the investigation is the featured entry there
     fireEvent.click(screen.getByRole('button', { name: 'Investigations' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Mozambique floods/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Flood/ }));
     await waitFor(() => expect(container.querySelector('.cat-featured')).toBeTruthy());
     fireEvent.click(container.querySelector<HTMLElement>('.cat-featured')!);
     await screen.findByTestId('event-panel');

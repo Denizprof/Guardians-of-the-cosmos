@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { TileOverlay } from '../map/overlays';
 
-/** Years with a cloud-free Sentinel-2 world mosaic from EOX. */
-export const HISTORY_FIRST = 2017;
+/** The slider starts where our event catalogs start (1900); satellite pictures exist only from HISTORY_IMAGE_FIRST. */
+export const HISTORY_FIRST = 1900;
+/** First year with a cloud-free Sentinel-2 world mosaic from EOX. */
+export const HISTORY_IMAGE_FIRST = 2017;
 export const HISTORY_LAST = 2025;
 
 /**
@@ -54,59 +56,41 @@ interface Props {
   onRadar: (on: boolean) => void;
 }
 
-/** "Earth through the years": step or play through yearly cloud-free pictures of the whole planet. */
+/** "Earth through the years": step through yearly cloud-free pictures of the whole planet. */
 export default function HistoryTimeline({ year, onYear, radar, onRadar }: Props) {
-  const [playing, setPlaying] = useState(false);
-  const cur = year ?? HISTORY_LAST;
-  const ref = useRef(cur);
-  ref.current = cur;
-
-  useEffect(() => {
-    if (!playing) return;
-    const id = window.setInterval(() => {
-      if (ref.current >= HISTORY_LAST) return setPlaying(false);
-      onYear(ref.current + 1);
-    }, 1800);
-    return () => window.clearInterval(id);
-  }, [playing, onYear]);
-
-  const go = (y: number) => {
-    setPlaying(false);
-    onYear(Math.min(HISTORY_LAST, Math.max(HISTORY_FIRST, y)));
-  };
+  const [last, setLast] = useState(HISTORY_LAST);
+  const cur = year ?? last;
+  const go = (y: number) => { const v = Math.min(HISTORY_LAST, Math.max(HISTORY_FIRST, y)); setLast(v); onYear(v); };
 
   return (
     <div className="history" role="group" aria-label="Earth through the years">
+      <button type="button" className="history-step" onClick={() => go(cur - 1)} aria-label="One year back" title="One year back">‹</button>
+      <div className="history-track">
+        <input
+          className="history-range"
+          type="range"
+          min={HISTORY_FIRST}
+          max={HISTORY_LAST}
+          step={1}
+          value={cur}
+          onChange={(e) => go(Number(e.target.value))}
+          aria-label="Choose a year"
+        />
+        <div className="history-ends mono" aria-hidden="true">
+          <span>{HISTORY_FIRST}</span>
+          <span>{HISTORY_LAST}</span>
+        </div>
+      </div>
+      <button type="button" className="history-step" onClick={() => go(cur + 1)} aria-label="One year forward" title="One year forward">›</button>
       <button
         type="button"
-        className="history-play"
-        onClick={() => {
-          if (!playing && (year === null || year >= HISTORY_LAST)) onYear(HISTORY_FIRST);
-          setPlaying((p) => !p);
-        }}
-        aria-label={playing ? 'Pause' : 'Play the years'}
-        title={playing ? 'Pause' : 'Play the years'}
+        className={'history-step history-radar' + (year !== null ? ' on' : '')}
+        aria-pressed={year !== null}
+        onClick={() => onYear(year !== null ? null : last)}
+        title="Turn the year filter on or off. Off: events from all years are shown together."
       >
-        {playing ? '❚❚' : '▶'}
+        {year !== null ? 'Year filter: on' : 'Year filter: off'}
       </button>
-      <button type="button" className="history-step" onClick={() => go(cur - 1)} aria-label="One year back" title="One year back">‹</button>
-      <input
-        className="history-range"
-        type="range"
-        min={HISTORY_FIRST}
-        max={HISTORY_LAST}
-        step={1}
-        value={cur}
-        onChange={(e) => go(Number(e.target.value))}
-        aria-label="Choose a year"
-      />
-      <button type="button" className="history-step" onClick={() => go(cur + 1)} aria-label="One year forward" title="One year forward">›</button>
-      <b className="history-year mono">{year ?? '—'}</b>
-      {year !== null && (
-        <button type="button" className="history-step history-today" onClick={() => { setPlaying(false); onYear(null); }}>
-          Today’s map
-        </button>
-      )}
       <button
         type="button"
         className={'history-step history-radar' + (radar ? ' on' : '')}
@@ -114,14 +98,24 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar }: Props)
         onClick={() => onRadar(!radar)}
         title="Show the Earth as the Sentinel-1 radar sees it (last 6 days of passes)"
       >
-        📡 Radar view
+        SAR view
       </button>
       <span className="history-note">
-        {radar
-          ? 'Radar picture: bright = rough or built-up ground, dark = calm water. Gaps are places the satellite has not passed yet.'
-          : year !== null
-            ? 'Cloud-free satellite picture of the whole Earth in this year'
-            : 'Pick a year to see how the Earth looked'}
+        {radar ? (
+          'Radar picture: bright = rough or built-up ground, dark = calm water. Gaps are places the satellite has not passed yet.'
+        ) : year !== null && year < HISTORY_IMAGE_FIRST ? (
+          <>
+            <b className="mono history-note-year">{year}</b>
+            <span>No satellite picture of this year exists. Showing the earthquakes, eruptions and tsunamis recorded in it.</span>
+          </>
+        ) : year !== null ? (
+          <>
+            <b className="mono history-note-year">{year}</b>
+            <span>Cloud-free satellite picture of the whole Earth in this year, with its recorded events</span>
+          </>
+        ) : (
+          'Year filter is off: events from all years (1900 to today) are shown together'
+        )}
       </span>
     </div>
   );

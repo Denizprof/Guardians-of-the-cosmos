@@ -4,7 +4,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { Map as MlMap, GeoJSONSource, ImageSource, Coordinates } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Category, CompareMode, ContextEvent, SarEvent, SarLayer } from '../types';
-import { layerBounds } from '../lib';
+import { layerBounds, CATEGORY_COLOR } from '../lib';
 import type { CoverageResult } from '../services';
 import type { Pin } from '../content/explain';
 import { registerNodataProtocol } from './nodataKey';
@@ -87,6 +87,11 @@ export interface MapViewProps {
   sim?: SimOverlay | null;
   /** The event type to light up on the globe (chosen card or event). Null: plain globe, no event overlay. */
   highlight?: Category | null;
+  /** History view: show every type's dots, and (dimBase) fade the satellite picture when no photo of that year exists. */
+  allDots?: boolean;
+  /** Draw the world's active fault lines. */
+  faults?: boolean;
+  dimBase?: boolean;
   /** The one event the user clicked: only this glows. */
   glow?: { id: string; category: Category } | null;
 }
@@ -555,9 +560,81 @@ function MapView(p: MapViewProps) {
       if (on) a.setFilter(id, ['==', ['get', 'id'], glow!.id]);
     }
     for (const id of ['ctx-clusters', 'ctx-count']) a.setLayoutProperty(id, 'visibility', 'none');
-    a.setLayoutProperty('ctx-points', 'visibility', !hasSelection && highlight ? 'visible' : 'none');
+    const allDots = !!p.allDots;
+    a.setLayoutProperty('ctx-points', 'visibility', !hasSelection && (highlight || allDots) ? 'visible' : 'none');
     if (highlight) a.setFilter('ctx-points', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'category'], highlight]]);
-  }, [loaded, highlight, glow, hasSelection]);
+    else if (allDots) a.setFilter('ctx-points', ['!', ['has', 'point_count']]);
+  }, [loaded, highlight, glow, hasSelection, p.allDots]);
+
+  // ---- country borders of the highlighted type: every country that has such an event gets its outline in that type's colour
+  const countriesRef = useRef<GeoJSON.Feature[] | null>(null);
+  useEffect(() => {
+    if (!loaded) return;
+    const { a } = maps.current!;
+    let dead = false;
+    const apply = (feats: GeoJSON.Feature[]) => {
+      if (dead || !a.getSource('country-hl')) return;
+      const hit = new Set<string>();
+      if (highlight && !hasSelection) {
+        const inRing = (x: number, y: number, ring: number[][]) => {
+          let c = false;
+          for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            const [xi, yi] = ring[i], [xj, yj] = ring[j];
+            if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+          }
+          return c;
+        };
+        const polys = feats.map((f) => {
+          const g = f.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon;
+          const rings = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+          return { n: (f.properties as any).n as string, rings };
+        });
+        for (const e of p.context) {
+          if (e.category !== highlight) continue;
+          for (const c of polys) {
+            if (hit.has(c.n)) continue;
+            if (c.rings.some((r) => inRing(e.lon, e.lat, r[0]))) { hit.add(c.n); break; }
+          }
+        }
+      }
+      const color = highlight ? CATEGORY_COLOR[highlight] : '#ff7a1a';
+      a.setPaintProperty('country-hl-line', 'line-color', color);
+      a.setPaintProperty('country-hl-fill', 'fill-color', color);
+      (a.getSource('country-hl') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats.filter((f) => hit.has((f.properties as any).n)) });
+    };
+    if (!a.getSource('country-hl')) {
+      a.addSource('country-hl', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      a.addLayer({ id: 'country-hl-fill', type: 'fill', source: 'country-hl', paint: { 'fill-color': '#ff7a1a', 'fill-opacity': 0.24 } }, 'ctx-points');
+      a.addLayer({ id: 'country-hl-line', type: 'line', source: 'country-hl', paint: { 'line-color': '#ff7a1a', 'line-width': 2.2, 'line-opacity': 0.95 } }, 'ctx-points');
+    }
+    if (countriesRef.current) apply(countriesRef.current);
+    else fetch(`${import.meta.env.BASE_URL}data/countries-110m.json`).then((r) => r.json()).then((fc) => { countriesRef.current = fc.features; apply(fc.features); }).catch(() => {});
+    return () => { dead = true; };
+  }, [loaded, highlight, hasSelection, p.context]);
+
+  // fault lines (loaded the first time they are switched on)
+  const faultsLoaded = useRef(false);
+  useEffect(() => {
+    if (!loaded) return;
+    const { a } = maps.current!;
+    const on = !!p.faults;
+    if (on && !faultsLoaded.current) {
+      faultsLoaded.current = true;
+      a.addSource('faults', { type: 'geojson', data: `${import.meta.env.BASE_URL}data/faults.json` });
+      a.addLayer({ id: 'faults-casing', type: 'line', source: 'faults', paint: { 'line-color': '#05070a', 'line-width': 3, 'line-opacity': 0.5 } }, 'ctx-points');
+      a.addLayer({ id: 'faults-line', type: 'line', source: 'faults', paint: { 'line-color': '#ff4fa3', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.8, 6, 1.8], 'line-opacity': 0.95 } }, 'ctx-points');
+    }
+    for (const id of ['faults-casing', 'faults-line']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  }, [loaded, p.faults]);
+
+  // history years without a satellite picture: fade the (today's) imagery so it is not mistaken for that year
+  useEffect(() => {
+    if (!loaded) return;
+    const { a } = maps.current!;
+    const dim = !!p.dimBase;
+    for (const id of ['satellite-base', 'satellite']) if (a.getLayer(id)) a.setPaintProperty(id, 'raster-opacity', dim ? 0.16 : 1);
+    if (a.getLayer('satellite-hires')) a.setLayoutProperty('satellite-hires', 'visibility', dim ? 'none' : 'visible');
+  }, [loaded, p.dimBase]);
 
   // ---- focus ring: the reported event or probed point the side panel is about
   useEffect(() => {

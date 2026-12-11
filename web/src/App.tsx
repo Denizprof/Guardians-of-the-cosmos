@@ -9,7 +9,7 @@ import ContextPanel from './components/ContextPanel';
 import InspectPanel from './components/InspectPanel';
 import type { Box } from './inspect';
 import CategoryExplorer, { CATALOG_FOR } from './components/CategoryExplorer';
-import HistoryTimeline, { historyOverlay, radarOverlays } from './components/HistoryTimeline';
+import HistoryTimeline, { HISTORY_IMAGE_FIRST, historyOverlay, radarOverlays } from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
 import { IconAsk, IconFilters, IconInfo, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './components/icons';
@@ -169,11 +169,12 @@ export default function App() {
   }, []);
 
   /** The year the history slider shows; null keeps today's map. */
+  const [faults, setFaults] = useState(false);
   const [historyYear, setHistoryYear] = useState<number | null>(null);
   const [radarView, setRadarView] = useState(false);
   const tileOverlays = useMemo(
     () => [
-      ...(historyYear ? [historyOverlay(historyYear)] : []),
+      ...(historyYear && historyYear >= HISTORY_IMAGE_FIRST ? [historyOverlay(historyYear)] : []),
       ...(radarView ? radarOverlays() : []),
       ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
     ],
@@ -181,6 +182,14 @@ export default function App() {
   );
 
   const { activeCatalogs, catalogEvents, catalogErrors, catalogRetrieved, catalogLimits, catalogCounts, onToggleCatalog } = useCatalogs();
+  /** Choosing a history year switches on every event catalog (earthquakes, eruptions, tsunamis, floods) so that year's events can show. */
+  const onHistoryYear = useCallback(
+    (y: number | null) => {
+      setHistoryYear(y);
+      if (y !== null) for (const cid of new Set(Object.values(CATALOG_FOR))) if (cid && !activeCatalogs.has(cid)) onToggleCatalog(cid);
+    },
+    [activeCatalogs, onToggleCatalog]
+  );
 
   // everything shown as reported/context markers: recent EONET/USGS + active catalogs, filtered by year
   const mapContext = useMemo(() => {
@@ -189,13 +198,15 @@ export default function App() {
     const byId = new Map<string, ContextEvent>();
     // (keyed by markerKey: the same GDACS flood arrives under different ids from the feed and from the catalog)
     for (const id of activeCatalogs) for (const e of catalogEvents[id] ?? []) if (!byId.has(markerKey(e))) byId.set(markerKey(e), e);
-    if (showContext) for (const e of context) if (!byId.has(markerKey(e))) byId.set(markerKey(e), e);
+    if (showContext && !historyYear) for (const e of context) if (!byId.has(markerKey(e))) byId.set(markerKey(e), e);
     const all = [...byId.values()];
+    // the history slider shows exactly one year of recorded events
+    const [y0, y1] = historyYear ? [historyYear, historyYear] : years;
     return all.filter((e) => {
       const y = new Date(e.date).getUTCFullYear();
-      return Number.isNaN(y) || (y >= years[0] && y <= years[1]);
+      return Number.isNaN(y) || (y >= y0 && y <= y1);
     });
-  }, [context, showContext, activeCatalogs, catalogEvents, years]);
+  }, [context, showContext, activeCatalogs, catalogEvents, years, historyYear]);
   const mapContextRef = useRef(mapContext);
   mapContextRef.current = mapContext;
 
@@ -812,6 +823,9 @@ export default function App() {
         onMapError={onMapError}
         onViewChange={setMapView}
         sim={selected ? null : simOverlay}
+        faults={faults}
+        allDots={historyYear !== null}
+        dimBase={historyYear !== null && historyYear < HISTORY_IMAGE_FIRST}
         highlight={panelView === 'category' && categoryEvent ? categoryEvent.category : panelView === 'context' && ctxSel ? ctxSel.category : null}
         glow={glowEvent}
       />
@@ -942,12 +956,14 @@ export default function App() {
           years={years}
           onYears={setYears}
           onSetVisible={onSetVisible}
+          faults={faults}
+          onFaults={setFaults}
           onShowContext={setShowContext}
           onClose={closePopover}
         />
       )}
 
-      {!panelOpen && <HistoryTimeline year={historyYear} onYear={setHistoryYear} radar={radarView} onRadar={setRadarView} />}
+      {!panelOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} />}
 
       {selected ? (
         <EventPanel

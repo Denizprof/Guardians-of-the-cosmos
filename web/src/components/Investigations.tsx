@@ -42,23 +42,29 @@ export const InvestigationStrip = memo(function InvestigationStrip({ events, onS
 });
 
 export const InvestigationsMenu = memo(function InvestigationsMenu({ events, selectedId, onSelect, onClose }: { events: SarEvent[]; selectedId: string | null; onSelect: (id: string) => void; onClose: () => void }) {
+  const [lang, setLang] = useState(getLang());
+  useEffect(() => onLangChange(setLang), []);
+  // One row per activity type (earthquake, flood, ...): the first investigation of each type opens its activity panel.
+  const types = events.filter((e, i) => events.findIndex((x) => x.category === e.category) === i);
+  const current = events.find((e) => e.id === selectedId)?.category;
   return (
-    <aside className="popover inv-menu" aria-label="Investigations list">
+    <aside className="popover inv-menu" aria-label="Investigations list" key={lang}>
       <div className="popover-head">
-        <h2>Investigations</h2>
+        <h2>Activities</h2>
         <button className="close" onClick={onClose} aria-label="Close investigations list">
           <IconClose />
         </button>
       </div>
       <div className="popover-body">
-        <p className="muted small">Before and after, from real NISAR radar observations.</p>
-        {events.map((e) => (
-          <button key={e.id} type="button" className="inv-row" aria-current={e.id === selectedId ? 'true' : undefined} onClick={() => onSelect(e.id)}>
+        {types.map((e) => (
+          <button key={e.category} type="button" className="inv-row" aria-current={e.category === current ? 'true' : undefined} onClick={() => onSelect(e.id)}>
             <span className="dot" style={{ background: CATEGORY_COLOR[e.category] }} />
-            <span className="inv-title">{e.title}</span>
-            <span className="what">
-              {CATEGORY_LABEL[e.category]} · {e.subtitle}
-            </span>
+            <span className="inv-title">{CATEGORY_LABEL[e.category]}</span>
+            {MAARIF[e.category] && (
+              <span className="what" data-no-i18n>
+                {MAARIF[e.category]!.question[lang]}
+              </span>
+            )}
           </button>
         ))}
       </div>

@@ -21,6 +21,8 @@ interface Props {
   showContext: boolean;
   onSetVisible: (cats: Category[], on: boolean) => void;
   onShowContext: (v: boolean) => void;
+  faults: boolean;
+  onFaults: (v: boolean) => void;
   activeCatalogs: Set<string>;
   catalogCounts: Record<string, number>;
   catalogErrors: Record<string, string>;
@@ -146,6 +148,13 @@ function Filters(props: Props) {
             </div>
           );
         })}
+
+        <h3>Map lines</h3>
+        <label>
+          <input type="checkbox" checked={props.faults} onChange={(e) => props.onFaults(e.target.checked)} />
+          <span className="dot" style={{ background: '#ff4fa3' }} />
+          Fault lines (GEM Global Active Faults, CC BY-SA 4.0)
+        </label>
 
         <h3>Event catalogs</h3>
         <label>
