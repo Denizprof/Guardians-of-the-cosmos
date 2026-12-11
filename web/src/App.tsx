@@ -765,7 +765,7 @@ export default function App() {
               setPredictOn(true);
               setForecastId(null);
             }}
-            title="Prediction lens: where scientists expect big earthquakes, shown as forecasts"
+            title="Prediction lens: where scientists expect big events, shown as forecasts"
             aria-label="Prediction lens"
           >
             <IconLens />
