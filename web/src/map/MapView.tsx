@@ -582,7 +582,12 @@ function MapView(p: MapViewProps) {
     for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', fc ? 'none' : 'visible');
     // a chosen activity shows only its own investigation markers too
     for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setFilter(id, highlight ? ['==', ['get', 'category'], highlight] : null);
-    a.setLayoutProperty('ctx-points', 'visibility', !fc && !hasSelection && highlight !== 'wildfire' && highlight !== 'flood' && (highlight || allDots) ? 'visible' : 'none');
+    a.setLayoutProperty('ctx-points', 'visibility', !fc && !hasSelection && highlight !== 'wildfire' && (highlight || allDots) ? 'visible' : 'none');
+    // flood regions are clicked at their centre dot, so these dots are larger and ringed
+    const big = highlight === 'flood';
+    a.setPaintProperty('ctx-points', 'circle-radius', big ? ['interpolate', ['linear'], ['zoom'], 1, 3.4, 8, 6.5] : ['interpolate', ['linear'], ['zoom'], 1, 2.6, 8, 5.5]);
+    a.setPaintProperty('ctx-points', 'circle-stroke-color', big ? '#ffffff' : '#05070a');
+    a.setPaintProperty('ctx-points', 'circle-stroke-width', big ? 1.1 : 0.8);
     if (highlight) a.setFilter('ctx-points', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'category'], highlight]]);
     else if (allDots) a.setFilter('ctx-points', ['!', ['has', 'point_count']]);
   }, [loaded, highlight, glow, hasSelection, p.allDots, p.forecasts]);
