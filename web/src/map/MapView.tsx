@@ -580,35 +580,30 @@ function MapView(p: MapViewProps) {
     else if (allDots) a.setFilter('ctx-points', ['!', ['has', 'point_count']]);
   }, [loaded, highlight, glow, hasSelection, p.allDots, p.forecasts]);
 
-  // ---- wildfire: shown as burning REGIONS. Neighbouring detection cells merge into one area with a single outline; separate fires get their own.
+  // ---- wildfire: shown as smooth burning REGIONS (impact areas): nearby detections merge into one solid area with its own edge
   useEffect(() => {
     if (!loaded) return;
     const { a } = maps.current!;
     if (!a.getSource('fire-area')) {
       a.addSource('fire-area', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      a.addSource('fire-edge', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      a.addLayer({ id: 'fire-area-fill', type: 'fill', source: 'fire-area', paint: { 'fill-color': '#ff9a1a', 'fill-opacity': 0.5, 'fill-antialias': false } }, 'ctx-points');
-      a.addLayer({ id: 'fire-area-line', type: 'line', source: 'fire-edge', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffd400', 'line-width': 2, 'line-opacity': 0.95 } }, 'ctx-points');
+      a.addLayer({
+        id: 'fire-area-heat', type: 'heatmap', source: 'fire-area',
+        paint: {
+          'heatmap-weight': 1,
+          'heatmap-intensity': 1,
+          // radius grows with zoom so a region keeps its real size on the ground
+          'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 4, 8, 900],
+          // hard steps: below the first stop nothing, a thin bright edge, then one solid area
+          'heatmap-color': ['step', ['heatmap-density'], 'rgba(0,0,0,0)', 0.05, 'rgba(255,226,122,0.95)', 0.075, 'rgba(255,140,26,0.5)', 0.6, 'rgba(255,80,20,0.62)'],
+          'heatmap-opacity': 1,
+        },
+      }, 'ctx-points');
     }
     const on = highlight === 'wildfire' && !hasSelection && !p.forecasts;
-    const half = 0.25;
-    const cells = new Set<string>();
-    const pts = on ? p.context.filter((e) => e.category === 'wildfire') : [];
-    const key = (x: number, y: number) => `${x},${y}`;
-    for (const e of pts) cells.add(key(Math.round(e.lon / 0.5), Math.round(e.lat / 0.5)));
-    const fill: GeoJSON.Feature[] = [];
-    const edges: number[][][] = [];
-    for (const k of cells) {
-      const [ix, iy] = k.split(',').map(Number);
-      const x = ix * 0.5, y = iy * 0.5;
-      fill.push({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[x - half, y - half], [x + half, y - half], [x + half, y + half], [x - half, y + half], [x - half, y - half]]] } });
-      if (!cells.has(key(ix, iy - 1))) edges.push([[x - half, y - half], [x + half, y - half]]);
-      if (!cells.has(key(ix, iy + 1))) edges.push([[x - half, y + half], [x + half, y + half]]);
-      if (!cells.has(key(ix - 1, iy))) edges.push([[x - half, y - half], [x - half, y + half]]);
-      if (!cells.has(key(ix + 1, iy))) edges.push([[x + half, y - half], [x + half, y + half]]);
-    }
-    (a.getSource('fire-area') as GeoJSONSource).setData({ type: 'FeatureCollection', features: fill });
-    (a.getSource('fire-edge') as GeoJSONSource).setData({ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: edges } } as unknown as GeoJSON.FeatureCollection);
+    const features: GeoJSON.Feature[] = on
+      ? p.context.filter((e) => e.category === 'wildfire').map((e) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [e.lon, e.lat] } }))
+      : [];
+    (a.getSource('fire-area') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
   }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
 
   // ---- country borders of the highlighted type: every country that has such an event gets its outline in that type's colour
