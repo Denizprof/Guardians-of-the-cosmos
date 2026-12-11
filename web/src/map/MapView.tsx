@@ -586,8 +586,10 @@ function MapView(p: MapViewProps) {
     // flood regions are clicked at their centre dot, so these dots are larger and ringed
     const big = highlight === 'flood';
     a.setPaintProperty('ctx-points', 'circle-radius', big ? ['interpolate', ['linear'], ['zoom'], 1, 3.4, 8, 6.5] : ['interpolate', ['linear'], ['zoom'], 1, 2.6, 8, 5.5]);
-    a.setPaintProperty('ctx-points', 'circle-stroke-color', big ? '#ffffff' : '#05070a');
-    a.setPaintProperty('ctx-points', 'circle-stroke-width', big ? 1.1 : 0.8);
+    a.setPaintProperty('ctx-points', 'circle-color', big ? '#1f6fe0' : ['match', ['get', 'category'], ...Object.entries(CATEGORY_COLOR).flat(), '#9aa3ad']);
+    a.setPaintProperty('ctx-points', 'circle-opacity', big ? 1 : 0.9);
+    a.setPaintProperty('ctx-points', 'circle-stroke-color', '#05070a');
+    a.setPaintProperty('ctx-points', 'circle-stroke-width', big ? 0 : 0.8);
     if (highlight) a.setFilter('ctx-points', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'category'], highlight]]);
     else if (allDots) a.setFilter('ctx-points', ['!', ['has', 'point_count']]);
   }, [loaded, highlight, glow, hasSelection, p.allDots, p.forecasts]);
