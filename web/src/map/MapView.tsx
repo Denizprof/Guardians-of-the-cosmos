@@ -629,7 +629,7 @@ function MapView(p: MapViewProps) {
     const { a } = maps.current!;
     if (!a.getSource('fc')) {
       a.addSource('fc', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      a.addLayer({ id: 'fc-points', type: 'circle', source: 'fc', paint: { 'circle-color': 'rgba(255,122,26,0.35)', 'circle-stroke-color': '#ff7a1a', 'circle-stroke-width': 2.5, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 9, 6, 18] } });
+      a.addLayer({ id: 'fc-points', type: 'circle', source: 'fc', paint: { 'circle-color': '#ff7a1a', 'circle-opacity': 0.95, 'circle-stroke-color': '#05070a', 'circle-stroke-width': 0.8, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.2, 8, 6.5] } });
       a.addLayer({ id: 'fc-labels', type: 'symbol', source: 'fc', minzoom: 0, layout: { 'text-field': ['get', 'name'], 'text-size': 12.5, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-font': FONT, 'text-allow-overlap': true }, paint: { 'text-color': '#ffd2a8', 'text-halo-color': 'rgba(4,7,12,0.92)', 'text-halo-width': 1.8 } });
     }
     const names = (p.forecasts ?? []) as { id: string; lat: number; lon: number; region?: string; from?: number; to?: number }[];

@@ -1185,7 +1185,6 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .tool.tool-feature { flex-wrap: wrap; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); padding: 12px; }
 .tool.tool-feature .tool-sub { flex-basis: 100%; font-size: 12px; opacity: 0.8; text-align: left; white-space: normal; }
 
-.history { position: relative; }
 .history-x { position: absolute; top: 4px; right: 8px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.12); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
 .history-x:hover { background: rgba(255,255,255,0.25); }
 .history-open { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; width: 44px; height: 26px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.3); background: rgba(12,16,22,0.85); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
