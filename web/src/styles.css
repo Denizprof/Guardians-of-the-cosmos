@@ -1178,13 +1178,15 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .history-note-year { color: var(--text); font-size: var(--fs-small); margin-right: 8px; }
 
 /* about + feature tool + brand button */
-.brand-btn { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; border-radius: 6px; padding: 2px 4px; }
+.brand-btn { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 10px; border-radius: 6px; line-height: var(--bar-h); }
 .brand-btn:hover b { text-decoration: underline; }
 .brand-btn:focus-visible { outline: 2px solid #6cc4ff; }
+.inv-row.on { border-color: #3f7dff; background: rgba(63,125,255,0.18); }
 .about-steps { margin: 10px 0; padding-left: 20px; display: grid; gap: 6px; }
 .tool.tool-feature { flex-wrap: wrap; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); padding: 12px; }
 .tool.tool-feature .tool-sub { flex-basis: 100%; font-size: 12px; opacity: 0.8; text-align: left; white-space: normal; }
 
-.history-x { position: absolute; top: 4px; right: 8px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.12); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.history { padding-right: 44px; }
+.history-x { position: absolute; top: 50%; transform: translateY(-50%); right: 10px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.12); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
 .history-x:hover { background: rgba(255,255,255,0.25); }
 .history-open { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; width: 44px; height: 26px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.3); background: rgba(12,16,22,0.85); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }

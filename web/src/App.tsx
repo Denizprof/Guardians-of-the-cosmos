@@ -378,20 +378,30 @@ export default function App() {
 
   /** The landing cards open their type as an activity: every past event of that type, searchable. */
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  /** The activity type chosen in the Activities menu. It stays lit on the globe after its panel is closed; choosing it again clears it. */
+  const [activeCat, setActiveCat] = useState<Category | null>(null);
   const openCategory = useCallback(
     (id: string) => {
       selectEvent(null);
       clearCoverage();
       setCtxSel(null);
-      setCategoryId(id);
       const cat = events.find((e) => e.id === id)?.category;
+      if (cat && cat === activeCat) {
+        setActiveCat(null);
+        setCategoryId(null);
+        setPanelView('none');
+        setPopover(null);
+        return;
+      }
+      setActiveCat(cat ?? null);
+      setCategoryId(id);
       const cid = cat ? CATALOG_FOR[cat] : undefined;
       if (cid && !activeCatalogs.has(cid)) onToggleCatalog(cid);
       setPanelView('category');
       setPanelCollapsed(false);
       setPopover(null);
     },
-    [selectEvent, clearCoverage, events, activeCatalogs, onToggleCatalog]
+    [selectEvent, clearCoverage, events, activeCatalogs, onToggleCatalog, activeCat]
   );
   const openCatalogEvent = useCallback((ev: ContextEvent) => {
     setCtxSel(ev);
@@ -844,7 +854,7 @@ export default function App() {
         onForecast={(id) => { setForecastId(id); setPanelView('forecast'); setPanelCollapsed(false); }}
         allDots={historyYear !== null}
         dimBase={historyYear !== null && historyYear < HISTORY_IMAGE_FIRST}
-        highlight={panelView === 'category' && categoryEvent ? categoryEvent.category : panelView === 'context' && ctxSel ? ctxSel.category : null}
+        highlight={panelView === 'context' && ctxSel ? ctxSel.category : activeCat}
         glow={glowEvent}
       />
 
@@ -956,7 +966,7 @@ export default function App() {
         </div>
       )}
 
-      {popover === 'investigations' && <InvestigationsMenu events={events} selectedId={selectedId} onSelect={openCategory} onClose={closePopover} />}
+      {popover === 'investigations' && <InvestigationsMenu events={events} selectedId={selectedId} activeCategory={activeCat} onSelect={openCategory} onClose={closePopover} />}
       {popover === 'layers' && <LayersPanel layers={catalogLayers} state={layerState} level={level} onChange={onLayerChange} onClose={closePopover} error={layersError} />}
       {popover === 'filters' && (
         <Filters

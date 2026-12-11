@@ -41,7 +41,7 @@ export const InvestigationStrip = memo(function InvestigationStrip({ events, onS
   );
 });
 
-export const InvestigationsMenu = memo(function InvestigationsMenu({ events, selectedId, onSelect, onClose }: { events: SarEvent[]; selectedId: string | null; onSelect: (id: string) => void; onClose: () => void }) {
+export const InvestigationsMenu = memo(function InvestigationsMenu({ events, selectedId, activeCategory, onSelect, onClose }: { events: SarEvent[]; selectedId: string | null; activeCategory?: string | null; onSelect: (id: string) => void; onClose: () => void }) {
   const [lang, setLang] = useState(getLang());
   useEffect(() => onLangChange(setLang), []);
   // One row per activity type (earthquake, flood, ...): the first investigation of each type opens its activity panel.
@@ -57,7 +57,7 @@ export const InvestigationsMenu = memo(function InvestigationsMenu({ events, sel
       </div>
       <div className="popover-body">
         {types.map((e) => (
-          <button key={e.category} type="button" className="inv-row" aria-current={e.category === current ? 'true' : undefined} onClick={() => onSelect(e.id)}>
+          <button key={e.category} type="button" className={'inv-row' + (e.category === activeCategory ? ' on' : '')} aria-pressed={e.category === activeCategory} aria-current={e.category === current ? 'true' : undefined} onClick={() => onSelect(e.id)}>
             <span className="dot" style={{ background: CATEGORY_COLOR[e.category] }} />
             <span className="inv-title">{CATEGORY_LABEL[e.category]}</span>
             {MAARIF[e.category] && (
