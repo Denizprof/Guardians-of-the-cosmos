@@ -33,6 +33,10 @@ import { drawStars } from './starfield';
 
 export type { TileOverlay };
 
+/** The five special investigation markers and the numbered annotation pins are switched off; events show as plain dots and regions. */
+const SHOW_INVESTIGATION_MARKERS = false;
+const SHOW_PINS = false;
+
 /** Country polygons, loaded once; used to keep flood regions on land. */
 let landCache: GeoJSON.Feature[] | null = null;
 
@@ -579,7 +583,7 @@ function MapView(p: MapViewProps) {
     for (const id of ['ctx-clusters', 'ctx-count']) a.setLayoutProperty(id, 'visibility', 'none');
     const allDots = !!p.allDots;
     const fc = !!p.forecasts; // prediction lens: only forecasts, no real events
-    for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', fc ? 'none' : 'visible');
+    for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', SHOW_INVESTIGATION_MARKERS && !fc ? 'visible' : 'none');
     // a chosen activity shows only its own investigation markers too
     for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setFilter(id, highlight ? ['==', ['get', 'category'], highlight] : null);
     a.setLayoutProperty('ctx-points', 'visibility', !fc && !hasSelection && highlight !== 'wildfire' && (highlight || allDots) ? 'visible' : 'none');
@@ -937,7 +941,8 @@ function MapView(p: MapViewProps) {
 
   // ---- annotation pins (on both maps so they stay visible on both sides of the swipe)
   useEffect(() => {
-    if (!loaded || !p.pins.length) return;
+    // the numbered annotation pins are not drawn any more: the panel's steps carry that text
+    if (!SHOW_PINS || !loaded || !p.pins.length) return;
     const markers: maplibregl.Marker[] = [];
     const targets = layoutClass === 'single' ? [maps.current!.a] : [maps.current!.a, maps.current!.b];
     for (const m of targets) {
