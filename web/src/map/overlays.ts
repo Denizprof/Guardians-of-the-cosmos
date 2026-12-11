@@ -60,6 +60,8 @@ export interface TileOverlay {
   maxzoom: number;
   opacity: number;
   attribution: string;
+  /** Extra raster paint (colour grading). */
+  paint?: Record<string, number>;
 }
 
 /**
@@ -92,7 +94,7 @@ export function syncTileOverlays(map: MlMap, wanted: TileOverlay[]) {
   for (const [id, o] of want) {
     if (!map.getSource(id)) {
       map.addSource(id, { type: 'raster', tiles: [o.url], tileSize: o.tileSize, minzoom: o.minzoom, maxzoom: o.maxzoom, attribution: o.attribution });
-      map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': o.opacity, 'raster-fade-duration': 150 } }, beforeId);
+      map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': o.opacity, 'raster-fade-duration': 150, ...(o.paint ?? {}) } }, beforeId);
       urls.set(id, o.url);
     } else {
       map.setPaintProperty(id, 'raster-opacity', o.opacity);

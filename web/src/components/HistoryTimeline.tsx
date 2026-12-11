@@ -19,6 +19,8 @@ export function historyOverlay(year: number): TileOverlay {
     minzoom: 0,
     maxzoom: 14,
     opacity: 1,
+    // some yearly mosaics come out with a blue cast: pull the colour back toward the neutral look of the base map
+    paint: { 'raster-saturation': -0.28, 'raster-contrast': 0.1, 'raster-brightness-max': 0.9, 'raster-hue-rotate': -8 },
     attribution: `Sentinel-2 cloudless ${year} by EOX IT Services GmbH (contains modified Copernicus Sentinel data ${year})`,
   };
 }
