@@ -172,6 +172,7 @@ export default function App() {
 
   /** The year the history slider shows; null keeps today's map. */
   const [faults, setFaults] = useState(false);
+  const [timelineOpen, setTimelineOpen] = useState(true);
   const [predictOn, setPredictOn] = useState(false);
   const [forecastId, setForecastId] = useState<string | null>(null);
   const [historyYear, setHistoryYear] = useState<number | null>(null);
@@ -980,7 +981,10 @@ export default function App() {
         />
       )}
 
-      {!panelOpen && !predictOn && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} />}
+      {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} onClose={() => { setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
+      {!panelOpen && !predictOn && !timelineOpen && (
+        <button type="button" className="history-open" onClick={() => setTimelineOpen(true)} aria-label="Open the year bar" title="Open the year bar">⌃</button>
+      )}
 
       {selected ? (
         <EventPanel

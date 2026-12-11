@@ -563,16 +563,18 @@ function MapView(p: MapViewProps) {
     if (!loaded) return;
     const { a } = maps.current!;
     for (const id of HEAT_IDS) {
-      const on = !hasSelection && !!glow && id === `heat-${glow.category}`;
+      const on = !p.forecasts && !hasSelection && !!glow && id === `heat-${glow.category}`;
       a.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
       if (on) a.setFilter(id, ['==', ['get', 'id'], glow!.id]);
     }
     for (const id of ['ctx-clusters', 'ctx-count']) a.setLayoutProperty(id, 'visibility', 'none');
     const allDots = !!p.allDots;
-    a.setLayoutProperty('ctx-points', 'visibility', !hasSelection && (highlight || allDots) ? 'visible' : 'none');
+    const fc = !!p.forecasts; // prediction lens: only forecasts, no real events
+    for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', fc ? 'none' : 'visible');
+    a.setLayoutProperty('ctx-points', 'visibility', !fc && !hasSelection && (highlight || allDots) ? 'visible' : 'none');
     if (highlight) a.setFilter('ctx-points', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'category'], highlight]]);
     else if (allDots) a.setFilter('ctx-points', ['!', ['has', 'point_count']]);
-  }, [loaded, highlight, glow, hasSelection, p.allDots]);
+  }, [loaded, highlight, glow, hasSelection, p.allDots, p.forecasts]);
 
   // ---- country borders of the highlighted type: every country that has such an event gets its outline in that type's colour
   const countriesRef = useRef<GeoJSON.Feature[] | null>(null);

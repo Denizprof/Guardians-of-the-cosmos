@@ -54,16 +54,18 @@ interface Props {
   onYear: (y: number | null) => void;
   radar: boolean;
   onRadar: (on: boolean) => void;
+  onClose: () => void;
 }
 
 /** "Earth through the years": step through yearly cloud-free pictures of the whole planet. */
-export default function HistoryTimeline({ year, onYear, radar, onRadar }: Props) {
+export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose }: Props) {
   const [last, setLast] = useState(HISTORY_LAST);
   const cur = year ?? last;
   const go = (y: number) => { const v = Math.min(HISTORY_LAST, Math.max(HISTORY_FIRST, y)); setLast(v); onYear(v); };
 
   return (
     <div className="history" role="group" aria-label="Earth through the years">
+      <button type="button" className="history-x" onClick={onClose} aria-label="Close the year bar" title="Close the year bar">×</button>
       <button type="button" className="history-step" onClick={() => go(cur - 1)} aria-label="One year back" title="One year back">‹</button>
       <div className="history-track">
         <input
@@ -82,15 +84,6 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar }: Props)
         </div>
       </div>
       <button type="button" className="history-step" onClick={() => go(cur + 1)} aria-label="One year forward" title="One year forward">›</button>
-      <button
-        type="button"
-        className={'history-step history-radar' + (year !== null ? ' on' : '')}
-        aria-pressed={year !== null}
-        onClick={() => onYear(year !== null ? null : last)}
-        title="Turn the year filter on or off. Off: events from all years are shown together."
-      >
-        {year !== null ? 'Year filter: on' : 'Year filter: off'}
-      </button>
       <button
         type="button"
         className={'history-step history-radar' + (radar ? ' on' : '')}
@@ -114,7 +107,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar }: Props)
             <span>Cloud-free satellite picture of the whole Earth in this year, with its recorded events</span>
           </>
         ) : (
-          'Year filter is off: events from all years (1900 to today) are shown together'
+          'Move the slider to see one year. Until then, events from all years are shown together'
         )}
       </span>
     </div>
