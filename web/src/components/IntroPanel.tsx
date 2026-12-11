@@ -250,6 +250,8 @@ function IntroPanel(p: Props) {
               <dd>Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS User Community), shown unaltered when zoomed in close.</dd>
               <dt>Fault lines</dt>
               <dd>GEM Global Active Faults database (GEM Foundation), CC BY-SA 4.0. Simplified for display.</dd>
+              <dt>Old country borders</dt>
+              <dd>Historical Basemaps by Andre Ourednik (GPL-3.0), shown for the years before 2000. Borders are approximate.</dd>
               <dt>Country outlines</dt>
               <dd>Natural Earth (public domain).</dd>
               <dt>Terrain</dt>

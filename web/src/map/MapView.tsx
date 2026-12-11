@@ -5,6 +5,7 @@ import type { Map as MlMap, GeoJSONSource, ImageSource, Coordinates } from 'mapl
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Category, CompareMode, ContextEvent, SarEvent, SarLayer } from '../types';
 import { FONT } from './style';
+import { historyBordersUrl } from './historyBorders';
 import { layerBounds, CATEGORY_COLOR } from '../lib';
 import type { CoverageResult } from '../services';
 import type { Pin } from '../content/explain';
@@ -92,6 +93,8 @@ export interface MapViewProps {
   allDots?: boolean;
   /** Draw the world's active fault lines. */
   faults?: boolean;
+  /** Snapshot year of the historical country borders to draw (replaces today's borders), or null. */
+  historyBorders?: number | null;
   /** Prediction lens: published forecasts, drawn as orange regions. Null = lens off. */
   forecasts?: { id: string; category: Category; lat: number; lon: number; region?: string; from?: number; to?: number }[] | null;
   onForecast?: (id: string) => void;
@@ -636,6 +639,29 @@ function MapView(p: MapViewProps) {
     (a.getSource('fc') as GeoJSONSource).setData({ type: 'FeatureCollection', features: names.map((f) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [f.lon, f.lat] }, properties: { id: f.id, color: CATEGORY_COLOR[f.category], name: f.region ? `${f.region}\n${f.from}–${f.to}` : '' } })) });
   }, [loaded, p.forecasts]);
 
+  // historical country borders (Soviet Union, Czechoslovakia, ...): replace today's borders while an old year is chosen
+  useEffect(() => {
+    if (!loaded) return;
+    const { a } = maps.current!;
+    const snap = p.historyBorders ?? null;
+    const modern = ['boundary-country-casing', 'boundary-country', 'label-country'];
+    for (const id of modern) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', snap === null ? 'visible' : 'none');
+    if (snap === null) {
+      for (const id of ['hist-fill', 'hist-line', 'hist-label']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', 'none');
+      return;
+    }
+    let dead = false;
+    if (!a.getSource('hist-borders')) {
+      a.addSource('hist-borders', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      a.addLayer({ id: 'hist-fill', type: 'fill', source: 'hist-borders', paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.04 } }, 'ctx-points');
+      a.addLayer({ id: 'hist-line', type: 'line', source: 'hist-borders', paint: { 'line-color': '#e8edf3', 'line-width': 1.3, 'line-opacity': 0.85 } }, 'ctx-points');
+      a.addLayer({ id: 'hist-label', type: 'symbol', source: 'hist-borders', maxzoom: 7, layout: { 'text-field': ['get', 'NAME'], 'text-size': 12, 'text-font': FONT, 'text-max-width': 6 }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(4,7,12,0.9)', 'text-halo-width': 1.6 } });
+    }
+    for (const id of ['hist-fill', 'hist-line', 'hist-label']) a.setLayoutProperty(id, 'visibility', 'visible');
+    fetch(historyBordersUrl(snap)).then((r) => r.json()).then((fc) => { if (!dead) (a.getSource('hist-borders') as GeoJSONSource).setData(fc); }).catch(() => {});
+    return () => { dead = true; };
+  }, [loaded, p.historyBorders]);
+
   // fault lines (loaded the first time they are switched on)
   const faultsLoaded = useRef(false);
   useEffect(() => {
@@ -656,7 +682,11 @@ function MapView(p: MapViewProps) {
     if (!loaded) return;
     const { a } = maps.current!;
     const dim = !!p.dimBase;
-    for (const id of ['satellite-base', 'satellite']) if (a.getLayer(id)) a.setPaintProperty(id, 'raster-opacity', dim ? 0.16 : 1);
+    for (const id of ['satellite-base', 'satellite']) {
+      if (!a.getLayer(id)) continue;
+      a.setPaintProperty(id, 'raster-saturation', dim ? -0.9 : 0.1);
+      a.setPaintProperty(id, 'raster-brightness-max', dim ? 0.38 : 1);
+    }
     if (a.getLayer('satellite-hires')) a.setLayoutProperty('satellite-hires', 'visibility', dim ? 'none' : 'visible');
   }, [loaded, p.dimBase]);
 

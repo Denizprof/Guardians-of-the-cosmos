@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import MapView from './map/MapView';
 import SearchBox from './components/SearchBox';
 import Filters from './components/Filters';
+import { historyBordersYear } from './map/historyBorders';
 import ForecastPanel from './components/ForecastPanel';
 import { FORECASTS } from './data/forecasts';
 import EventPanel from './components/EventPanel';
@@ -420,13 +421,7 @@ export default function App() {
   const glowEvent = useMemo(() => (panelView === 'context' && ctxSel ? { id: ctxSel.id, category: ctxSel.category } : null), [panelView, ctxSel]);
 
   /** Simple mode (default): only the tools a first-time student needs. "More tools" reveals the rest. */
-  const [advanced, setAdvanced] = useState<boolean>(() => {
-    try {
-      return window.localStorage.getItem('gsar-advanced') === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [advanced, setAdvanced] = useState<boolean>(false); // always starts closed: the first view stays simple
   const toggleAdvanced = useCallback(() => {
     setAdvanced((v) => {
       try {
@@ -857,6 +852,7 @@ export default function App() {
         onViewChange={setMapView}
         sim={selected ? null : simOverlay}
         faults={faults}
+        historyBorders={historyYear !== null && historyYear < 2000 ? historyBordersYear(historyYear) : null}
         forecasts={predictOn ? (activeCat ? FORECASTS.filter((f) => f.category === activeCat) : FORECASTS) : null}
         onForecast={(id) => { setForecastId(id); setPanelView('forecast'); setPanelCollapsed(false); }}
         allDots={historyYear !== null}

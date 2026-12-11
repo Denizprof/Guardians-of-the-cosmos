@@ -40,6 +40,8 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Show extra tools: filters, satellite layers, SAR lens, coverage probe': 'Ek araçları göster: filtreler, uydu katmanları, SAR merceği, kapsama sondası',
   'Tap a card to start': 'Başlamak için bir karta dokun',
   'Investigations': 'Etkinlikler',
+  "Old country borders": "Eski ülke sınırları",
+  "Historical Basemaps by Andre Ourednik (GPL-3.0), shown for the years before 2000. Borders are approximate.": "Andre Ourednik'in Historical Basemaps verisi (GPL-3.0), 2000 öncesi yıllar için gösterilir. Sınırlar yaklaşıktır.",
   "Choose other dates": "Başka tarihler seç",
   "Legend and details": "Gösterge ve ayrıntılar",
   "More details": "Daha fazla ayrıntı",
