@@ -89,14 +89,16 @@ interface Props {
   gapNote?: { before: number; text: string };
   /** Wildfire activity: month chooser for the real satellite fire pixels of that year. */
   fireMonth?: number;
+  /** Last year of the slider: the latest year that has data for the chosen activity. */
+  maxYear?: number;
   onFireMonth?: (m: number) => void;
 }
 
 /** "Earth through the years": step through yearly cloud-free pictures of the whole planet. */
-export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose, gapNote, fireMonth, onFireMonth }: Props) {
+export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose, gapNote, fireMonth, onFireMonth, maxYear = HISTORY_LAST }: Props) {
   const [last, setLast] = useState(HISTORY_LAST);
-  const cur = year ?? last;
-  const go = (y: number) => { const v = Math.min(HISTORY_LAST, Math.max(HISTORY_FIRST, y)); setLast(v); onYear(v); };
+  const cur = Math.min(maxYear, year ?? last);
+  const go = (y: number) => { const v = Math.min(maxYear, Math.max(HISTORY_FIRST, y)); setLast(v); onYear(v); };
 
   return (
     <div className="history" role="group" aria-label="Earth through the years">
@@ -107,7 +109,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
           className="history-range"
           type="range"
           min={HISTORY_FIRST}
-          max={HISTORY_LAST}
+          max={maxYear}
           step={1}
           value={cur}
           onChange={(e) => go(Number(e.target.value))}
@@ -115,7 +117,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
         />
         <div className="history-ends mono" aria-hidden="true">
           <span>{HISTORY_FIRST}</span>
-          <span>{HISTORY_LAST}</span>
+          <span>{maxYear}</span>
         </div>
       </div>
       <button type="button" className="history-step" onClick={() => go(cur + 1)} aria-label="One year forward" title="One year forward">›</button>

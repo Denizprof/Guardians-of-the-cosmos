@@ -199,7 +199,7 @@ export default function App() {
   }, [activeCat, historyYear, fireMonth]);
   const tileOverlays = useMemo(
     () => [
-      ...(historyYear && historyYear >= HISTORY_IMAGE_FIRST ? [historyOverlay(historyYear)] : []),
+      ...(historyYear && historyYear >= HISTORY_IMAGE_FIRST ? [historyOverlay(Math.min(historyYear, 2025))] : []),
       ...(radarView ? radarOverlays() : []),
       ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
     ],
@@ -207,6 +207,15 @@ export default function App() {
   );
 
   const { activeCatalogs, catalogEvents, catalogErrors, catalogRetrieved, catalogLimits, catalogCounts, onToggleCatalog } = useCatalogs();
+  /** The slider ends at the latest year that has data for the chosen activity (2025 when nothing newer is known). */
+  const dataMaxYear = useMemo(() => {
+    const cid = activeCat ? CATALOG_FOR[activeCat] : undefined;
+    const evs = cid ? catalogEvents[cid] : undefined;
+    let m = 2025;
+    if (evs) for (const e of evs) { const y = new Date(e.date).getUTCFullYear(); if (y > m && y <= new Date().getUTCFullYear()) m = y; }
+    return m;
+  }, [activeCat, catalogEvents]);
+  useEffect(() => { if (historyYear !== null && historyYear > dataMaxYear) setHistoryYear(dataMaxYear); }, [dataMaxYear, historyYear]);
   /** Choosing a history year switches on every event catalog (earthquakes, eruptions, tsunamis, floods) so that year's events can show. */
   const onHistoryYear = useCallback(
     (y: number | null) => {
@@ -1019,7 +1028,7 @@ export default function App() {
         />
       )}
 
-      {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} fireMonth={activeCat === 'wildfire' ? fireMonth : undefined} onFireMonth={setFireMonth} onClose={() => { setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
+      {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} maxYear={dataMaxYear} fireMonth={activeCat === 'wildfire' ? fireMonth : undefined} onFireMonth={setFireMonth} onClose={() => { setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
       {!panelOpen && !predictOn && !timelineOpen && (
         <button type="button" className="history-open" onClick={() => setTimelineOpen(true)} aria-label="Open the year bar" title="Open the year bar">⌃</button>
       )}
