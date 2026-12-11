@@ -717,14 +717,10 @@ export default function App() {
             aria-pressed={predictOn}
             onClick={() => {
               if (predictOn) { setPredictOn(false); setForecastId(null); if (panelView === 'forecast') closePanel(); return; }
-              closePanel();
               setHistoryYear(null);
               setRadarView(false);
               setPredictOn(true);
               setForecastId(null);
-              setPanelView('forecast');
-              setPanelCollapsed(false);
-              setPopover(null);
             }}
             title="Prediction lens: where scientists expect big earthquakes, shown as forecasts"
             aria-label="Prediction lens"
@@ -1035,7 +1031,7 @@ export default function App() {
       ) : panelView === 'category' && categoryEvent ? (
         <CategoryExplorer key={categoryEvent.category} event={categoryEvent} context={context} onOpenInvestigation={selectEvent} onOpenEvent={openCatalogEvent} onClose={closePanel} />
       ) : panelView === 'forecast' ? (
-        <ForecastPanel forecast={FORECASTS.find((x) => x.id === forecastId) ?? null} onPick={(id) => setForecastId(id || null)} onClose={() => { setPredictOn(false); setForecastId(null); closePanel(); }} />
+        <ForecastPanel forecast={FORECASTS.find((x) => x.id === forecastId) ?? null} onPick={(id) => setForecastId(id || null)} onClose={() => { setForecastId(null); closePanel(); }} />
       ) : panelView === 'assistant' ? (
         <AssistantSidePanel mapView={mapView} collapsed={panelCollapsed} onToggleCollapsed={toggleCollapsed} onClose={closePanel} />
       ) : panelView === 'about' || panelView === 'probe' ? (
