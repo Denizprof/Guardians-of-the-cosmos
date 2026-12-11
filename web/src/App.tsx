@@ -217,6 +217,8 @@ export default function App() {
     const [y0, y1] = historyYear ? [historyYear, historyYear] : years;
     return all.filter((e) => {
       const y = new Date(e.date).getUTCFullYear();
+      // live fire detections (last 24 h) belong to "now": they stay visible on the latest years instead of vanishing
+      if (e.category === 'wildfire' && (!historyYear || historyYear >= 2025)) return true;
       return Number.isNaN(y) || (y >= y0 && y <= y1);
     });
   }, [context, showContext, activeCatalogs, catalogEvents, years, historyYear]);
