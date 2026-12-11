@@ -575,10 +575,30 @@ function MapView(p: MapViewProps) {
     for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', fc ? 'none' : 'visible');
     // a chosen activity shows only its own investigation markers too
     for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setFilter(id, highlight ? ['==', ['get', 'category'], highlight] : null);
-    a.setLayoutProperty('ctx-points', 'visibility', !fc && !hasSelection && (highlight || allDots) ? 'visible' : 'none');
+    a.setLayoutProperty('ctx-points', 'visibility', !fc && !hasSelection && highlight !== 'wildfire' && (highlight || allDots) ? 'visible' : 'none');
     if (highlight) a.setFilter('ctx-points', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'category'], highlight]]);
     else if (allDots) a.setFilter('ctx-points', ['!', ['has', 'point_count']]);
   }, [loaded, highlight, glow, hasSelection, p.allDots, p.forecasts]);
+
+  // ---- wildfire: shown as the burning AREA (each 0.5 degree detection cell as a filled square), never as dots
+  useEffect(() => {
+    if (!loaded) return;
+    const { a } = maps.current!;
+    if (!a.getSource('fire-area')) {
+      a.addSource('fire-area', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      a.addLayer({ id: 'fire-area-fill', type: 'fill', source: 'fire-area', paint: { 'fill-color': ['interpolate', ['linear'], ['get', 'frp'], 0, '#ffd400', 60, '#ff9a1a', 200, '#ff3b1a'], 'fill-opacity': 0.62 } }, 'ctx-points');
+      a.addLayer({ id: 'fire-area-line', type: 'line', source: 'fire-area', paint: { 'line-color': '#ffe27a', 'line-width': 0.8, 'line-opacity': 0.8 } }, 'ctx-points');
+    }
+    const on = highlight === 'wildfire' && !hasSelection && !p.forecasts;
+    const half = 0.25;
+    const features: GeoJSON.Feature[] = on
+      ? p.context.filter((e) => e.category === 'wildfire').map((e) => ({
+          type: 'Feature', properties: { frp: e.size?.value ?? 0 },
+          geometry: { type: 'Polygon', coordinates: [[[e.lon - half, e.lat - half], [e.lon + half, e.lat - half], [e.lon + half, e.lat + half], [e.lon - half, e.lat + half], [e.lon - half, e.lat - half]]] },
+        }))
+      : [];
+    (a.getSource('fire-area') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
+  }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
 
   // ---- country borders of the highlighted type: every country that has such an event gets its outline in that type's colour
   const countriesRef = useRef<GeoJSON.Feature[] | null>(null);
