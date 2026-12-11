@@ -4,6 +4,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { Map as MlMap, GeoJSONSource, ImageSource, Coordinates } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Category, CompareMode, ContextEvent, SarEvent, SarLayer } from '../types';
+import { FONT } from './style';
 import { layerBounds, CATEGORY_COLOR } from '../lib';
 import type { CoverageResult } from '../services';
 import type { Pin } from '../content/explain';
@@ -91,6 +92,9 @@ export interface MapViewProps {
   allDots?: boolean;
   /** Draw the world's active fault lines. */
   faults?: boolean;
+  /** Prediction lens: published forecasts, drawn as orange regions. Null = lens off. */
+  forecasts?: { id: string; lat: number; lon: number }[] | null;
+  onForecast?: (id: string) => void;
   dimBase?: boolean;
   /** The one event the user clicked: only this glows. */
   glow?: { id: string; category: Category } | null;
@@ -374,7 +378,7 @@ function MapView(p: MapViewProps) {
     const containers = [aEl.current!, bEl.current!];
     for (const el of containers) for (const ev of stopEvents) el.addEventListener(ev, stopSpin, { passive: true, capture: true });
 
-    const clickable = ['sar-points', 'sar-halo', 'ctx-points', 'ctx-clusters'];
+    const clickable = ['fc-points', 'country-hl-fill', 'sar-points', 'sar-halo', 'ctx-points', 'ctx-clusters'];
     // A position in the space round the globe is not on the map: MapLibre still reports a location for it (and
     // can hit markers on the far side), so the point is projected back and must land where the pointer is.
     // Not checked under 3D terrain, which is only on when zoomed in, where the globe fills the view.
@@ -391,6 +395,10 @@ function MapView(p: MapViewProps) {
       const hits = a.queryRenderedFeatures(e.point, { layers: clickable.filter((id) => a.getLayer(id)) });
       const f = hits[0];
       if (!f) return cb.current.onMapClick(e.lngLat.lng, e.lngLat.lat);
+      if (f.layer.id === 'fc-points' || f.layer.id === 'country-hl-fill') {
+        if (f.layer.id === 'country-hl-fill' && !f.properties.fid) return cb.current.onMapClick(e.lngLat.lng, e.lngLat.lat);
+        return cb.current.onForecast?.(String(f.properties.fid ?? f.properties.id));
+      }
       if (f.layer.id.startsWith('sar')) return cb.current.onSelectEvent(f.properties.id);
       if (f.layer.id === 'ctx-clusters') {
         (a.getSource('ctx') as GeoJSONSource).getClusterExpansionZoom(f.properties.cluster_id).then((z) => {
@@ -574,8 +582,9 @@ function MapView(p: MapViewProps) {
     let dead = false;
     const apply = (feats: GeoJSON.Feature[]) => {
       if (dead || !a.getSource('country-hl')) return;
-      const hit = new Set<string>();
-      if (highlight && !hasSelection) {
+      const hit = new Map<string, string>();
+      const fcs = p.forecasts ?? null;
+      if (fcs || (highlight && !hasSelection)) {
         const inRing = (x: number, y: number, ring: number[][]) => {
           let c = false;
           for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -589,18 +598,17 @@ function MapView(p: MapViewProps) {
           const rings = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
           return { n: (f.properties as any).n as string, rings };
         });
-        for (const e of p.context) {
-          if (e.category !== highlight) continue;
+        const pts: { lon: number; lat: number; id?: string }[] = fcs ?? p.context.filter((e) => e.category === highlight);
+        for (const e of pts) {
           for (const c of polys) {
-            if (hit.has(c.n)) continue;
-            if (c.rings.some((r) => inRing(e.lon, e.lat, r[0]))) { hit.add(c.n); break; }
+            if (c.rings.some((r) => inRing(e.lon, e.lat, r[0]))) { if (!hit.has(c.n)) hit.set(c.n, e.id ?? ''); break; }
           }
         }
       }
-      const color = highlight ? CATEGORY_COLOR[highlight] : '#ff7a1a';
+      const color = p.forecasts ? CATEGORY_COLOR.earthquake : highlight ? CATEGORY_COLOR[highlight] : '#ff7a1a';
       a.setPaintProperty('country-hl-line', 'line-color', color);
       a.setPaintProperty('country-hl-fill', 'fill-color', color);
-      (a.getSource('country-hl') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats.filter((f) => hit.has((f.properties as any).n)) });
+      (a.getSource('country-hl') as GeoJSONSource).setData({ type: 'FeatureCollection', features: feats.filter((f) => hit.has((f.properties as any).n)).map((f) => ({ ...f, properties: { ...f.properties, fid: hit.get((f.properties as any).n) } })) });
     };
     if (!a.getSource('country-hl')) {
       a.addSource('country-hl', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -610,7 +618,20 @@ function MapView(p: MapViewProps) {
     if (countriesRef.current) apply(countriesRef.current);
     else fetch(`${import.meta.env.BASE_URL}data/countries-110m.json`).then((r) => r.json()).then((fc) => { countriesRef.current = fc.features; apply(fc.features); }).catch(() => {});
     return () => { dead = true; };
-  }, [loaded, highlight, hasSelection, p.context]);
+  }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
+
+  // prediction lens: a ring on each forecast region
+  useEffect(() => {
+    if (!loaded) return;
+    const { a } = maps.current!;
+    if (!a.getSource('fc')) {
+      a.addSource('fc', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      a.addLayer({ id: 'fc-points', type: 'circle', source: 'fc', paint: { 'circle-color': 'rgba(255,122,26,0.35)', 'circle-stroke-color': '#ff7a1a', 'circle-stroke-width': 2.5, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 9, 6, 18] } });
+      a.addLayer({ id: 'fc-labels', type: 'symbol', source: 'fc', minzoom: 2.2, layout: { 'text-field': ['get', 'name'], 'text-size': 12.5, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-font': FONT }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(4,7,12,0.92)', 'text-halo-width': 1.8 } });
+    }
+    const names = (p.forecasts ?? []) as { id: string; lat: number; lon: number; region?: string }[];
+    (a.getSource('fc') as GeoJSONSource).setData({ type: 'FeatureCollection', features: names.map((f) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [f.lon, f.lat] }, properties: { id: f.id, name: f.region ?? '' } })) });
+  }, [loaded, p.forecasts]);
 
   // fault lines (loaded the first time they are switched on)
   const faultsLoaded = useRef(false);
@@ -622,7 +643,7 @@ function MapView(p: MapViewProps) {
       faultsLoaded.current = true;
       a.addSource('faults', { type: 'geojson', data: `${import.meta.env.BASE_URL}data/faults.json` });
       a.addLayer({ id: 'faults-casing', type: 'line', source: 'faults', paint: { 'line-color': '#05070a', 'line-width': 3, 'line-opacity': 0.5 } }, 'ctx-points');
-      a.addLayer({ id: 'faults-line', type: 'line', source: 'faults', paint: { 'line-color': '#ff4fa3', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.8, 6, 1.8], 'line-opacity': 0.95 } }, 'ctx-points');
+      a.addLayer({ id: 'faults-line', type: 'line', source: 'faults', paint: { 'line-color': '#b3125f', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.8, 6, 1.8], 'line-opacity': 0.95 } }, 'ctx-points');
     }
     for (const id of ['faults-casing', 'faults-line']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   }, [loaded, p.faults]);

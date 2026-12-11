@@ -1176,3 +1176,11 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .history-track .history-range { flex: none; width: 100%; margin: 0; }
 .history-ends { display: flex; justify-content: space-between; font-size: var(--fs-micro); color: var(--muted); }
 .history-note-year { color: var(--text); font-size: var(--fs-small); margin-right: 8px; }
+
+/* about + feature tool + brand button */
+.brand-btn { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; border-radius: 6px; padding: 2px 4px; }
+.brand-btn:hover b { text-decoration: underline; }
+.brand-btn:focus-visible { outline: 2px solid #6cc4ff; }
+.about-steps { margin: 10px 0; padding-left: 20px; display: grid; gap: 6px; }
+.tool.tool-feature { flex-wrap: wrap; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); padding: 12px; }
+.tool.tool-feature .tool-sub { flex-basis: 100%; font-size: 12px; opacity: 0.8; text-align: left; white-space: normal; }

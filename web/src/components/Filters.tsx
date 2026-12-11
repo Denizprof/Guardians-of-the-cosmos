@@ -152,7 +152,7 @@ function Filters(props: Props) {
         <h3>Map lines</h3>
         <label>
           <input type="checkbox" checked={props.faults} onChange={(e) => props.onFaults(e.target.checked)} />
-          <span className="dot" style={{ background: '#ff4fa3' }} />
+          <span className="dot" style={{ background: '#b3125f' }} />
           Fault lines (GEM Global Active Faults, CC BY-SA 4.0)
         </label>
 

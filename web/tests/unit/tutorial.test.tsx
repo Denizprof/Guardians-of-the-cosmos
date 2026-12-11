@@ -14,7 +14,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('tutorial steps', () => {
   it('walk through the app in a sensible order, one tool at a time', () => {
-    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['globe', 'investigation', 'compare', 'level', 'close', 'layers', 'lens', 'probe', 'search', 'ask']);
+    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['globe', 'investigation', 'compare', 'level', 'close', 'layers', 'probe', 'search', 'ask']);
     for (const s of TUTORIAL_STEPS) {
       expect(s.title.length, s.id).toBeGreaterThan(5);
       expect(s.text.length, s.id).toBeGreaterThan(20);
@@ -36,7 +36,6 @@ describe('tutorial steps', () => {
     expect(step('close').done(withMoves({ ...idle, selectedId: 'x' }), base)).toBe(false);
     expect(step('close').done(withMoves(idle), base)).toBe(true);
     expect(step('layers').done(withMoves({ ...idle, layersOn: 1 }), base)).toBe(true);
-    expect(step('lens').done(withMoves({ ...idle, lensOn: true }), base)).toBe(true);
     expect(step('probe').done(withMoves({ ...idle, probed: true }), base)).toBe(true);
     expect(step('ask').done(withMoves({ ...idle, assistantOpen: true }), base)).toBe(true);
   });
@@ -159,7 +158,7 @@ describe('tutorial card', () => {
     expect(title()).toBe(step('layers').title);
   });
 
-  it('passes over the lens, probe and assistant steps when those were already used earlier in the run', () => {
+  it('passes over the probe and assistant steps when those were already used earlier in the run', () => {
     const { rerender } = render(<Tutorial state={idle} onEnd={() => {}} />);
     rerender(<Tutorial state={{ ...idle, lensOn: true, probed: true, assistantOpen: true }} onEnd={() => {}} />);
     const seen: (string | null)[] = [];
@@ -174,14 +173,13 @@ describe('tutorial card', () => {
 
   it('a step that is shown can always be finished, and one that stops applying mid-step can still be skipped', () => {
     const { rerender } = render(<Tutorial state={idle} onEnd={() => {}} />);
-    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: 'Skip this step' })); // on "SAR lens"
-    expect(title()).toBe(step('lens').title);
-    rerender(<Tutorial state={{ ...idle, lensOn: true }} onEnd={() => {}} />);
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: 'Skip this step' })); // on "Coverage probe"
+    expect(title()).toBe(step('probe').title);
+    rerender(<Tutorial state={{ ...idle, probed: true }} onEnd={() => {}} />);
     expect(screen.getByText('Done')).toBeInTheDocument();
     settle();
-    expect(title()).toBe(step('probe').title);
-    fireEvent.click(screen.getByRole('button', { name: 'Skip this step' }));
     expect(title()).toBe(step('search').title);
+    rerender(<Tutorial state={idle} onEnd={() => {}} />);
   });
 
   it('End tutorial and the final Close both hand back to the app', () => {

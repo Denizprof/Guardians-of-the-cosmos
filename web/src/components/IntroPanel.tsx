@@ -163,7 +163,7 @@ function IntroPanel(p: Props) {
             </button>
           )}
         </div>
-        <h2>{probing ? 'What satellites recorded here' : 'See what happened. Compare what changed. Understand what the radar sees.'}</h2>
+        <h2>{probing ? 'What satellites recorded here' : 'Watch how the Earth changes'}</h2>
       </header>
       <div className="panel-body">
         {p.coverageState === 'loading' && (
@@ -195,34 +195,38 @@ function IntroPanel(p: Props) {
           <>
             <div className="section summary">
               <p>
-                Explore how Earth’s surface changes: geohazards, fire and forests, climate and ice, water, ecosystems and human activity. Investigations compare genuine satellite observations from before and after, led by NISAR, the NASA–ISRO radar that sees through clouds and darkness every 12 days. Every layer says whether it is an observation, a derived measurement or an interpretation.
+                Global SAR shows earthquakes, floods, volcanoes, fires and forest loss on a satellite globe, from 1900 until today.
               </p>
-              {p.onShowFront && (
-                <button type="button" className="btn primary about-front" onClick={p.onShowFront}>Back to the front page</button>
-              )}
+              <ol className="about-steps">
+                <li><b>Pick an activity</b> (top bar) to light up where it happens.</li>
+                <li><b>Slide the year bar</b> at the bottom to travel back in time.</li>
+                <li><b>Press SAR view</b> to see the Earth as radar sees it, through clouds and darkness.</li>
+              </ol>
               {p.onShowTutorial && (
-                <button type="button" className="btn about-front" onClick={p.onShowTutorial}>Start the interactive tutorial</button>
+                <button type="button" className="btn primary about-front" onClick={p.onShowTutorial}>Start the interactive tutorial</button>
               )}
-              {p.onShowIntro && (
-                <button type="button" className="btn" onClick={p.onShowIntro}>Show the introduction again</button>
+              {p.onShowFront && (
+                <button type="button" className="btn about-front" onClick={p.onShowFront}>Back to the front page</button>
               )}
             </div>
             <div className="section">
-              <h3>Investigations</h3>
-              {p.events.map((e) => (
-                <button key={e.id} onClick={() => p.onSelect(e.id)} className="obs inv-row">
-                  <span className="dot" style={{ background: CATEGORY_COLOR[e.category] }} />
-                  <span className="inv-title">{e.title}</span>
-                  <span className="what">
-                    {CATEGORY_LABEL[e.category]} · {TECHNIQUE[e.technique]} · {e.layers.length} NISAR layers
-                  </span>
-                </button>
-              ))}
+              <details>
+                <summary><b>Satellite investigations</b></summary>
+                {p.events.map((e) => (
+                  <button key={e.id} onClick={() => p.onSelect(e.id)} className="obs inv-row">
+                    <span className="dot" style={{ background: CATEGORY_COLOR[e.category] }} />
+                    <span className="inv-title">{e.title}</span>
+                    <span className="what">
+                      {CATEGORY_LABEL[e.category]} · {TECHNIQUE[e.technique]} · {e.layers.length} NISAR layers
+                    </span>
+                  </button>
+                ))}
+              </details>
             </div>
           </>
         )}
         <div className="section">
-          <h3>{probing ? 'Probe another point' : 'What data exists where?'}</h3>
+          <h3>{probing ? 'Probe another point' : 'Check radar coverage'}</h3>
           <p className="muted">Turn on the probe, then click anywhere on Earth to list the real NISAR acquisitions over that point.</p>
           <button className="btn" aria-pressed={p.coverageMode} onClick={() => p.onCoverageMode(!p.coverageMode)}>
             {p.coverageMode ? 'Coverage probe on: click the map' : 'Check NISAR coverage'}
@@ -230,7 +234,8 @@ function IntroPanel(p: Props) {
         </div>
         {!probing && (
           <div className="section">
-            <h3>Data credits</h3>
+            <details>
+            <summary><b>Data credits</b></summary>
             <dl className="credits">
               <dt>Radar imagery</dt>
               <dd>NISAR L-band, NASA/JPL-Caltech &amp; ISRO, distributed by ASF DAAC.</dd>
@@ -243,12 +248,17 @@ function IntroPanel(p: Props) {
               </dd>
               <dt>Close-up imagery</dt>
               <dd>Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS User Community), shown unaltered when zoomed in close.</dd>
+              <dt>Fault lines</dt>
+              <dd>GEM Global Active Faults database (GEM Foundation), CC BY-SA 4.0. Simplified for display.</dd>
+              <dt>Country outlines</dt>
+              <dd>Natural Earth (public domain).</dd>
               <dt>Terrain</dt>
               <dd>Mapzen/AWS Terrain Tiles.</dd>
               <dt>Borders and place names</dt>
               <dd>© OpenStreetMap contributors, OpenMapTiles, served by OpenFreeMap. Restyled by Global SAR.</dd>
             </dl>
             <p className="faint fine credits-built">Data package built {fmtDate(p.generated)}.</p>
+            </details>
           </div>
         )}
       </div>

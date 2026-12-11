@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import MapView from './map/MapView';
 import SearchBox from './components/SearchBox';
 import Filters from './components/Filters';
+import ForecastPanel from './components/ForecastPanel';
+import { FORECASTS } from './data/forecasts';
 import EventPanel from './components/EventPanel';
 import IntroPanel from './components/IntroPanel';
 import AssistantSidePanel from './components/AssistantSidePanel';
@@ -12,7 +14,7 @@ import CategoryExplorer, { CATALOG_FOR } from './components/CategoryExplorer';
 import HistoryTimeline, { HISTORY_IMAGE_FIRST, historyOverlay, radarOverlays } from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
-import { IconAsk, IconFilters, IconInfo, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './components/icons';
+import { IconAsk, IconFilters, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './components/icons';
 import SimLab from './components/sim/SimLab';
 import SimTimeline from './components/sim/SimTimeline';
 import SimHelp from './components/sim/SimHelp';
@@ -45,7 +47,7 @@ const NO_PINS: Pin[] = [];
 const ALL_CATS: Category[] = GROUPS.flatMap((g) => g.categories);
 
 /** What the on-demand side panel shows when no investigation is open. */
-type PanelView = 'none' | 'about' | 'probe' | 'context' | 'assistant' | 'inspect' | 'sim' | 'category';
+type PanelView = 'forecast' | 'none' | 'about' | 'probe' | 'context' | 'assistant' | 'inspect' | 'sim' | 'category';
 type Popover = null | 'investigations' | 'filters' | 'layers';
 
 export default function App() {
@@ -170,6 +172,8 @@ export default function App() {
 
   /** The year the history slider shows; null keeps today's map. */
   const [faults, setFaults] = useState(false);
+  const [predictOn, setPredictOn] = useState(false);
+  const [forecastId, setForecastId] = useState<string | null>(null);
   const [historyYear, setHistoryYear] = useState<number | null>(null);
   const [radarView, setRadarView] = useState(false);
   const tileOverlays = useMemo(
@@ -685,8 +689,22 @@ export default function App() {
     <div className={appClass} ref={appRef} data-ready={events.length > 0} inert={frontOpen}>
       <header className="topbar">
         <h1 className="brand">
-          <b>GLOBAL SAR</b>
-          <span className="mono">Earth change explorer</span>
+          <button
+            type="button"
+            className="brand-btn"
+            aria-label="About Global SAR"
+            title="What is Global SAR? Click for a short explanation"
+            onClick={() => {
+              if (!selected && panelView === 'about') return;
+              closePanel();
+              setPanelView('about');
+              setPanelCollapsed(false);
+              setPopover(null);
+            }}
+          >
+            <b>GLOBAL SAR</b>
+            <span className="mono">Earth change explorer</span>
+          </button>
         </h1>
         <SearchBox events={events} onEvent={selectEvent} onPlace={onPlace} />
         <div className="tools" role="toolbar" aria-label="Map tools">
@@ -696,21 +714,23 @@ export default function App() {
           </button>
           <button
             className="tool"
-            aria-pressed={!selected && panelView === 'sim'}
+            aria-pressed={predictOn}
             onClick={() => {
-              if (!selected && panelView === 'sim') { closePanel(); setSimPick(false); return; }
+              if (predictOn) { setPredictOn(false); setForecastId(null); if (panelView === 'forecast') closePanel(); return; }
               closePanel();
-              setCoverageMode(false);
-              setInspectMode(false);
-              setPanelView('sim');
+              setHistoryYear(null);
+              setRadarView(false);
+              setPredictOn(true);
+              setForecastId(null);
+              setPanelView('forecast');
               setPanelCollapsed(false);
               setPopover(null);
             }}
-            title="WHAT IF? Planetary Simulation Lab: simulate an asteroid impact or an earthquake anywhere on Earth"
-            aria-label="What if? Simulation Lab"
+            title="Prediction lens: where scientists expect big earthquakes, shown as forecasts"
+            aria-label="Prediction lens"
           >
-            <IconSim />
-            <span className="tool-label">What if?</span>
+            <IconLens />
+            <span className="tool-label">Predictions</span>
           </button>
           <button
             className="tool"
@@ -723,23 +743,7 @@ export default function App() {
             <IconAsk />
             <span className="tool-label">Ask</span>
           </button>
-          <button
-            className="tool"
-            aria-pressed={!selected && panelView === 'about'}
-            onClick={() => {
-              if (!selected && panelView === 'about') return; // already open: clicking again must not close it (the X and Escape do)
-              closePanel();
-              setPanelView('about');
-              setPanelCollapsed(false);
-              setPopover(null);
-            }}
-            title="About Global SAR, data credits"
-            aria-label="About Global SAR"
-          >
-            <IconInfo />
-            <span className="tool-label">About</span>
-          </button>
-          <button className="tool" aria-pressed={advanced} onClick={toggleAdvanced} title={advanced ? 'Hide extra tools' : 'Show extra tools: filters, satellite layers, SAR lens, coverage probe'} aria-label={advanced ? 'Fewer tools' : 'More tools'}>
+          <button className="tool" aria-pressed={advanced} onClick={toggleAdvanced} title={advanced ? 'Hide extra tools' : 'Show extra tools: What if?, filters, satellite layers, coverage probe'} aria-label={advanced ? 'Fewer tools' : 'More tools'}>
             <span aria-hidden="true">{advanced ? '−' : '+'}</span>
             <span className="tool-label">{advanced ? 'Fewer tools' : 'More tools'}</span>
           </button>
@@ -755,6 +759,25 @@ export default function App() {
             </button>
           </div>
           <div className="tools-drawer-body" role="toolbar" aria-orientation="vertical">
+          <button
+            className="tool tool-feature"
+            aria-pressed={!selected && panelView === 'sim'}
+            onClick={() => {
+              if (!selected && panelView === 'sim') { closePanel(); setSimPick(false); return; }
+              closePanel();
+              setCoverageMode(false);
+              setInspectMode(false);
+              setPanelView('sim');
+              setPanelCollapsed(false);
+              setPopover(null);
+            }}
+            title="WHAT IF? Planetary Simulation Lab: simulate an asteroid impact or an earthquake anywhere on Earth"
+            aria-label="What if? Simulation Lab"
+          >
+            <IconSim />
+            <span className="tool-label">What if?</span>
+            <span className="tool-sub">Simulate an asteroid impact or an earthquake anywhere</span>
+          </button>
           <button className="tool" aria-expanded={popover === 'filters'} onClick={() => toggle('filters')} title="Categories, event catalogs and years" aria-label="Filters">
             <IconFilters />
             <span className="tool-label">Filters</span>
@@ -770,10 +793,6 @@ export default function App() {
             <IconLayers />
             <span className="tool-label">Satellite layers</span>
             {layerCount > 0 && <span className="tool-count">{layerCount}</span>}
-          </button>
-          <button className="tool sar" aria-pressed={lensOn} onClick={() => (lensOn ? closeLens() : setLensOn(true))} title="A movable square that shows the same view in radar" aria-label="SAR lens" data-tut="lens">
-            <IconLens />
-            <span className="tool-label">SAR lens</span>
           </button>
           {!selected && (
             <button className="tool" aria-pressed={coverageMode} onClick={() => { setInspectMode(false); setCoverageMode((v) => !v); }} title="Click the map to list real NISAR acquisitions there" aria-label="Coverage probe" data-tut="probe">
@@ -824,6 +843,8 @@ export default function App() {
         onViewChange={setMapView}
         sim={selected ? null : simOverlay}
         faults={faults}
+        forecasts={predictOn ? FORECASTS : null}
+        onForecast={(id) => { setForecastId(id); setPanelView('forecast'); setPanelCollapsed(false); }}
         allDots={historyYear !== null}
         dimBase={historyYear !== null && historyYear < HISTORY_IMAGE_FIRST}
         highlight={panelView === 'category' && categoryEvent ? categoryEvent.category : panelView === 'context' && ctxSel ? ctxSel.category : null}
@@ -963,7 +984,7 @@ export default function App() {
         />
       )}
 
-      {!panelOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} />}
+      {!panelOpen && !predictOn && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} />}
 
       {selected ? (
         <EventPanel
@@ -1013,6 +1034,8 @@ export default function App() {
         />
       ) : panelView === 'category' && categoryEvent ? (
         <CategoryExplorer key={categoryEvent.category} event={categoryEvent} context={context} onOpenInvestigation={selectEvent} onOpenEvent={openCatalogEvent} onClose={closePanel} />
+      ) : panelView === 'forecast' ? (
+        <ForecastPanel forecast={FORECASTS.find((x) => x.id === forecastId) ?? null} onPick={(id) => setForecastId(id || null)} onClose={() => { setPredictOn(false); setForecastId(null); closePanel(); }} />
       ) : panelView === 'assistant' ? (
         <AssistantSidePanel mapView={mapView} collapsed={panelCollapsed} onToggleCollapsed={toggleCollapsed} onClose={closePanel} />
       ) : panelView === 'about' || panelView === 'probe' ? (
