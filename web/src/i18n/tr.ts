@@ -40,6 +40,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Show extra tools: filters, satellite layers, SAR lens, coverage probe': 'Ek araçları göster: filtreler, uydu katmanları, SAR merceği, kapsama sondası',
   'Tap a card to start': 'Başlamak için bir karta dokun',
   'Investigations': 'Etkinlikler',
+  "No flood data found for this year": "Bu yıl için sel verisi bulunamadı",
   "No satellite photo of this year exists. The globe shows a colourised view, with the borders and the events recorded in that year.": "Bu yıla ait uydu fotoğrafı yok. Küre renklendirilmiş bir görünüm gösteriyor; sınırlar ve olaylar o yıla aittir.",
   "Colourised view: today’s picture, not a real photo of": "Renklendirilmiş görünüm: bugünün görüntüsü, şu yılın gerçek fotoğrafı değil:",
   "Old country borders": "Eski ülke sınırları",
@@ -1619,6 +1620,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
  * title, so ordinary sentences that happen to have that shape are left as they are.
  */
 export const TR_PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/^No flood data found for (\d{4})$/, (_m, y) => `${y} için sel verisi bulunamadı`],
   // Simulation Lab: running labels and generated sentences
   [/^Ground shaking ≈ M(\d)\+ equivalent: front at ([\d,.]+) of ([\d,.]+) km$/, 'Yer sarsıntısı ≈ M$1+ eşdeğeri: cephe $3 km içinde $2 km'],
   [/^Atmospheric entry · altitude ([\d.,]+) km · ([\d.,]+) km\/s$/, 'Atmosfere giriş · yükseklik $1 km · $2 km/s'],

@@ -825,6 +825,11 @@ export default function App() {
           Colourised view: today’s picture, not a real photo of {historyYear}
         </div>
       )}
+      {activeCat === 'flood' && !predictOn && !panelOpen && catalogEvents['gdacs-floods'] && !mapContext.some((e) => e.category === 'flood' && (historyYear ? new Date(e.date).getUTCFullYear() === historyYear : new Date(e.date).getUTCFullYear() >= 2025)) && (
+        <div className="history-badge history-badge-2" role="status">
+          {historyYear ? `No flood data found for ${historyYear}` : 'No flood data found for this year'}
+        </div>
+      )}
       <MapView
         events={events}
         context={mapContext}

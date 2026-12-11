@@ -1197,3 +1197,5 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .app:has(.panel-left) .maplibregl-ctrl-bottom-right { right: 10px; max-width: none; }
 
 .history-badge { position: absolute; top: calc(var(--under-bar) + 4px); left: 50%; transform: translateX(-50%); z-index: 6; padding: 5px 12px; border-radius: 999px; background: rgba(12,16,22,0.85); border: 1px solid rgba(255,210,168,0.5); color: #ffd2a8; font-size: 12px; pointer-events: none; white-space: nowrap; }
+
+.history-badge-2 { top: calc(var(--under-bar) + 40px); border-color: rgba(255,120,120,0.6); color: #ffb4b4; }
