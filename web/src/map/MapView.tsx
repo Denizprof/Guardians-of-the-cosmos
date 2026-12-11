@@ -620,10 +620,10 @@ function MapView(p: MapViewProps) {
         id: 'flood-area-fill', type: 'fill', source: 'flood-area',
         paint: {
           'fill-color': ['interpolate', ['linear'], ['get', 'i'], 0, '#a8d8ff', 0.35, '#5aa7f0', 0.7, '#1f5fd0', 1, '#0a2a8a'],
-          'fill-opacity': 0.68,
+          'fill-opacity': 0.45,
           'fill-antialias': true,
         },
-      }, 'ctx-points');
+      }, a.getLayer('boundary-country-casing') ? 'boundary-country-casing' : 'ctx-points'); // under the borders and names, so the countries stay readable
     }
     const src = a.getSource('flood-area') as GeoJSONSource;
     const on = highlight === 'flood' && !hasSelection && !p.forecasts;
