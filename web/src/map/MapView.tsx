@@ -97,7 +97,7 @@ export interface MapViewProps {
   /** Flood regions: the chosen year only; null = the latest year (2025 and later). */
   regionYear?: number | null;
   /** Real fire detections of the chosen month, drawn as burning regions. */
-  firePoints?: { lon: number; lat: number }[];
+  firePoints?: { lon: number; lat: number; n?: number }[];
   /** Draw the world's active fault lines. */
   faults?: boolean;
   /** Snapshot year of the historical country borders to draw (replaces today's borders), or null. */
@@ -599,7 +599,7 @@ function MapView(p: MapViewProps) {
           'heatmap-weight': ['coalesce', ['get', 'w'], 1],
           'heatmap-intensity': 1,
           // radius grows with zoom so a region keeps its real size on the ground
-          'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 4, 8, 900],
+          'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 3, 8, 350],
           // hard steps: below the first stop nothing, a thin bright edge, then one solid area
           'heatmap-color': ['step', ['heatmap-density'], 'rgba(0,0,0,0)', 0.05, 'rgba(255,226,122,0.95)', 0.075, 'rgba(255,140,26,0.5)', 0.6, 'rgba(255,80,20,0.62)'],
           'heatmap-opacity': 0.72,
@@ -610,7 +610,7 @@ function MapView(p: MapViewProps) {
     const features: GeoJSON.Feature[] = on
       ? p.context.filter((e) => e.category === 'wildfire').map((e) => ({ type: 'Feature', properties: { w: e.id.startsWith('bigfire-') ? 4 : 1 }, geometry: { type: 'Point', coordinates: [e.lon, e.lat] } }))
       : [];
-    if (on && p.firePoints) for (const f of p.firePoints) features.push({ type: 'Feature', properties: { w: 1 }, geometry: { type: 'Point', coordinates: [f.lon, f.lat] } });
+    if (on && p.firePoints) for (const f of p.firePoints) features.push({ type: 'Feature', properties: { w: Math.min(1.5, 0.4 + (f.n ?? 12) / 60) }, geometry: { type: 'Point', coordinates: [f.lon, f.lat] } });
     (a.getSource('fire-area') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
     if (!a.getSource('fire-names')) {
       a.addSource('fire-names', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });

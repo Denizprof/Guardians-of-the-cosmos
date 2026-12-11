@@ -240,7 +240,7 @@ export default function App() {
     return all.filter((e) => {
       const y = new Date(e.date).getUTCFullYear();
       // live fire detections (last 24 h) belong to "now": they stay visible on the latest years instead of vanishing
-      if (e.category === 'wildfire' && (!historyYear || historyYear >= 2025)) return true;
+      if (e.category === 'wildfire' && !e.id.startsWith('bigfire-') && (!historyYear || historyYear >= 2026)) return true;
       return Number.isNaN(y) || (y >= y0 && y <= y1);
     });
   }, [context, showContext, activeCatalogs, catalogEvents, years, historyYear, activeCat]);
