@@ -480,10 +480,18 @@ export function simplify(text: string, sentences = 3): string {
 }
 
 export function recordSource(r: KbRecord, lang: Lang, level: Level): Source {
+  // Simple: the first three sentences in plain words. Scientific: the full text, the technical wording when the record has it,
+  // and the source, so the two levels never read the same.
+  const base = lang === 'tr' && r.text_tr ? r.text_tr : r.text_en;
   let text: string;
-  if (lang === 'tr' && r.text_tr) text = level === 'simple' ? simplify(r.text_tr) : r.text_tr;
-  else if (level === 'scientific') text = r.text_scientific_en ?? r.text_en;
-  else text = r.text_scientific_en ? r.text_en : simplify(r.text_en);
+  if (level === 'simple') {
+    text = simplify(lang === 'tr' && r.text_tr ? r.text_tr : r.text_en, 3);
+  } else {
+    text = base;
+    if (r.text_scientific_en && !(lang === 'tr' && r.text_tr)) text = r.text_scientific_en;
+    else if (r.text_scientific_en) text += (lang === 'tr' ? ' Teknik ayrıntı (İngilizce): ' : ' ') + r.text_scientific_en;
+    text += lang === 'tr' ? ` Kaynak: ${r.source.label}.` : ` Source: ${r.source.label}.`;
+  }
   return { id: r.id, text, label: `${r.title} (${r.source.label})`, url: r.source.url, type: 'reference' };
 }
 

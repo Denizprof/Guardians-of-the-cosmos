@@ -33,6 +33,9 @@ import { drawStars } from './starfield';
 
 export type { TileOverlay };
 
+/** Country polygons, loaded once; used to keep flood regions on land. */
+let landCache: GeoJSON.Feature[] | null = null;
+
 // Untouched worker copy served from public/vendor (see vite.config.ts).
 maplibregl.setWorkerUrl(new URL('vendor/maplibre-gl-worker.mjs', document.baseURI).href);
 // JPEG satellite layers with black no-data (VIIRS true colour etc.) are keyed to transparent; see nodataKey.ts
@@ -606,31 +609,76 @@ function MapView(p: MapViewProps) {
     (a.getSource('fire-area') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
   }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
 
-  // ---- flood: affected REGIONS. Darker blue = more affected (GDACS alert level, and overlapping events add up)
+  // ---- flood: affected REGIONS on LAND only. Each event spreads a soft weight over a grid; cells whose centre is in the sea are dropped.
+  // Darker blue = more affected (GDACS alert level, and overlapping events add up).
   useEffect(() => {
     if (!loaded) return;
     const { a } = maps.current!;
     if (!a.getSource('flood-area')) {
       a.addSource('flood-area', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       a.addLayer({
-        id: 'flood-area-heat', type: 'heatmap', source: 'flood-area',
+        id: 'flood-area-fill', type: 'fill', source: 'flood-area',
         paint: {
-          'heatmap-weight': ['get', 'w'],
-          'heatmap-intensity': 1,
-          'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 10, 8, 1800],
-          'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(120,190,255,0)', 0.12, 'rgba(150,210,255,0.45)', 0.4, 'rgba(60,140,235,0.65)', 0.7, 'rgba(25,80,200,0.8)', 1, 'rgba(8,30,120,0.92)'],
-          'heatmap-opacity': 0.68,
+          'fill-color': ['interpolate', ['linear'], ['get', 'i'], 0, '#a8d8ff', 0.35, '#5aa7f0', 0.7, '#1f5fd0', 1, '#0a2a8a'],
+          'fill-opacity': 0.68,
+          'fill-antialias': false,
         },
       }, 'ctx-points');
     }
+    const src = a.getSource('flood-area') as GeoJSONSource;
     const on = highlight === 'flood' && !hasSelection && !p.forecasts;
-    const features: GeoJSON.Feature[] = on
-      ? p.context.filter((e) => e.category === 'flood').map((e) => ({
-          type: 'Feature', properties: { w: /red/i.test(e.title) ? 1 : /orange/i.test(e.title) ? 0.65 : 0.35 },
-          geometry: { type: 'Point', coordinates: [e.lon, e.lat] },
-        }))
-      : [];
-    (a.getSource('flood-area') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
+    if (!on) { src.setData({ type: 'FeatureCollection', features: [] }); return; }
+    let dead = false;
+    const build = (feats: GeoJSON.Feature[]) => {
+      if (dead) return;
+      const STEP = 0.5, SIGMA = 1.7, REACH = 4;
+      const acc = new Map<string, { x: number; y: number; v: number }>();
+      for (const e of p.context) {
+        if (e.category !== 'flood') continue;
+        const w = /red/i.test(e.title) ? 1 : /orange/i.test(e.title) ? 0.65 : 0.35;
+        const cx = Math.round(e.lon / STEP), cy = Math.round(e.lat / STEP), n = Math.round(REACH / STEP);
+        for (let dx = -n; dx <= n; dx++) for (let dy = -n; dy <= n; dy++) {
+          const x = (cx + dx) * STEP, y = (cy + dy) * STEP;
+          if (y > 85 || y < -85) continue;
+          const d2 = (x - e.lon) ** 2 + (y - e.lat) ** 2;
+          const k = `${cx + dx},${cy + dy}`;
+          const cur = acc.get(k) ?? { x, y, v: 0 };
+          cur.v += w * Math.exp(-d2 / (2 * SIGMA * SIGMA));
+          acc.set(k, cur);
+        }
+      }
+      const polys = feats.map((f) => {
+        const g = f.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon;
+        const rings = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((r) => {
+          const o = r[0]; let x0 = 180, x1 = -180, y0 = 90, y1 = -90;
+          for (const [px, py] of o) { if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+          return { o, x0, x1, y0, y1 };
+        });
+        return rings;
+      });
+      const onLand = (x: number, y: number) => {
+        for (const rs of polys) for (const r of rs) {
+          if (x < r.x0 || x > r.x1 || y < r.y0 || y > r.y1) continue;
+          let c = false;
+          for (let i = 0, j = r.o.length - 1; i < r.o.length; j = i++) {
+            const [xi, yi] = r.o[i], [xj, yj] = r.o[j];
+            if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+          }
+          if (c) return true;
+        }
+        return false;
+      };
+      const h = STEP / 2;
+      const features: GeoJSON.Feature[] = [];
+      for (const c of acc.values()) {
+        if (c.v < 0.1 || !onLand(c.x, c.y)) continue;
+        features.push({ type: 'Feature', properties: { i: Math.min(1, c.v / 1.6) }, geometry: { type: 'Polygon', coordinates: [[[c.x - h, c.y - h], [c.x + h, c.y - h], [c.x + h, c.y + h], [c.x - h, c.y + h], [c.x - h, c.y - h]]] } });
+      }
+      src.setData({ type: 'FeatureCollection', features });
+    };
+    if (landCache) build(landCache);
+    else fetch(`${import.meta.env.BASE_URL}data/countries-110m.json`).then((r) => r.json()).then((fc) => { landCache = fc.features; build(fc.features); }).catch(() => {});
+    return () => { dead = true; };
   }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
 
   // ---- country borders of the highlighted type: every country that has such an event gets its outline in that type's colour
