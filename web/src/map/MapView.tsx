@@ -605,7 +605,7 @@ function MapView(p: MapViewProps) {
         const pts: { lon: number; lat: number; id?: string; category: Category }[] = fcs ?? p.context.filter((e) => e.category === highlight);
         for (const e of pts) {
           for (const c of polys) {
-            if (c.rings.some((r) => inRing(e.lon, e.lat, r[0]))) { if (!hit.has(c.n)) hit.set(c.n, { id: e.id ?? '', color: CATEGORY_COLOR[e.category] }); break; }
+            if (c.rings.some((r) => inRing(e.lon, e.lat, r[0]))) { if (!hit.has(c.n)) hit.set(c.n, { id: fcs ? (e.id ?? '') : '', color: CATEGORY_COLOR[e.category] }); break; }
           }
         }
       }

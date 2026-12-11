@@ -29,12 +29,12 @@ const GIBS_RTC =
   'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/OPERA_L2_Radiometric_Terrain_Corrected_SAR_Sentinel-1/default';
 
 /**
- * Radar view: the last 6 days of Sentinel-1 radar passes (OPERA RTC-S1 via NASA GIBS), oldest first so the newest
+ * Radar view: the last 10 days of Sentinel-1 radar passes (OPERA RTC-S1 via NASA GIBS), oldest first so the newest
  * day draws on top. Daily swaths do not cover the whole Earth, so the optical map shows through the gaps.
  */
 export function radarOverlays(now = new Date()): TileOverlay[] {
   const out: TileOverlay[] = [];
-  for (let back = 6; back >= 1; back--) {
+  for (let back = 10; back >= 1; back--) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - back));
     const day = d.toISOString().slice(0, 10);
     out.push({
@@ -44,6 +44,8 @@ export function radarOverlays(now = new Date()): TileOverlay[] {
       minzoom: 0,
       maxzoom: 12,
       opacity: 1,
+      // grey like a radar picture: the colour channels of the product look like noise on a globe
+      paint: { 'raster-saturation': -1, 'raster-contrast': 0.25, 'raster-brightness-min': 0.05 },
       attribution: 'OPERA RTC-S1 (Copernicus Sentinel-1) via NASA GIBS',
     });
   }
@@ -93,7 +95,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
         className={'history-step history-radar' + (radar ? ' on' : '')}
         aria-pressed={radar}
         onClick={() => onRadar(!radar)}
-        title="Show the Earth as the Sentinel-1 radar sees it (last 6 days of passes)"
+        title="Show the Earth as the Sentinel-1 radar sees it (last 10 days of passes)"
       >
         SAR view
       </button>

@@ -28,7 +28,8 @@ export function defaultAdapter(env: Env = import.meta.env as Env): AssistantAdap
   if (!local) {
     const model = env.VITE_ASSISTANT_MODEL?.trim();
     local = new LocalAssistantAdapter({
-      research: env.VITE_ASSISTANT_RESEARCH?.trim() === '0' ? null : createWikipediaResearch(),
+      // Wikipedia can be wrong, so the assistant answers from the app's own checked content unless this is switched on explicitly
+      research: env.VITE_ASSISTANT_RESEARCH?.trim() === '1' ? createWikipediaResearch() : null,
       geocode: async (q) => { const h = (await geocode(q))[0]; return h ? { lat: h.lat, lon: h.lon, label: h.label } : undefined; },
       engine: model ? createEngine({ model, dtype: env.VITE_ASSISTANT_MODEL_DTYPE?.trim() || 'q4', size: env.VITE_ASSISTANT_MODEL_SIZE?.trim() || 'about 1.7 GB' }) : null,
     });
