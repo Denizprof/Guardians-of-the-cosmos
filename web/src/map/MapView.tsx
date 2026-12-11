@@ -621,7 +621,7 @@ function MapView(p: MapViewProps) {
         paint: {
           'fill-color': ['interpolate', ['linear'], ['get', 'i'], 0, '#a8d8ff', 0.35, '#5aa7f0', 0.7, '#1f5fd0', 1, '#0a2a8a'],
           'fill-opacity': 0.68,
-          'fill-antialias': false,
+          'fill-antialias': true,
         },
       }, 'ctx-points');
     }
@@ -631,7 +631,7 @@ function MapView(p: MapViewProps) {
     let dead = false;
     const build = (feats: GeoJSON.Feature[]) => {
       if (dead) return;
-      const STEP = 0.5, SIGMA = 1.7, REACH = 4;
+      const STEP = 0.2, SIGMA = 1.7, REACH = 4;
       const acc = new Map<string, { x: number; y: number; v: number }>();
       for (const e of p.context) {
         if (e.category !== 'flood') continue;
