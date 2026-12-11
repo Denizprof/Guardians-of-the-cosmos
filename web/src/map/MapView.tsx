@@ -595,7 +595,7 @@ function MapView(p: MapViewProps) {
           'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 4, 8, 900],
           // hard steps: below the first stop nothing, a thin bright edge, then one solid area
           'heatmap-color': ['step', ['heatmap-density'], 'rgba(0,0,0,0)', 0.05, 'rgba(255,226,122,0.95)', 0.075, 'rgba(255,140,26,0.5)', 0.6, 'rgba(255,80,20,0.62)'],
-          'heatmap-opacity': 0.55,
+          'heatmap-opacity': 0.72,
         },
       }, 'ctx-points');
     }
@@ -619,7 +619,7 @@ function MapView(p: MapViewProps) {
           'heatmap-intensity': 1,
           'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 10, 8, 1800],
           'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(120,190,255,0)', 0.12, 'rgba(150,210,255,0.45)', 0.4, 'rgba(60,140,235,0.65)', 0.7, 'rgba(25,80,200,0.8)', 1, 'rgba(8,30,120,0.92)'],
-          'heatmap-opacity': 0.42,
+          'heatmap-opacity': 0.68,
         },
       }, 'ctx-points');
     }
