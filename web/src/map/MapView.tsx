@@ -588,7 +588,7 @@ function MapView(p: MapViewProps) {
       if (dead || !a.getSource('country-hl')) return;
       const hit = new Map<string, { id: string; color: string }>();
       const fcs = p.forecasts ?? null;
-      if (fcs || (highlight && !hasSelection)) {
+      if (fcs) { // countries are outlined only for forecasts; a chosen activity shows just its dots
         const inRing = (x: number, y: number, ring: number[][]) => {
           let c = false;
           for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
