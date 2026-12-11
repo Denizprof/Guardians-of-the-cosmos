@@ -40,6 +40,8 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Show extra tools: filters, satellite layers, SAR lens, coverage probe': 'Ek araçları göster: filtreler, uydu katmanları, SAR merceği, kapsama sondası',
   'Tap a card to start': 'Başlamak için bir karta dokun',
   'Investigations': 'Etkinlikler',
+  "No satellite photo of this year exists. The globe shows a colourised view, with the borders and the events recorded in that year.": "Bu yıla ait uydu fotoğrafı yok. Küre renklendirilmiş bir görünüm gösteriyor; sınırlar ve olaylar o yıla aittir.",
+  "Colourised view: today’s picture, not a real photo of": "Renklendirilmiş görünüm: bugünün görüntüsü, şu yılın gerçek fotoğrafı değil:",
   "Old country borders": "Eski ülke sınırları",
   "Historical Basemaps by Andre Ourednik (GPL-3.0), shown for the years before 2000. Borders are approximate.": "Andre Ourednik'in Historical Basemaps verisi (GPL-3.0), 2000 öncesi yıllar için gösterilir. Sınırlar yaklaşıktır.",
   "Choose other dates": "Başka tarihler seç",

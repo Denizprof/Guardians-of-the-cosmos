@@ -820,6 +820,11 @@ export default function App() {
       )}
 
 
+      {historyYear !== null && historyYear < HISTORY_IMAGE_FIRST && !predictOn && (
+        <div className="history-badge" role="note">
+          Colourised view: today’s picture, not a real photo of {historyYear}
+        </div>
+      )}
       <MapView
         events={events}
         context={mapContext}
@@ -856,7 +861,6 @@ export default function App() {
         forecasts={predictOn ? (activeCat ? FORECASTS.filter((f) => f.category === activeCat) : FORECASTS) : null}
         onForecast={(id) => { setForecastId(id); setPanelView('forecast'); setPanelCollapsed(false); }}
         allDots={historyYear !== null}
-        dimBase={historyYear !== null && historyYear < HISTORY_IMAGE_FIRST}
         highlight={panelView === 'context' && ctxSel ? ctxSel.category : activeCat}
         glow={glowEvent}
       />

@@ -89,7 +89,7 @@ export interface MapViewProps {
   sim?: SimOverlay | null;
   /** The event type to light up on the globe (chosen card or event). Null: plain globe, no event overlay. */
   highlight?: Category | null;
-  /** History view: show every type's dots, and (dimBase) fade the satellite picture when no photo of that year exists. */
+  /** History view: show every type's dots. */
   allDots?: boolean;
   /** Draw the world's active fault lines. */
   faults?: boolean;
@@ -98,7 +98,6 @@ export interface MapViewProps {
   /** Prediction lens: published forecasts, drawn as orange regions. Null = lens off. */
   forecasts?: { id: string; category: Category; lat: number; lon: number; region?: string; from?: number; to?: number }[] | null;
   onForecast?: (id: string) => void;
-  dimBase?: boolean;
   /** The one event the user clicked: only this glows. */
   glow?: { id: string; category: Category } | null;
 }
@@ -677,18 +676,8 @@ function MapView(p: MapViewProps) {
     for (const id of ['faults-casing', 'faults-line']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   }, [loaded, p.faults]);
 
-  // history years without a satellite picture: fade the (today's) imagery so it is not mistaken for that year
-  useEffect(() => {
-    if (!loaded) return;
-    const { a } = maps.current!;
-    const dim = !!p.dimBase;
-    for (const id of ['satellite-base', 'satellite']) {
-      if (!a.getLayer(id)) continue;
-      a.setPaintProperty(id, 'raster-saturation', dim ? -0.9 : 0.1);
-      a.setPaintProperty(id, 'raster-brightness-max', dim ? 0.38 : 1);
-    }
-    if (a.getLayer('satellite-hires')) a.setLayoutProperty('satellite-hires', 'visibility', dim ? 'none' : 'visible');
-  }, [loaded, p.dimBase]);
+  // years without a photo keep today's colourised picture (the App says so); nothing is faded to black
+
 
   // ---- focus ring: the reported event or probed point the side panel is about
   useEffect(() => {

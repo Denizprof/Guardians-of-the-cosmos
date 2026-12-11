@@ -108,7 +108,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
         ) : year !== null && year < HISTORY_IMAGE_FIRST ? (
           <>
             <b className="mono history-note-year">{year}</b>
-            <span>No satellite picture of this year exists. Showing the earthquakes, eruptions and tsunamis recorded in it.</span>
+            <span>No satellite photo of this year exists. The globe shows a colourised view, with the borders and the events recorded in that year.</span>
           </>
         ) : year !== null ? (
           <>
