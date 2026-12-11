@@ -3,6 +3,7 @@ import MapView from './map/MapView';
 import SearchBox from './components/SearchBox';
 import Filters from './components/Filters';
 import { historyBordersYear } from './map/historyBorders';
+import { bigFireEvents } from './data/bigFires';
 import ForecastPanel from './components/ForecastPanel';
 import { FORECASTS } from './data/forecasts';
 import EventPanel from './components/EventPanel';
@@ -12,7 +13,7 @@ import ContextPanel from './components/ContextPanel';
 import InspectPanel from './components/InspectPanel';
 import type { Box } from './inspect';
 import CategoryExplorer, { CATALOG_FOR } from './components/CategoryExplorer';
-import HistoryTimeline, { HISTORY_IMAGE_FIRST, historyOverlay, radarOverlays } from './components/HistoryTimeline';
+import HistoryTimeline, { HISTORY_IMAGE_FIRST, historyOverlay, radarOverlays, fireOverlays, FIRE_PIXEL_FIRST, FIRE_PIXEL_LAST } from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
 import { IconAsk, IconFilters, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './components/icons';
@@ -51,7 +52,7 @@ const ALL_CATS: Category[] = GROUPS.flatMap((g) => g.categories);
 /** Where each activity's records are thin in time: shown under the year bar so an empty year is not read as "nothing happened". */
 const GAP_NOTE: Partial<Record<Category, { before: number; text: string }>> = {
   flood: { before: 2000, text: 'Our flood records (GDACS) start in 2000, so earlier years show no floods here.' },
-  wildfire: { before: 3000, text: 'Wildfires come from live satellite detections of the last day only, so no past year has fire records here.' },
+  wildfire: { before: 2003, text: 'Satellite fire detections here start in 2003, so earlier years show only the big named fires.' },
   deforestation: { before: 3000, text: 'Forest loss is shown through the satellite investigation, not a year-by-year catalog.' },
 };
 
@@ -185,13 +186,16 @@ export default function App() {
   const [forecastId, setForecastId] = useState<string | null>(null);
   const [historyYear, setHistoryYear] = useState<number | null>(null);
   const [radarView, setRadarView] = useState(false);
+  const [activeCat, setActiveCat] = useState<Category | null>(null);
+  const [fireMonth, setFireMonth] = useState(8);
   const tileOverlays = useMemo(
     () => [
       ...(historyYear && historyYear >= HISTORY_IMAGE_FIRST ? [historyOverlay(historyYear)] : []),
       ...(radarView ? radarOverlays() : []),
+      ...(activeCat === 'wildfire' && historyYear && historyYear >= FIRE_PIXEL_FIRST && historyYear <= FIRE_PIXEL_LAST ? fireOverlays(historyYear, fireMonth) : []),
       ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
     ],
-    [catalogLayers, layerState, historyYear, radarView]
+    [catalogLayers, layerState, historyYear, radarView, activeCat, fireMonth]
   );
 
   const { activeCatalogs, catalogEvents, catalogErrors, catalogRetrieved, catalogLimits, catalogCounts, onToggleCatalog } = useCatalogs();
@@ -212,6 +216,7 @@ export default function App() {
     // (keyed by markerKey: the same GDACS flood arrives under different ids from the feed and from the catalog)
     for (const id of activeCatalogs) for (const e of catalogEvents[id] ?? []) if (!byId.has(markerKey(e))) byId.set(markerKey(e), e);
     if (showContext && !historyYear) for (const e of context) if (!byId.has(markerKey(e))) byId.set(markerKey(e), e);
+    if (historyYear && activeCat === 'wildfire') for (const e of bigFireEvents(historyYear)) byId.set(e.id, e);
     const all = [...byId.values()];
     // the history slider shows exactly one year of recorded events
     const [y0, y1] = historyYear ? [historyYear, historyYear] : years;
@@ -221,7 +226,7 @@ export default function App() {
       if (e.category === 'wildfire' && (!historyYear || historyYear >= 2025)) return true;
       return Number.isNaN(y) || (y >= y0 && y <= y1);
     });
-  }, [context, showContext, activeCatalogs, catalogEvents, years, historyYear]);
+  }, [context, showContext, activeCatalogs, catalogEvents, years, historyYear, activeCat]);
   const mapContextRef = useRef(mapContext);
   mapContextRef.current = mapContext;
 
@@ -389,7 +394,6 @@ export default function App() {
   /** The landing cards open their type as an activity: every past event of that type, searchable. */
   const [categoryId, setCategoryId] = useState<string | null>(null);
   /** The activity type chosen in the Activities menu. It stays lit on the globe after its panel is closed; choosing it again clears it. */
-  const [activeCat, setActiveCat] = useState<Category | null>(null);
   const openCategory = useCallback(
     (id: string) => {
       selectEvent(null);
@@ -1006,7 +1010,7 @@ export default function App() {
         />
       )}
 
-      {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} onClose={() => { setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
+      {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} fireMonth={activeCat === 'wildfire' ? fireMonth : undefined} onFireMonth={setFireMonth} onClose={() => { setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
       {!panelOpen && !predictOn && !timelineOpen && (
         <button type="button" className="history-open" onClick={() => setTimelineOpen(true)} aria-label="Open the year bar" title="Open the year bar">⌃</button>
       )}

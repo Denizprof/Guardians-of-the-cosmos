@@ -32,6 +32,32 @@ const GIBS_RTC =
  * Radar view: the last 10 days of Sentinel-1 radar passes (OPERA RTC-S1 via NASA GIBS), oldest first so the newest
  * day draws on top. Daily swaths do not cover the whole Earth, so the optical map shows through the gaps.
  */
+export const FIRE_PIXEL_FIRST = 2003;
+export const FIRE_PIXEL_LAST = 2025;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/**
+ * Real fire detections of one month: NASA MODIS thermal anomalies (via GIBS), one picture every 3 days of that month,
+ * drawn together so the fire pixels of the month appear on the map.
+ */
+export function fireOverlays(year: number, month: number): TileOverlay[] {
+  const out: TileOverlay[] = [];
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  for (let d = 1; d <= last; d += 3) {
+    const day = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    out.push({
+      id: `fire-pix-${d}`,
+      url: `https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Combined_Thermal_Anomalies_All&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=true&TIME=${day}`,
+      tileSize: 256,
+      minzoom: 0,
+      maxzoom: 9,
+      opacity: 1,
+      attribution: 'MODIS fire detections (NASA FIRMS) via NASA GIBS',
+    });
+  }
+  return out;
+}
+
 export function radarOverlays(now = new Date()): TileOverlay[] {
   const out: TileOverlay[] = [];
   for (let back = 10; back >= 1; back--) {
@@ -61,10 +87,13 @@ interface Props {
   onClose: () => void;
   /** Why this activity has no records for some years. */
   gapNote?: { before: number; text: string };
+  /** Wildfire activity: month chooser for the real satellite fire pixels of that year. */
+  fireMonth?: number;
+  onFireMonth?: (m: number) => void;
 }
 
 /** "Earth through the years": step through yearly cloud-free pictures of the whole planet. */
-export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose, gapNote }: Props) {
+export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose, gapNote, fireMonth, onFireMonth }: Props) {
   const [last, setLast] = useState(HISTORY_LAST);
   const cur = year ?? last;
   const go = (y: number) => { const v = Math.min(HISTORY_LAST, Math.max(HISTORY_FIRST, y)); setLast(v); onYear(v); };
@@ -99,9 +128,22 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
       >
         SAR view
       </button>
+      {fireMonth !== undefined && onFireMonth && year !== null && year >= FIRE_PIXEL_FIRST && year <= FIRE_PIXEL_LAST && (
+        <label className="history-month" title="Real satellite fire detections of this month">
+          <span className="sr-only">Month of the fire detections</span>
+          <select value={fireMonth} onChange={(e) => onFireMonth(Number(e.target.value))} aria-label="Month of the fire detections">
+            {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+          </select>
+        </label>
+      )}
       <span className="history-note">
         {radar ? (
           'Radar picture: bright = rough or built-up ground, dark = calm water. Gaps are places the satellite has not passed yet.'
+        ) : fireMonth !== undefined && year !== null && year >= FIRE_PIXEL_FIRST && year <= FIRE_PIXEL_LAST ? (
+          <>
+            <b className="mono history-note-year">{year}</b>
+            <span>Orange dots are real fire detections from NASA satellites in the chosen month. The big fires of the year are named.</span>
+          </>
         ) : year !== null && gapNote && year < gapNote.before ? (
           <>
             <b className="mono history-note-year">{year}</b>

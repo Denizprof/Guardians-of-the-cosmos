@@ -594,7 +594,7 @@ function MapView(p: MapViewProps) {
       a.addLayer({
         id: 'fire-area-heat', type: 'heatmap', source: 'fire-area',
         paint: {
-          'heatmap-weight': 1,
+          'heatmap-weight': ['coalesce', ['get', 'w'], 1],
           'heatmap-intensity': 1,
           // radius grows with zoom so a region keeps its real size on the ground
           'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 4, 8, 900],
@@ -606,9 +606,14 @@ function MapView(p: MapViewProps) {
     }
     const on = highlight === 'wildfire' && !hasSelection && !p.forecasts;
     const features: GeoJSON.Feature[] = on
-      ? p.context.filter((e) => e.category === 'wildfire').map((e) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [e.lon, e.lat] } }))
+      ? p.context.filter((e) => e.category === 'wildfire').map((e) => ({ type: 'Feature', properties: { w: e.id.startsWith('bigfire-') ? 4 : 1 }, geometry: { type: 'Point', coordinates: [e.lon, e.lat] } }))
       : [];
     (a.getSource('fire-area') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
+    if (!a.getSource('fire-names')) {
+      a.addSource('fire-names', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      a.addLayer({ id: 'fire-names', type: 'symbol', source: 'fire-names', layout: { 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 9, 'text-allow-overlap': false }, paint: { 'text-color': '#ffe9c7', 'text-halo-color': 'rgba(10,12,16,0.95)', 'text-halo-width': 1.6 } });
+    }
+    (a.getSource('fire-names') as GeoJSONSource).setData({ type: 'FeatureCollection', features: on ? p.context.filter((e) => e.id.startsWith('bigfire-')).map((e) => ({ type: 'Feature', properties: { name: e.title.split(',')[0] }, geometry: { type: 'Point', coordinates: [e.lon, e.lat] } })) : [] });
   }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
 
   // ---- flood: affected REGIONS on LAND only. Each event spreads a soft weight over a grid; cells whose centre is in the sea are dropped.

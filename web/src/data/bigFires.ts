@@ -1,0 +1,72 @@
+// Major wildfires of each year, hand-picked from widely reported events. Locations are approximate (the centre of the
+// burned area); this is a short list of famous fires, not a complete record. Numbers are given only where they are well known.
+import type { ContextEvent } from '../types';
+
+export interface BigFire { year: number; name: string; place: string; lat: number; lon: number; note: string }
+
+export const BIG_FIRES: BigFire[] = [
+  { year: 2000, name: 'Cerro Grande fire', place: 'New Mexico, USA', lat: 35.83, lon: -106.3, note: 'Started as a controlled burn and ran into the town of Los Alamos.' },
+  { year: 2001, name: 'Black Christmas bushfires', place: 'New South Wales, Australia', lat: -33.6, lon: 150.9, note: 'Bushfires around Sydney over Christmas.' },
+  { year: 2002, name: 'Hayman fire', place: 'Colorado, USA', lat: 39.15, lon: -105.35, note: 'Then the largest fire in Colorado’s recorded history.' },
+  { year: 2003, name: 'Cedar fire', place: 'California, USA', lat: 32.95, lon: -116.7, note: 'Deadliest and then largest California fire on record, near San Diego.' },
+  { year: 2003, name: 'Okanagan Mountain Park fire', place: 'British Columbia, Canada', lat: 49.9, lon: -119.5, note: 'Forced a large evacuation of Kelowna.' },
+  { year: 2004, name: 'Alaska interior fires', place: 'Alaska, USA', lat: 65.0, lon: -147.0, note: 'Alaska’s worst fire season of the time.' },
+  { year: 2005, name: 'Guadalajara fire', place: 'Castilla-La Mancha, Spain', lat: 40.85, lon: -2.2, note: 'A large forest fire in central Spain in July.' },
+  { year: 2006, name: 'Texas Panhandle fires', place: 'Texas, USA', lat: 35.9, lon: -101.4, note: 'Grass fires driven by drought and wind.' },
+  { year: 2007, name: 'Peloponnese fires', place: 'Greece', lat: 37.6, lon: 22.0, note: 'Deadly fires across southern Greece in August.' },
+  { year: 2007, name: 'Witch and Harris fires', place: 'California, USA', lat: 33.1, lon: -116.9, note: 'Part of the October 2007 Southern California fires.' },
+  { year: 2008, name: 'Northern California lightning fires', place: 'California, USA', lat: 39.5, lon: -122.5, note: 'Thousands of lightning strikes started fires across the state in June.' },
+  { year: 2009, name: 'Black Saturday bushfires', place: 'Victoria, Australia', lat: -37.4, lon: 145.1, note: 'Australia’s deadliest bushfires: 173 people died.' },
+  { year: 2010, name: 'Russian wildfires', place: 'Western Russia', lat: 55.0, lon: 40.5, note: 'Heatwave fires and heavy smoke over Moscow.' },
+  { year: 2011, name: 'Slave Lake fire', place: 'Alberta, Canada', lat: 55.3, lon: -114.77, note: 'Destroyed a large part of the town.' },
+  { year: 2011, name: 'Bastrop County complex', place: 'Texas, USA', lat: 30.11, lon: -97.3, note: 'Destroyed more than 1,600 homes.' },
+  { year: 2012, name: 'Waldo Canyon fire', place: 'Colorado, USA', lat: 38.9, lon: -104.95, note: 'Burned into Colorado Springs.' },
+  { year: 2013, name: 'Rim fire', place: 'California, USA', lat: 37.85, lon: -120.04, note: 'Near Yosemite National Park, one of California’s largest fires at the time.' },
+  { year: 2014, name: 'Northwest Territories fires', place: 'Canada', lat: 61.5, lon: -114.0, note: 'A record fire season in northern Canada.' },
+  { year: 2015, name: 'Indonesia peat and forest fires', place: 'Sumatra and Kalimantan, Indonesia', lat: -2.5, lon: 114.0, note: 'Fires on drained peatland caused severe regional haze.' },
+  { year: 2016, name: 'Fort McMurray fire', place: 'Alberta, Canada', lat: 56.7, lon: -111.4, note: 'About 90,000 people were evacuated.' },
+  { year: 2017, name: 'Pedrógão Grande fire', place: 'Portugal', lat: 39.92, lon: -8.14, note: '66 people died in the June fires.' },
+  { year: 2017, name: 'Tubbs fire', place: 'California, USA', lat: 38.5, lon: -122.7, note: 'Wine-country fire that destroyed thousands of homes.' },
+  { year: 2017, name: 'Thomas fire', place: 'California, USA', lat: 34.43, lon: -119.25, note: 'Burned for weeks in December.' },
+  { year: 2018, name: 'Camp fire', place: 'California, USA', lat: 39.76, lon: -121.62, note: 'Destroyed the town of Paradise; 85 people died.' },
+  { year: 2018, name: 'Mati fire', place: 'Attica, Greece', lat: 38.05, lon: 23.99, note: 'More than 100 people died near Athens.' },
+  { year: 2018, name: 'Carr fire', place: 'California, USA', lat: 40.65, lon: -122.5, note: 'Burned into the city of Redding.' },
+  { year: 2019, name: 'Amazon fires', place: 'Brazil and Bolivia', lat: -9.5, lon: -62.5, note: 'August fires, mostly on cleared forest land, drew world attention.' },
+  { year: 2019, name: 'Siberian wildfires', place: 'Siberia, Russia', lat: 60.5, lon: 105.0, note: 'Huge areas of remote boreal forest burned in summer.' },
+  { year: 2020, name: 'Black Summer bushfires', place: 'Southeast Australia', lat: -34.0, lon: 150.5, note: 'About 18.6 million hectares burned from late 2019 into early 2020.' },
+  { year: 2020, name: 'August Complex', place: 'California, USA', lat: 39.85, lon: -122.9, note: 'The largest fire in California’s recorded history.' },
+  { year: 2020, name: 'Pantanal fires', place: 'Brazil', lat: -17.8, lon: -57.5, note: 'A large part of the world’s biggest tropical wetland burned.' },
+  { year: 2021, name: 'Dixie fire', place: 'California, USA', lat: 40.05, lon: -121.2, note: 'About 390,000 hectares; it destroyed the town of Greenville.' },
+  { year: 2021, name: 'Manavgat and Marmaris fires', place: 'Türkiye', lat: 36.78, lon: 31.45, note: 'Summer fires along the southern coast.' },
+  { year: 2021, name: 'Evia fires', place: 'Greece', lat: 38.8, lon: 23.4, note: 'Part of the August 2021 Greek fires.' },
+  { year: 2021, name: 'Yakutia (Sakha) fires', place: 'Siberia, Russia', lat: 65.0, lon: 125.0, note: 'Among the largest fire areas recorded in Siberia.' },
+  { year: 2022, name: 'Corrientes fires', place: 'Argentina', lat: -28.5, lon: -58.0, note: 'Wetland and forest fires in drought.' },
+  { year: 2022, name: 'Landiras fires', place: 'Gironde, France', lat: 44.5, lon: -0.55, note: 'Large forest fires in the south-west in July and August.' },
+  { year: 2023, name: 'Canadian wildfire season', place: 'Quebec, Canada', lat: 51.0, lon: -74.0, note: 'About 18.5 million hectares burned in Canada, a record.' },
+  { year: 2023, name: 'Yellowknife fires', place: 'Northwest Territories, Canada', lat: 62.45, lon: -114.37, note: 'The whole city was evacuated in August.' },
+  { year: 2023, name: 'Lahaina fire', place: 'Maui, Hawaii, USA', lat: 20.88, lon: -156.68, note: 'More than 100 people died.' },
+  { year: 2023, name: 'Evros fires', place: 'Greece', lat: 41.0, lon: 26.3, note: 'One of the largest fires recorded in the EU.' },
+  { year: 2024, name: 'Pantanal fires', place: 'Brazil', lat: -17.5, lon: -57.0, note: 'A record fire season in the wetland.' },
+  { year: 2024, name: 'Jasper fire', place: 'Alberta, Canada', lat: 52.9, lon: -118.1, note: 'Burned a large part of the town.' },
+  { year: 2024, name: 'Valparaíso fires', place: 'Chile', lat: -33.07, lon: -71.5, note: 'More than 130 people died in February.' },
+  { year: 2024, name: 'Bolivia fires', place: 'Bolivia', lat: -16.5, lon: -62.0, note: 'Millions of hectares burned in the dry season.' },
+  { year: 2025, name: 'Palisades and Eaton fires', place: 'Los Angeles, USA', lat: 34.1, lon: -118.3, note: 'January fires that destroyed thousands of homes.' },
+  { year: 2025, name: 'İzmir fires', place: 'Türkiye', lat: 38.4, lon: 27.1, note: 'Summer fires near İzmir.' },
+  { year: 2025, name: 'Manitoba and Saskatchewan fires', place: 'Canada', lat: 55.0, lon: -102.0, note: 'A heavy fire season in central Canada.' },
+];
+
+export function bigFireEvents(year: number): ContextEvent[] {
+  return BIG_FIRES.filter((f) => f.year === year).map((f, i) => ({
+    id: `bigfire-${f.year}-${i}`,
+    title: `${f.name}, ${f.place}`,
+    category: 'wildfire',
+    date: `${f.year}-07-01T00:00:00Z`,
+    date_precision: 'year',
+    lon: f.lon,
+    lat: f.lat,
+    source: 'Major wildfires (hand-picked list)',
+    url: '',
+    evidence: 'reported',
+    notes: f.note,
+  }));
+}
