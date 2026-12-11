@@ -575,7 +575,7 @@ function MapView(p: MapViewProps) {
     for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', fc ? 'none' : 'visible');
     // a chosen activity shows only its own investigation markers too
     for (const id of ['sar-halo-casing', 'sar-halo', 'sar-points', 'sar-labels']) if (a.getLayer(id)) a.setFilter(id, highlight ? ['==', ['get', 'category'], highlight] : null);
-    a.setLayoutProperty('ctx-points', 'visibility', !fc && !hasSelection && highlight !== 'wildfire' && (highlight || allDots) ? 'visible' : 'none');
+    a.setLayoutProperty('ctx-points', 'visibility', !fc && !hasSelection && highlight !== 'wildfire' && highlight !== 'flood' && (highlight || allDots) ? 'visible' : 'none');
     if (highlight) a.setFilter('ctx-points', ['all', ['!', ['has', 'point_count']], ['==', ['get', 'category'], highlight]]);
     else if (allDots) a.setFilter('ctx-points', ['!', ['has', 'point_count']]);
   }, [loaded, highlight, glow, hasSelection, p.allDots, p.forecasts]);
@@ -604,6 +604,33 @@ function MapView(p: MapViewProps) {
       ? p.context.filter((e) => e.category === 'wildfire').map((e) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [e.lon, e.lat] } }))
       : [];
     (a.getSource('fire-area') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
+  }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
+
+  // ---- flood: affected REGIONS. Darker blue = more affected (GDACS alert level, and overlapping events add up)
+  useEffect(() => {
+    if (!loaded) return;
+    const { a } = maps.current!;
+    if (!a.getSource('flood-area')) {
+      a.addSource('flood-area', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      a.addLayer({
+        id: 'flood-area-heat', type: 'heatmap', source: 'flood-area',
+        paint: {
+          'heatmap-weight': ['get', 'w'],
+          'heatmap-intensity': 1,
+          'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, 10, 8, 1800],
+          'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(120,190,255,0)', 0.12, 'rgba(150,210,255,0.45)', 0.4, 'rgba(60,140,235,0.65)', 0.7, 'rgba(25,80,200,0.8)', 1, 'rgba(8,30,120,0.92)'],
+          'heatmap-opacity': 1,
+        },
+      }, 'ctx-points');
+    }
+    const on = highlight === 'flood' && !hasSelection && !p.forecasts;
+    const features: GeoJSON.Feature[] = on
+      ? p.context.filter((e) => e.category === 'flood').map((e) => ({
+          type: 'Feature', properties: { w: /red/i.test(e.title) ? 1 : /orange/i.test(e.title) ? 0.65 : 0.35 },
+          geometry: { type: 'Point', coordinates: [e.lon, e.lat] },
+        }))
+      : [];
+    (a.getSource('flood-area') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
   }, [loaded, highlight, hasSelection, p.context, p.forecasts]);
 
   // ---- country borders of the highlighted type: every country that has such an event gets its outline in that type's colour
