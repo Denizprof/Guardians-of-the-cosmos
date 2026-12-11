@@ -91,14 +91,16 @@ interface Props {
   fireMonth?: number;
   /** Last year of the slider: the latest year that has data for the chosen activity. */
   maxYear?: number;
+  /** First year of the slider: the earliest year that has data for the chosen activity. */
+  minYear?: number;
   onFireMonth?: (m: number) => void;
 }
 
 /** "Earth through the years": step through yearly cloud-free pictures of the whole planet. */
-export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose, gapNote, fireMonth, onFireMonth, maxYear = HISTORY_LAST }: Props) {
+export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose, gapNote, fireMonth, onFireMonth, maxYear = HISTORY_LAST, minYear = HISTORY_FIRST }: Props) {
   const [last, setLast] = useState(HISTORY_LAST);
-  const cur = Math.min(maxYear, year ?? last);
-  const go = (y: number) => { const v = Math.min(maxYear, Math.max(HISTORY_FIRST, y)); setLast(v); onYear(v); };
+  const cur = Math.max(minYear, Math.min(maxYear, year ?? last));
+  const go = (y: number) => { const v = Math.min(maxYear, Math.max(minYear, y)); setLast(v); onYear(v); };
 
   return (
     <div className="history" role="group" aria-label="Earth through the years">
@@ -108,7 +110,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
         <input
           className="history-range"
           type="range"
-          min={HISTORY_FIRST}
+          min={minYear}
           max={maxYear}
           step={1}
           value={cur}
@@ -116,7 +118,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
           aria-label="Choose a year"
         />
         <div className="history-ends mono" aria-hidden="true">
-          <span>{HISTORY_FIRST}</span>
+          <span>{minYear}</span>
           <span>{maxYear}</span>
         </div>
       </div>
