@@ -621,7 +621,7 @@ function MapView(p: MapViewProps) {
         paint: {
           'fill-color': ['interpolate', ['linear'], ['get', 'i'], 0, '#a8d8ff', 0.35, '#5aa7f0', 0.7, '#1f5fd0', 1, '#0a2a8a'],
           'fill-opacity': 0.45,
-          'fill-antialias': true,
+          'fill-antialias': false,
         },
       }, a.getLayer('boundary-country-casing') ? 'boundary-country-casing' : 'ctx-points'); // under the borders and names, so the countries stay readable
     }
