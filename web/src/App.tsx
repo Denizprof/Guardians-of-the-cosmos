@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import MapView from './map/MapView';
+import { MapTools } from './map/MapTools';
+import type { Map as MlMap } from 'maplibre-gl';
 import SearchBox from './components/SearchBox';
 import Filters from './components/Filters';
 import { historyBordersYear } from './map/historyBorders';
@@ -66,6 +68,8 @@ export default function App() {
   const [generated, setGenerated] = useState('');
   const [loadError, setLoadError] = useState<string | null>(null);
   /** Where the globe is looking, for the assistant's "what am I viewing?". */
+  const [mainMap, setMainMap] = useState<MlMap | null>(null);
+  const [toolOn, setToolOn] = useState(false);
   const [mapView, setMapView] = useState<{ center: [number, number]; zoom: number; bbox: [number, number, number, number] } | null>(null);
   const [contextError, setContextError] = useState<string | null>(null);
   const [layersError, setLayersError] = useState<string | null>(null);
@@ -880,7 +884,8 @@ export default function App() {
         onSelectEvent={selectEvent}
         onSelectContext={selectContext}
         onMapClick={onMapClick}
-        probing={(coverageMode && !selected) || simPick}
+        probing={(coverageMode && !selected) || simPick || toolOn}
+        onMapReady={setMainMap}
         inspecting={inspectMode && !selected}
         onInspectBox={onInspectBox}
         inspectBox={panelView === 'inspect' && !selected ? inspectBox : null}
@@ -903,6 +908,8 @@ export default function App() {
         highlight={panelView === 'context' && ctxSel ? ctxSel.category : activeCat}
         glow={glowEvent}
       />
+
+      <MapTools map={mainMap} onActive={setToolOn} />
 
       {mapErrors.size > 0 && (
         <div className="map-error" role="alert">

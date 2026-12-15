@@ -91,6 +91,8 @@ export interface MapViewProps {
   /** A source failed to load (tiles, NISAR image, style). Failures must be visible, never read as "no data". */
   onMapError?: (where: 'globe' | 'lens', source: string) => void;
   /** The camera settled: where the globe is looking. The assistant uses it to answer "what am I viewing?". */
+  /** Called once with the main map, so tools (measure, pen, locate) can draw on it. */
+  onMapReady?: (map: MlMap) => void;
   onViewChange?: (view: { center: [number, number]; zoom: number; bbox: [number, number, number, number] }) => void;
   /** Planetary Simulation Lab: the active scenario's zones at the current simulation time, plus compared scenarios. */
   sim?: SimOverlay | null;
@@ -462,6 +464,7 @@ function MapView(p: MapViewProps) {
       a.on('mouseleave', id, () => (a.getCanvas().style.cursor = ''));
     }
     maps.current = { a, b };
+    cb.current.onMapReady?.(a);
     // the assistant's mascot, circling the globe; it stays still in lite mode and for people who asked for less motion
     const removeSatellite = attachSatellite(a, aEl.current!.parentElement!, { onAsk: () => cb.current.onAskAssistant?.(), still: () => reduced.current || isLite() });
     // two canvases must not share the same accessible name (QA-21)
