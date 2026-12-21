@@ -1212,3 +1212,23 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .maptools-info { background: rgba(10, 16, 28, 0.85); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; display: flex; gap: 10px; align-items: center; width: fit-content; }
 .maptool-undo { background: none; border: 1px solid rgba(255,255,255,.4); color: #fff; border-radius: 6px; font-size: 11px; cursor: pointer; }
 .maptools-status { display: flex; gap: 14px; background: rgba(10, 16, 28, 0.7); color: #cfd8ee; font-size: 11px; padding: 4px 10px; border-radius: 8px; width: fit-content; font-variant-numeric: tabular-nums; }
+.wx { flex-wrap: wrap; gap: 8px 12px; max-width: 330px; }
+.wx-icon { font-size: 26px; }
+.wx-temp { font-size: 22px; font-weight: 700; }
+.wx-row span { color: #9fb0cc; margin-right: 3px; }
+.mprofile, .trpanel { background: rgba(10, 16, 28, 0.94); color: #e8eefc; border-radius: 10px; padding: 10px 12px; width: min(380px, calc(100vw - 24px)); font-size: 12px; border: 1px solid rgba(255,255,255,.15); }
+.trpanel { max-height: 52vh; overflow-y: auto; }
+.mprofile-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; }
+.mprofile-legend { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 3px; }
+.mprofile-legend li > span:first-child { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; border: 1px solid rgba(255,255,255,.3); }
+.mprofile-legend li > span:last-child { color: #9fb0cc; }
+.mprofile-tip, .trpanel-small { color: #9fb0cc; margin: 6px 0 0; }
+.trpanel h3 { font-size: 13px; margin: 10px 0 4px; }
+.trpanel-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 0; }
+.trpanel-facts dt { color: #9fb0cc; font-size: 11px; }
+.trpanel-facts dd { margin: 0; }
+.trpanel-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.trpanel-mineral ul, .trpanel-places { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 3px; }
+.trpanel-places li { display: flex; flex-direction: column; }
+.trpanel-places span { color: #9fb0cc; }
+.trpanel .link { background: none; border: 0; color: #7cc4ff; cursor: pointer; padding: 0; text-align: left; font-size: 12px; text-decoration: underline; }

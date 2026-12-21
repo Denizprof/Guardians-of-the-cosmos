@@ -13,6 +13,8 @@ export interface TutorialState {
   /** changes each time a place search moves the map */
   flyNonce: number;
   assistantOpen: boolean;
+  /** map tools pressed so far (measure, weather, mountain, turkey…) */
+  toolsUsed: string[];
 }
 /** The app state plus what the tutorial watches itself: how often the visitor turned or zoomed the globe. */
 export type TutorialSnapshot = TutorialState & { globeMoved: number };
@@ -30,15 +32,19 @@ export interface TutorialStep {
 }
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
-  { id: 'globe', title: 'Move the globe', text: 'Drag the globe to turn it, or scroll to zoom in and out.', done: (n, b) => n.globeMoved > b.globeMoved },
-  { id: 'investigation', title: 'Open an investigation', text: 'Press Investigations in the top bar, or pick one of the cards at the bottom, and choose an event.', target: '[data-tut="investigations"]', done: (n) => !!n.selectedId },
-  { id: 'compare', title: 'Compare before and after', text: 'In the panel, next to Compare, choose Side by side to see the two radar images next to each other.', target: '[data-tut="compare"]', done: (n) => !!n.selectedId && n.mode === 'side' },
-  { id: 'level', title: 'Change the explanation level', text: 'Further down the panel, next to What the radar sees, choose Scientific.', target: '[data-tut="level"]', done: (n) => !!n.selectedId && n.level === 'scientific' },
-  { id: 'close', title: 'Close the investigation', text: 'Press the X at the top of the panel, or the Escape key, to go back to the globe.', done: (n) => !n.selectedId, applies: (s) => !!s.selectedId },
-  { id: 'layers', title: 'Add a satellite layer', text: 'Press Satellite layers and tick any layer. Its colour legend appears under it.', target: '[data-tut="layers"]', done: (n, b) => n.layersOn > b.layersOn },
-  { id: 'probe', title: 'Probe NISAR coverage', text: 'Press Coverage probe, then click any point on the globe to list what NISAR recorded there.', target: '[data-tut="probe"]', done: (n) => n.probed, applies: (s) => !s.probed },
-  { id: 'search', title: 'Search for a place', text: 'Type a place name or coordinates in the search box and choose a result to fly there.', target: '[data-tut="search"]', done: (n, b) => n.flyNonce !== b.flyNonce },
-  { id: 'ask', title: 'Ask the assistant', text: 'Press Ask, or click the satellite circling the globe, to open the assistant.', target: '[data-tut="ask"]', done: (n) => n.assistantOpen, applies: (s) => !s.assistantOpen },
+  { id: 'globe', title: 'Move the globe', text: 'Hold the mouse on the Earth and drag it to turn it. Use the mouse wheel to get closer or farther.', done: (n, b) => n.globeMoved > b.globeMoved },
+  { id: 'investigation', title: 'Open an event', text: 'Press Investigations at the top and pick one event, for example an earthquake.', target: '[data-tut="investigations"]', done: (n) => !!n.selectedId },
+  { id: 'compare', title: 'Before and after', text: 'In the panel, find Compare and press Side by side. Now you see the place before and after the event, next to each other.', target: '[data-tut="compare"]', done: (n) => !!n.selectedId && n.mode === 'side' },
+  { id: 'level', title: 'Simple or detailed', text: 'Lower in the panel, press Scientific to read a more detailed explanation.', target: '[data-tut="level"]', done: (n) => !!n.selectedId && n.level === 'scientific' },
+  { id: 'close', title: 'Back to the globe', text: 'Press the X at the top of the panel (or the Esc key) to go back.', done: (n) => !n.selectedId, applies: (s) => !!s.selectedId },
+  { id: 'measure', title: 'Measure a distance', text: 'Press Measure at the bottom left. Click two places on the map: you will see how many km are between them.', target: '[data-tut="tool-measure"]', done: (n) => n.toolsUsed.includes('measure') },
+  { id: 'weather', title: 'Check the weather', text: 'Press Weather and click any city. You will see its temperature and wind right now.', target: '[data-tut="tool-weather"]', done: (n) => n.toolsUsed.includes('weather') },
+  { id: 'mountain', title: 'Cut a mountain open', text: 'Press Mountain cut and click on a mountain. You will see it from the side, with its layers: forest, meadow, rock and snow.', target: '[data-tut="tool-mountain"]', done: (n) => n.toolsUsed.includes('mountain') },
+  { id: 'turkey', title: 'Explore Türkiye', text: 'Press Türkiye. Pick a mine like Boron and see where there is a lot of it.', target: '[data-tut="turkey"]', done: (n) => n.toolsUsed.includes('turkey') },
+  { id: 'layers', title: 'Add a satellite layer', text: 'Press Satellite layers and tick one box. A small colour key shows what the colours mean.', target: '[data-tut="layers"]', done: (n, b) => n.layersOn > b.layersOn },
+  { id: 'probe', title: 'What did NISAR see here?', text: 'Press Coverage probe, then click a place. You get a list of the radar pictures taken there.', target: '[data-tut="probe"]', done: (n) => n.probed, applies: (s) => !s.probed },
+  { id: 'search', title: 'Find a place', text: 'Write a place name (like Ankara) in the search box and choose it. The map flies there.', target: '[data-tut="search"]', done: (n, b) => n.flyNonce !== b.flyNonce },
+  { id: 'ask', title: 'Ask the assistant', text: 'Press Ask, or click the little satellite flying around the Earth, and ask a question.', target: '[data-tut="ask"]', done: (n) => n.assistantOpen, applies: (s) => !s.assistantOpen },
 ];
 
 interface Props {
@@ -153,7 +159,7 @@ export default function Tutorial({ state, onEnd, advanceMs = 900 }: Props) {
       </div>
       <div aria-live="polite">
         <h2 className="tut-title" ref={heading} tabIndex={-1}>{step ? step.title : 'Tutorial complete'}</h2>
-        <p className="tut-text">{step ? step.text : 'You have used every main tool. Explore on your own, or open About to run this tutorial again.'}</p>
+        <p className="tut-text">{step ? step.text : 'Well done! You tried every main tool. Now explore by yourself. You can start this tutorial again from About.'}</p>
       </div>
       <div className="tut-foot">
         {!step ? (

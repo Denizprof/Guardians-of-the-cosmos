@@ -392,6 +392,8 @@ function MapView(p: MapViewProps) {
     const stopEvents = ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const;
     const containers = [aEl.current!, bEl.current!];
     for (const el of containers) for (const ev of stopEvents) el.addEventListener(ev, stopSpin, { passive: true, capture: true });
+    // map tools (Türkiye panel, Earth view) fly the camera from outside: the spin must not take it back
+    (a as unknown as { on: (t: string, f: () => void) => void }).on('gs-stopspin', stopSpin);
 
     const clickable = ['fc-points', 'country-hl-fill', 'sar-points', 'sar-halo', 'ctx-points', 'ctx-clusters'];
     // A position in the space round the globe is not on the map: MapLibre still reports a location for it (and

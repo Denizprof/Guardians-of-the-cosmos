@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Map as MlMap, MapMouseEvent } from 'maplibre-gl';
+import { stopSpin, crossLine, fetchHeights, fetchWeather, weatherWords, type Weather } from './placeData';
+import MountainProfile from '../components/MountainProfile';
+import TurkeyPanel from '../components/TurkeyPanel';
 
-type Tool = 'none' | 'measure' | 'route' | 'pen' | 'mark';
+type Tool = 'none' | 'measure' | 'route' | 'pen' | 'mark' | 'weather' | 'mountain';
 type Pt = [number, number];
 
 const R = 6371008.8;
@@ -35,7 +38,7 @@ export function fmtCoord(p: Pt): string {
 const SRC = 'tools-src';
 const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-export function MapTools({ map, onActive }: { map: MlMap | null; onActive?: (on: boolean) => void }) {
+export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive?: (on: boolean) => void; onUse?: (tool: string) => void }) {
   const [tool, setTool] = useState<Tool>('none');
   const [pts, setPts] = useState<Pt[]>([]);
   const [strokes, setStrokes] = useState<Pt[][]>([]);
@@ -45,8 +48,12 @@ export function MapTools({ map, onActive }: { map: MlMap | null; onActive?: (on:
   const [height, setHeight] = useState('');
   const [msg, setMsg] = useState('');
   const drawing = useRef<Pt[] | null>(null);
+  const [wx, setWx] = useState<{ at: Pt; w: Weather } | null>(null);
+  const [profile, setProfile] = useState<number[] | null>(null);
+  const [turkey, setTurkey] = useState(false);
+  const PROFILE_HALF_KM = 15;
 
-  useEffect(() => { onActive?.(tool !== 'none'); }, [tool, onActive]);
+  useEffect(() => { onActive?.(tool !== 'none'); if (tool !== 'none') onUse?.(tool); }, [tool, onActive, onUse]);
 
   // ---- layers
   useEffect(() => {
@@ -99,6 +106,18 @@ export function MapTools({ map, onActive }: { map: MlMap | null; onActive?: (on:
       if (tool === 'measure') setPts((s) => (s.length >= 2 ? [p] : [...s, p]));
       else if (tool === 'route') setPts((s) => [...s, p]);
       else if (tool === 'mark') setMarks((s) => [...s, p]);
+      else if (tool === 'weather') {
+        setMsg('Asking the weather service…');
+        setWx(null);
+        fetchWeather(p[1], p[0]).then((w) => { setWx({ at: p, w }); setMsg(''); }).catch(() => setMsg('Weather could not be loaded. Try again.'));
+        setMarks([p]);
+      } else if (tool === 'mountain') {
+        const line = crossLine(p[1], p[0], PROFILE_HALF_KM, 80);
+        setPts([line[0], line[line.length - 1]]);
+        setProfile(null);
+        setMsg('Measuring the ground heights…');
+        fetchHeights(line).then((h) => { setProfile(h); setMsg(''); }).catch(() => setMsg('Heights could not be loaded. Try again.'));
+      }
     };
     const down = (e: MapMouseEvent) => {
       if (tool !== 'pen') return;
@@ -128,7 +147,7 @@ export function MapTools({ map, onActive }: { map: MlMap | null; onActive?: (on:
     };
   }, [map, tool]);
 
-  const pick = (t: Tool) => { setTool((c) => (c === t ? 'none' : t)); if (t !== 'pen') setPts((s) => (t === tool ? s : [])); setMsg(''); };
+  const pick = (t: Tool) => { setWx(null); setProfile(null); if (t === 'weather' || t === 'mountain') setMarks([]); setTool((c) => (c === t ? 'none' : t)); if (t !== 'pen') setPts((s) => (t === tool ? s : [])); setMsg(''); };
   const locate = () => {
     if (!map) return;
     if (!navigator.geolocation) return setMsg('Location is not available in this browser');
@@ -137,7 +156,7 @@ export function MapTools({ map, onActive }: { map: MlMap | null; onActive?: (on:
       (pos) => {
         const p: Pt = [pos.coords.longitude, pos.coords.latitude];
         setHere(p);
-        map.flyTo({ center: p, zoom: Math.max(map.getZoom(), 12) });
+        stopSpin(map).flyTo({ center: p, zoom: Math.max(map.getZoom(), 12) });
         setMsg(`You are here: ${fmtCoord(p)}`);
       },
       () => setMsg('Could not get your location (permission denied?)'),
@@ -148,7 +167,7 @@ export function MapTools({ map, onActive }: { map: MlMap | null; onActive?: (on:
 
   const total = pathLength(pts);
   const btn = (t: Tool, label: string, icon: string) => (
-    <button type="button" className={`maptool-btn${tool === t ? ' on' : ''}`} aria-pressed={tool === t} title={label} onClick={() => pick(t)}>
+    <button type="button" data-tut={`tool-${t}`} className={`maptool-btn${tool === t ? ' on' : ''}`} aria-pressed={tool === t} title={label} onClick={() => pick(t)}>
       <span aria-hidden="true">{icon}</span> {label}
     </button>
   );
@@ -160,6 +179,9 @@ export function MapTools({ map, onActive }: { map: MlMap | null; onActive?: (on:
         {btn('route', 'Route', '🧭')}
         {btn('pen', 'Pen', '✏️')}
         {btn('mark', 'Mark', '📍')}
+        {btn('weather', 'Weather', '🌦️')}
+        {btn('mountain', 'Mountain cut', '⛰️')}
+        <button type="button" className={`maptool-btn${turkey ? ' on' : ''}`} data-tut="turkey" aria-pressed={turkey} title="Explore Türkiye" onClick={() => { setTurkey((v) => !v); onUse?.('turkey'); }}><span aria-hidden="true">🇹🇷</span> Türkiye</button>
         <button type="button" className="maptool-btn" title="My location" onClick={locate}><span aria-hidden="true">◎</span> My location</button>
         <button type="button" className="maptool-btn" title="Face north" onClick={() => map?.easeTo({ bearing: 0, pitch: 0 })}><span aria-hidden="true">⊕</span> North</button>
         <button type="button" className="maptool-btn" title="Clear drawings" onClick={clear}>Clear</button>
@@ -176,6 +198,20 @@ export function MapTools({ map, onActive }: { map: MlMap | null; onActive?: (on:
           {marks.length ? fmtCoord(marks[marks.length - 1]) : 'Click to mark a place and see its coordinates'}
         </div>
       )}
+      {tool === 'weather' && !wx && !msg && <div className="maptools-info" role="status">Click any place to see its weather right now</div>}
+      {tool === 'weather' && wx && (
+        <div className="maptools-info wx" role="status">
+          <span className="wx-icon" aria-hidden="true">{weatherWords(wx.w.code)[0]}</span>
+          <span className="wx-temp">{Math.round(wx.w.temp)} °C</span>
+          <span>{weatherWords(wx.w.code)[1]}</span>
+          <span className="wx-row"><span>Feels like</span> {Math.round(wx.w.feels)} °C</span>
+          <span className="wx-row"><span>Wind</span> {Math.round(wx.w.wind)} km/h</span>
+          <span className="wx-row"><span>Humidity</span> {wx.w.humidity}%</span>
+        </div>
+      )}
+      {tool === 'mountain' && !profile && !msg && <div className="maptools-info" role="status">Click on a mountain to cut it open and see it from the side</div>}
+      {tool === 'mountain' && profile && <MountainProfile heights={profile} widthKm={PROFILE_HALF_KM * 2} onClose={() => { setProfile(null); setPts([]); }} />}
+      {turkey && <TurkeyPanel map={map} onClose={() => setTurkey(false)} />}
       {msg && <div className="maptools-info" role="status">{msg}</div>}
       <div className="maptools-status">
         <span>{cursor ? fmtCoord(cursor) : 'Move the mouse over the map'}</span>

@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import Tutorial, { TUTORIAL_STEPS, type TutorialState } from '../../src/components/Tutorial';
 import { translate } from '../../src/i18n';
 
-const idle: TutorialState = { selectedId: null, mode: 'swipe', level: 'simple', layersOn: 0, lensOn: false, probed: false, flyNonce: 0, assistantOpen: false };
+const idle: TutorialState = { selectedId: null, mode: 'swipe', level: 'simple', layersOn: 0, lensOn: false, probed: false, flyNonce: 0, assistantOpen: false, toolsUsed: [] };
 const step = (id: string) => TUTORIAL_STEPS.find((s) => s.id === id)!;
 const withMoves = (s: TutorialState, globeMoved = 0) => ({ ...s, globeMoved });
 
@@ -14,7 +14,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('tutorial steps', () => {
   it('walk through the app in a sensible order, one tool at a time', () => {
-    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['globe', 'investigation', 'compare', 'level', 'close', 'layers', 'probe', 'search', 'ask']);
+    expect(TUTORIAL_STEPS.map((s) => s.id)).toEqual(['globe', 'investigation', 'compare', 'level', 'close', 'measure', 'weather', 'mountain', 'turkey', 'layers', 'probe', 'search', 'ask']);
     for (const s of TUTORIAL_STEPS) {
       expect(s.title.length, s.id).toBeGreaterThan(5);
       expect(s.text.length, s.id).toBeGreaterThan(20);
@@ -38,6 +38,7 @@ describe('tutorial steps', () => {
     expect(step('layers').done(withMoves({ ...idle, layersOn: 1 }), base)).toBe(true);
     expect(step('probe').done(withMoves({ ...idle, probed: true }), base)).toBe(true);
     expect(step('ask').done(withMoves({ ...idle, assistantOpen: true }), base)).toBe(true);
+    for (const t of ['measure', 'weather', 'mountain', 'turkey']) expect(step(t).done(withMoves({ ...idle, toolsUsed: [t] }), base), t).toBe(true);
   });
 
   it('a search only counts when it happened during the search step, not earlier', () => {
@@ -136,10 +137,10 @@ describe('tutorial card', () => {
     render(<Tutorial state={idle} onEnd={() => {}} />);
     for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: 'Skip this step' }));
     expect(screen.queryByText('Done')).toBeNull();
-    expect(title()).toBe(step('layers').title);
+    expect(title()).toBe(step('measure').title);
     expect(screen.getByText(`Step 6 of ${TUTORIAL_STEPS.length}`)).toBeInTheDocument();
     settle();
-    expect(title()).toBe(step('layers').title); // and it does not move on by itself
+    expect(title()).toBe(step('measure').title); // and it does not move on by itself
   });
 
   it('still asks to close an investigation that is open', () => {
@@ -155,7 +156,7 @@ describe('tutorial card', () => {
     rerender(<Tutorial state={idle} onEnd={() => {}} />);
     expect(screen.getByText('Done')).toBeInTheDocument();
     settle();
-    expect(title()).toBe(step('layers').title);
+    expect(title()).toBe(step('measure').title);
   });
 
   it('passes over the probe and assistant steps when those were already used earlier in the run', () => {
@@ -167,13 +168,13 @@ describe('tutorial card', () => {
       expect(screen.queryByText('Done')).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Skip this step' }));
     }
-    expect(seen).toEqual(['globe', 'investigation', 'compare', 'level', 'layers', 'search'].map((id) => step(id).title));
+    expect(seen).toEqual(['globe', 'investigation', 'compare', 'level', 'measure', 'weather', 'mountain', 'turkey', 'layers', 'search'].map((id) => step(id).title));
     expect(title()).toBe('Tutorial complete');
   });
 
   it('a step that is shown can always be finished, and one that stops applying mid-step can still be skipped', () => {
     const { rerender } = render(<Tutorial state={idle} onEnd={() => {}} />);
-    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: 'Skip this step' })); // on "Coverage probe"
+    for (let i = 0; i < 9; i++) fireEvent.click(screen.getByRole('button', { name: 'Skip this step' })); // on "Coverage probe"
     expect(title()).toBe(step('probe').title);
     rerender(<Tutorial state={{ ...idle, probed: true }} onEnd={() => {}} />);
     expect(screen.getByText('Done')).toBeInTheDocument();

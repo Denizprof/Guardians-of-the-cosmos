@@ -1,3 +1,4 @@
+import { stopSpin } from './map/placeData';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import MapView from './map/MapView';
 import { MapTools } from './map/MapTools';
@@ -70,6 +71,8 @@ export default function App() {
   /** Where the globe is looking, for the assistant's "what am I viewing?". */
   const [mainMap, setMainMap] = useState<MlMap | null>(null);
   const [toolOn, setToolOn] = useState(false);
+  const [toolsUsed, setToolsUsed] = useState<string[]>([]);
+  const onToolUse = useCallback((t: string) => setToolsUsed((s) => (s.includes(t) ? s : [...s, t])), []);
   const [mapView, setMapView] = useState<{ center: [number, number]; zoom: number; bbox: [number, number, number, number] } | null>(null);
   const [contextError, setContextError] = useState<string | null>(null);
   const [layersError, setLayersError] = useState<string | null>(null);
@@ -453,6 +456,13 @@ export default function App() {
     setPanelCollapsed(false);
     setFlyTo({ lon: ev.lon, lat: ev.lat, zoom: 6, nonce: Date.now() });
   }, []);
+  // Like Google Earth: a chosen event opens as a tilted 3D close-up of real satellite photos, not radar.
+  const ctxSelId = ctxSel?.id ?? null;
+  useEffect(() => {
+    if (!ctxSel || !mainMap) return;
+    stopSpin(mainMap).flyTo({ center: [ctxSel.lon, ctxSel.lat], zoom: 12.8, pitch: 62, bearing: -20, duration: 4000 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctxSelId, mainMap]);
   const categoryEvent = events.find((e) => e.id === categoryId) ?? null;
   const glowEvent = useMemo(() => (panelView === 'context' && ctxSel ? { id: ctxSel.id, category: ctxSel.category } : null), [panelView, ctxSel]);
 
@@ -666,8 +676,8 @@ export default function App() {
   const layersOn = layerCount;
   const assistantOpen = selected ? panelAskOpen : panelView === 'assistant';
   const tutorialState = useMemo<TutorialState>(
-    () => ({ selectedId, mode, level, layersOn, lensOn, probed, flyNonce, assistantOpen }),
-    [selectedId, mode, level, layersOn, lensOn, probed, flyNonce, assistantOpen],
+    () => ({ selectedId, mode, level, layersOn, lensOn, probed, flyNonce, assistantOpen, toolsUsed }),
+    [selectedId, mode, level, layersOn, lensOn, probed, flyNonce, assistantOpen, toolsUsed],
   );
   const introCredits = useCallback(() => {
     markIntroSeen();
@@ -909,7 +919,7 @@ export default function App() {
         glow={glowEvent}
       />
 
-      <MapTools map={mainMap} onActive={setToolOn} />
+      <MapTools map={mainMap} onActive={setToolOn} onUse={onToolUse} />
 
       {mapErrors.size > 0 && (
         <div className="map-error" role="alert">
