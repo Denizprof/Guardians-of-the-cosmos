@@ -18,7 +18,7 @@ const openTour = async (page: Page) => {
 };
 
 test.describe('front page', () => {
-  test('a first visit shows the front page as a screen of its own; Get started opens the tool, remembers it, and hands it focus', async ({ page }) => {
+  test('a first visit shows the front page as a screen of its own; Explore the globe opens the tool, remembers it, and hands it focus', async ({ page }) => {
     await page.goto('/');
     await ready(page);
     await expect(front(page)).toBeVisible();
@@ -31,7 +31,7 @@ test.describe('front page', () => {
     const vp = page.viewportSize()!;
     expect(box).toMatchObject({ x: 0, y: 0, width: vp.width, height: vp.height });
 
-    const start = front(page).getByRole('button', { name: 'Get started' });
+    const start = front(page).getByRole('button', { name: 'Explore the globe' });
     await start.scrollIntoViewIfNeeded();
     await start.click();
     await expect(front(page)).toHaveCount(0);
@@ -45,7 +45,7 @@ test.describe('front page', () => {
     await expect(front(page)).toHaveCount(0);
   });
 
-  test('"Open the app" at the top does the same as Get started', async ({ page }) => {
+  test('"Open the app" at the top does the same as Explore the globe', async ({ page }) => {
     await page.goto('/');
     await ready(page);
     await front(page).getByRole('button', { name: 'Open the app' }).click();
@@ -61,20 +61,20 @@ test.describe('front page', () => {
     await expect(intro(page)).toHaveCount(0);
   });
 
-  test('on a phone the front page fits the screen width and Get started can be reached', async ({ page }) => {
+  test('on a phone the front page fits the screen width and Explore the globe can be reached', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
     await ready(page);
     await expect(front(page)).toBeVisible();
     expect(await front(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    const start = front(page).getByRole('button', { name: 'Get started' });
+    const start = front(page).getByRole('button', { name: 'Explore the globe' });
     await start.scrollIntoViewIfNeeded();
     await expect(start).toBeInViewport();
     expect((await start.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 
-  test('the About tab in the tool leads back to the front page, and Get started returns to the tool', async ({ page }) => {
+  test('the About tab in the tool leads back to the front page, and Explore the globe returns to the tool', async ({ page }) => {
     await page.addInitScript((k) => { try { localStorage.setItem(k, '3'); } catch { /* storage blocked */ } }, INTRO_SEEN_KEY);
     await page.goto('/');
     await ready(page);
@@ -86,7 +86,7 @@ test.describe('front page', () => {
     await expect(front(page).getByRole('heading', { level: 1 })).toBeFocused();
     await expect(page.locator('.app')).toHaveAttribute('inert', '');
 
-    const start = front(page).getByRole('button', { name: 'Get started' });
+    const start = front(page).getByRole('button', { name: 'Explore the globe' });
     await start.scrollIntoViewIfNeeded();
     await start.click();
     await expect(front(page)).toHaveCount(0);
@@ -99,7 +99,7 @@ test.describe('front page', () => {
     await ready(page);
     await front(page).getByRole('button', { name: 'TR' }).click();
     await expect(front(page).getByRole('heading', { level: 1 })).toHaveText('Yeryüzünün değişimini radarla izleyin.');
-    await expect(front(page).getByRole('button', { name: 'Başlayın', exact: true })).toBeAttached();
+    await expect(front(page).getByRole('button', { name: 'Küreyi keşfedin', exact: true })).toBeAttached();
   });
 });
 
@@ -111,7 +111,7 @@ test.describe('introduction tour', () => {
     await expect(front(page).getByRole('button', { name: 'Take the interactive tutorial' })).toBeAttached();
   });
 
-  test('About opens the tour; its last step, Get started, closes it and hands focus to the tool', async ({ page }) => {
+  test('About opens the tour; its last step, Explore the globe, closes it and hands focus to the tool', async ({ page }) => {
     await seen(page);
     await page.goto('/');
     await ready(page);
@@ -122,7 +122,7 @@ test.describe('introduction tour', () => {
     expect(await intro(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
 
     for (let i = 0; i < 3; i++) await intro(page).getByRole('button', { name: 'Next' }).click();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await page.getByRole('button', { name: 'Explore the globe' }).click();
     await expect(intro(page)).toHaveCount(0);
     expect(await page.evaluate((k) => localStorage.getItem(k), INTRO_SEEN_KEY)).toBe('3');
     // focus is handed over just after the dialog is gone
@@ -166,7 +166,7 @@ test.describe('introduction tour', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(intro(page).getByRole('button', { name: 'Next' })).toBeInViewport();
     for (let i = 0; i < 3; i++) await intro(page).getByRole('button', { name: 'Next' }).click();
-    await expect(page.getByRole('button', { name: 'Get started' })).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Explore the globe' })).toBeInViewport();
   });
 
   test('Skip tour closes the tour from the first step', async ({ page }) => {

@@ -1,8 +1,11 @@
-// Introduction: a four-step guided tour (what it is, investigations, tools, before you start), then Get started.
+// Introduction: a four-step guided tour (what it is, investigations, tools, before you start), then Explore the globe.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import fs from 'node:fs';
+import path from 'node:path';
 import Welcome from '../../src/components/Welcome';
+import { translate } from '../../src/i18n';
 import { INTRO_SEEN_KEY, INTRO_VERSION, markIntroSeen, shouldShowIntro } from '../../src/app/introSeen';
 
 beforeEach(() => localStorage.clear());
@@ -49,7 +52,7 @@ describe('Welcome tour', () => {
     expect(dialog).toHaveTextContent(/Step 1 of 4/);
   });
 
-  it('steps through the four parts in order and ends with Get started', async () => {
+  it('steps through the four parts in order and ends with Explore the globe', async () => {
     const { dialog } = setup();
     await next();
     expect(within(dialog).getByRole('heading', { level: 2 })).toHaveTextContent('Start with an investigation');
@@ -57,7 +60,7 @@ describe('Welcome tour', () => {
     expect(within(dialog).getByRole('heading', { level: 2 })).toHaveTextContent('Explore with the tools');
     await next();
     expect(within(dialog).getByRole('heading', { level: 2 })).toHaveTextContent('Before you start');
-    expect(within(dialog).getAllByRole('button').at(-1)).toHaveAccessibleName('Get started');
+    expect(within(dialog).getAllByRole('button').at(-1)).toHaveAccessibleName('Explore the globe');
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(within(dialog).getByRole('heading', { level: 2 })).toHaveTextContent('Explore with the tools');
   });
@@ -83,10 +86,13 @@ describe('Welcome tour', () => {
     await next();
     await next();
     const tools = within(dialog).getByRole('list', { name: /How to use/ });
-    for (const name of ['Investigations', 'Filters', 'Satellite layers', 'SAR lens', 'Coverage probe', 'Search']) {
-      expect(within(tools).getByText(name)).toBeInTheDocument();
-    }
-    expect(within(tools).getAllByRole('listitem')).toHaveLength(6);
+    const names = within(tools).getAllByRole('listitem').map((li) => li.querySelector('b')!.textContent);
+    expect(names).toEqual(['Investigations', 'Predictions', 'Ask', 'Search', 'What if?', 'Filters', 'Satellite layers', 'Coverage probe']);
+    // each is a real control: four in the top bar, four in More tools
+    const app = fs.readFileSync(path.resolve(__dirname, '../../src/App.tsx'), 'utf8');
+    for (const n of names.filter((x) => x !== 'Search')) expect(app, n!).toContain(`<span className="tool-label">${n}</span>`);
+    expect(dialog).toHaveTextContent('The first four are in the top bar. The other four are in More tools.');
+    expect(dialog).not.toHaveTextContent(/SAR lens/); // nothing in the app opens it
     expect(dialog).toHaveTextContent(/colour legend/i);
   });
 
@@ -111,18 +117,33 @@ describe('Welcome tour', () => {
     expect(within(dialog).getByRole('heading', { level: 1 })).toBeInTheDocument();
   });
 
+  it('every sentence of every step has a Turkish version', async () => {
+    const { dialog } = setup();
+    const keep = /^\d \/ \d$/;
+    const missing: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const walk = document.createTreeWalker(dialog, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const text = (n.nodeValue ?? '').trim();
+        if (/[A-Za-z]{2}/.test(text) && !keep.test(text) && translate(text, 'tr') === text) missing.push(text);
+      }
+      if (i < 3) await next();
+    }
+    expect(missing).toEqual([]);
+  });
+
   it('Skip tour closes it from any step but the last', async () => {
     const { onClose } = setup();
     await userEvent.click(screen.getByRole('button', { name: 'Skip tour' }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('Get started on the last step closes it', async () => {
+  it('Explore the globe on the last step closes it', async () => {
     const { onClose } = setup();
     await next();
     await next();
     await next();
-    await userEvent.click(screen.getByRole('button', { name: 'Get started' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Explore the globe' }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 

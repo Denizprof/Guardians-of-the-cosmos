@@ -1,5 +1,5 @@
 // The front page: a full screen shown on a first visit that says what the app is and how to use it, then
-// "Get started" (components/FrontPage.tsx).
+// "Explore the globe" (components/FrontPage.tsx).
 import { describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,14 +35,14 @@ describe('front page', () => {
     expect(screen.getByText(/not official NASA products/)).toBeInTheDocument();
   });
 
-  it('lists the seven tools by the names on their toolbar buttons, each with steps to follow and a screenshot that ships', () => {
+  it('lists the eight tools by the names on their toolbar buttons, each with steps to follow and a screenshot that ships', () => {
     const { container } = setup();
     const list = screen.getByRole('list', { name: 'The tools' });
     const names = within(list).getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-    expect(names).toEqual(['Investigations', 'Filters', 'Satellite layers', 'SAR lens', 'Coverage probe', 'Search', 'Ask']);
-    expect(screen.getByText('Seven tools, all on the bar at the top of the globe.')).toBeInTheDocument();
+    expect(names).toEqual(['Investigations', 'Predictions', 'Ask', 'Search', 'What if?', 'Filters', 'Satellite layers', 'Coverage probe']);
+    expect(screen.getByText('Eight tools: four in the top bar, four in More tools.')).toBeInTheDocument();
     const tools = [...container.querySelectorAll('.fp-tool')];
-    expect(tools).toHaveLength(7);
+    expect(tools).toHaveLength(8);
     for (const t of tools) {
       expect(t.querySelectorAll('.fp-steps li').length, t.querySelector('h3')!.textContent!).toBeGreaterThanOrEqual(3);
       const img = t.querySelector('img')!;
@@ -72,9 +72,9 @@ describe('front page', () => {
     }
   });
 
-  it('"Get started" comes after the explanation and opens the app; so does "Open the app" at the top', async () => {
+  it('"Explore the globe" comes after the explanation and opens the app; so does "Open the app" at the top', async () => {
     const { onStart, container } = setup();
-    const start = screen.getByRole('button', { name: 'Get started' });
+    const start = screen.getByRole('button', { name: 'Explore the globe' });
     const lastSection = [...container.querySelectorAll('section')].at(-1)!;
     expect(lastSection.contains(start)).toBe(true);
     await userEvent.click(start);

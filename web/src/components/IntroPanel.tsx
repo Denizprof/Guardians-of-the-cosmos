@@ -198,7 +198,7 @@ function IntroPanel(p: Props) {
                 Global SAR shows earthquakes, floods, volcanoes and fires on a satellite globe, from 1900 until today.
               </p>
               <ol className="about-steps">
-                <li><b>Pick an activity</b> (top bar) to light up where it happens.</li>
+                <li><b>Press Investigations</b> at the top and choose an event type. Its places light up.</li>
                 <li><b>Slide the year bar</b> at the bottom to travel back in time.</li>
                 <li><b>Press SAR view</b> to see the Earth as radar sees it, through clouds and darkness.</li>
               </ol>

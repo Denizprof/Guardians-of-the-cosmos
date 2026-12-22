@@ -788,8 +788,8 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .cat-wildfire { --c: var(--cat-wildfire); }
 
 /* step 3: tools */
-.tour-tools { list-style: none; margin: var(--sp-4) 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
-.tour-tools li { display: grid; gap: 6px; align-content: start; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); }
+.tour-tools { list-style: none; margin: var(--sp-3) 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); }
+.tour-tools li { display: grid; gap: 4px; align-content: start; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); }
 .tour-tool-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-2); background: var(--sar-dim); color: var(--sar); margin-bottom: 4px; }
 .tour-tools b { color: var(--text); font-weight: 600; }
 .tour-tool-text { font-size: var(--fs-small); line-height: 1.45; color: var(--muted); }
@@ -804,9 +804,9 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .tour-badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
 .tour-badges li { display: grid; gap: 8px; align-content: start; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--raised); font-size: var(--fs-small); color: var(--muted); }
 .tour-badge { justify-self: start; padding: 2px 8px; border-radius: 5px; border: 1px solid; font: 500 var(--fs-micro) var(--mono); }
-.tour-badge.obs { color: var(--ev-observation); border-color: var(--ev-observation-line); }
-.tour-badge.der { color: var(--ev-derived); border-color: var(--ev-derived-line); }
-.tour-badge.int { color: var(--ev-interpretation); border-color: var(--ev-interpretation-line); }
+.tour-badge.tb-obs { color: var(--ev-observation); border-color: var(--ev-observation-line); }
+.tour-badge.tb-der { color: var(--ev-derived); border-color: var(--ev-derived-line); }
+.tour-badge.tb-int { color: var(--ev-interpretation); border-color: var(--ev-interpretation-line); }
 
 /* footer */
 .tour-back { min-height: 44px; }
@@ -1339,3 +1339,10 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 }
 /* phones have no mouse to read coordinates from: the camera height alone fits the line */
 @media (max-width: 520px) { .maptools-status span:first-child { display: none; } }
+/* with a side panel open, the coordinates line and the zoom buttons keep to the free part of the screen */
+@media (min-width: 821px) {
+  .app:has(.panel:not(.panel-left)) .maptools-status { left: calc((100% - var(--panel-w)) / 2); }
+  .app:has(.panel:not(.panel-left)):not(:has(.timeline)) .maplibregl-ctrl-bottom-right { bottom: 28px; }
+}
+/* two-line layer names need air between rows */
+.layer-item .row { padding-block: 3px; }

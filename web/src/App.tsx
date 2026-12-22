@@ -492,13 +492,13 @@ export default function App() {
   const panelKey = selected ? `e:${selected.id}` : panelView === 'context' ? `c:${ctxSel?.id ?? ''}` : panelView === 'none' ? null : `v:${panelView}`;
   const panelReturnFocus = useRef<HTMLElement | null>(null);
   const prevPanelKey = useRef<string | null>(null);
-  /** The tutorial closed the panel, not the visitor: focus belongs to the tutorial card then. */
-  const closedByTutorial = useRef(false);
+  /** The panel closes to make room for the tutorial card or the introduction, which takes the focus: do not hand it back. */
+  const keepFocus = useRef(false);
   useEffect(() => {
     const prev = prevPanelKey.current;
     prevPanelKey.current = panelKey;
-    const quiet = closedByTutorial.current;
-    closedByTutorial.current = false;
+    const quiet = keepFocus.current;
+    keepFocus.current = false;
     if (panelKey && panelKey !== prev) {
       if (!prev) panelReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const t = window.setTimeout(() => {
@@ -674,7 +674,7 @@ export default function App() {
   }, [isMobile]);
   /** Every tutorial chapter begins on a clean tool: nothing open, nothing left over from an earlier visit. */
   const cleanForTutorial = useCallback(() => {
-    closedByTutorial.current = true;
+    keepFocus.current = true;
     setAdvanced(false); // the tutorial shows where More tools is
     setActiveCat(null);
     setCategoryId(null);
@@ -701,7 +701,7 @@ export default function App() {
     setTutorialOn(true);
   }, [cleanForTutorial]);
   const tidyForTutorial = useCallback(() => {
-    closedByTutorial.current = true;
+    keepFocus.current = true;
     closePanel();
     setPopover(null);
   }, [closePanel]);
@@ -757,6 +757,7 @@ export default function App() {
     setFrontOpen(true);
   }, [closePanel]);
   const showIntro = useCallback(() => {
+    keepFocus.current = true; // the introduction has it
     closePanel();
     setPopover(null);
     setTutorialOn(false);

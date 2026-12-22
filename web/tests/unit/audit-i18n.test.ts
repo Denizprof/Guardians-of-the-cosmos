@@ -48,7 +48,7 @@ describe('second-round audit sentences have Turkish', () => {
     for (const n of en.match(/\d+/g) ?? []) expect(tr).toContain(n);
   });
   it('the varying parts are carried over and the fixed parts are Turkish', () => {
-    expect(translate('The linked investigation "x-1" was not found.', 'tr')).toBe('Bağlantıdaki "x-1" araştırması bulunamadı.');
+    expect(translate('The linked investigation "x-1" was not found.', 'tr')).toBe('Bağlantıdaki "x-1" incelemesi bulunamadı.');
     expect(translate('Volcano and landslide (code 7)', 'tr')).toBe('Yanardağ ve heyelan (kod 7)');
     const asf = translate('Could not reach the ASF search service (ASF search timed out after 20 s). The curated investigations still work offline.', 'tr');
     expect(asf).not.toMatch(/timed out|Could not|still work/);

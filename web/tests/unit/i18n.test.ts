@@ -95,7 +95,7 @@ describe('free text is not rewritten', () => {
       '3 observations of the flood',
     ];
     for (const s of free) expect(translate(s, 'tr'), s).toBe(s);
-    expect(translate('Krasheninnikov volcano investigation', 'tr')).toBe('Krasheninnikov yanardağı araştırması');
+    expect(translate('Krasheninnikov volcano investigation', 'tr')).toBe('Krasheninnikov yanardağı incelemesi');
   });
 
   it('leaves a one-word message that names an object member unchanged on the page', async () => {

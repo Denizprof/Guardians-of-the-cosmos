@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { IconFilters, IconInvestigations, IconLayers, IconLens, IconProbe } from './icons';
+import { IconAsk, IconFilters, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './icons';
 
 interface Props {
-  /** "Get started", "Skip tour", Escape: close the intro and hand over to the tool. */
+  /** "Explore the globe", "Skip tour", Escape: close the intro and hand over to the tool. */
   onClose: () => void;
   /** Close the intro and open the About panel, which carries the full data credits. */
   onCredits: () => void;
@@ -15,14 +15,19 @@ const IconSearch = () => (
   </svg>
 );
 
-/** One entry per main control, named exactly as on its toolbar button. Every claim here is something the app does. */
+/**
+ * One entry per main tool, named exactly as on its button. The first four are in the top bar, the rest in More
+ * tools. Every claim here is something the app does.
+ */
 const TOOLS: { icon: ReactNode; name: string; text: string }[] = [
-  { icon: <IconInvestigations />, name: 'Investigations', text: 'Four worked examples, each comparing radar images from before and after.' },
-  { icon: <IconFilters />, name: 'Filters', text: 'Choose event types, switch on catalogs and set a range of years.' },
-  { icon: <IconLayers />, name: 'Satellite layers', text: 'Lay global datasets over the globe, each with a colour legend.' },
-  { icon: <IconLens />, name: 'SAR lens', text: 'A movable square that shows the same place in radar.' },
-  { icon: <IconProbe />, name: 'Coverage probe', text: 'Click anywhere to list the real NISAR products recorded there.' },
+  { icon: <IconInvestigations />, name: 'Investigations', text: 'Compare radar images from before and after four real events.' },
+  { icon: <IconLens />, name: 'Predictions', text: 'See where scientists expect big events. These are chances, not dates.' },
+  { icon: <IconAsk />, name: 'Ask', text: 'Ask the assistant a question. The answer names its sources.' },
   { icon: <IconSearch />, name: 'Search', text: 'Find a place, an investigation or coordinates and fly there.' },
+  { icon: <IconSim />, name: 'What if?', text: 'Simulate an asteroid impact, an earthquake or another event anywhere.' },
+  { icon: <IconFilters />, name: 'Filters', text: 'Choose which events and which years you see on the globe.' },
+  { icon: <IconLayers />, name: 'Satellite layers', text: 'Put satellite data on the globe. Each layer has a colour legend.' },
+  { icon: <IconProbe />, name: 'Coverage probe', text: 'Click a point to list the radar images NISAR took there.' },
 ];
 
 /** The four investigations the app ships (checked against events.json by the tests). */
@@ -51,8 +56,8 @@ function CompareArt() {
     <div className="tour-art tour-compare" aria-hidden="true">
       <img src={`${BASE}intro/flood-20260105.webp`} alt="" decoding="async" />
       <img className="tour-compare-after" src={`${BASE}intro/flood-20260117.webp`} alt="" decoding="async" />
-      <span className="tour-compare-tag" data-no-i18n>5 Jan</span>
-      <span className="tour-compare-tag right" data-no-i18n>17 Jan</span>
+      <span className="tour-compare-tag">5 Jan</span>
+      <span className="tour-compare-tag right">17 Jan</span>
       <span className="tour-compare-handle" />
     </div>
   );
@@ -139,15 +144,15 @@ export default function Welcome({ onClose, onCredits }: Props) {
                   Global SAR: see how Earth changes, by radar
                 </h1>
                 <p className="welcome-lede">
-                  A 3D globe for exploring real radar observations of Earth, led by NISAR, the NASA and ISRO radar satellite. Radar sends its own signal, so it can show what an ordinary photograph cannot.
+                  Global SAR is a 3D globe. The radar images in its investigations come from NISAR, a NASA and ISRO satellite. Radar sends its own signal, so it shows things a photo cannot.
                 </p>
                 <ul className="tour-facts">
-                  <li><b>Sees through clouds</b><span>and smoke, when floods and fires hide from cameras</span></li>
-                  <li><b>Works day and night</b><span>because it brings its own signal</span></li>
-                  <li><b>Measures centimetres</b><span>of ground motion after an earthquake</span></li>
+                  <li><b>Sees through clouds</b><span>Smoke too. It works during floods and fires.</span></li>
+                  <li><b>Works day and night</b><span>It does not need sunlight.</span></li>
+                  <li><b>Measures centimetres</b><span>It shows how far the ground moved in an earthquake.</span></li>
                 </ul>
                 <p className="tour-who">
-                  <b>Who it is for:</b> students and teachers, journalists, people who work on disasters and the environment, and anyone curious. No radar knowledge needed.
+                  <b>Who it is for:</b> students, teachers, journalists and anyone curious. You do not need to know anything about radar.
                 </p>
               </div>
               <RadarArt />
@@ -160,10 +165,10 @@ export default function Welcome({ onClose, onCredits }: Props) {
               <div className="tour-split">
                 <div>
                   <p className="welcome-lede">
-                    Four worked examples on real NISAR data. Each compares radar images from before and after an event, with a timeline, and explains what you see at a <b>Simple</b> or <b>Scientific</b> level.
+                    Each investigation compares radar images from before and after a real event. A timeline shows the dates. You can read the explanation in two ways: Simple or Scientific.
                   </p>
                   <CompareArt />
-                  <p className="tour-caption">Drag the handle to swipe between before and after, or view them side by side.</p>
+                  <p className="tour-caption">Drag the handle to compare before and after. You can also see them side by side.</p>
                 </div>
                 <ul className="tour-cases" aria-label="The four investigations">
                   {CASES.map((c) => (
@@ -184,7 +189,7 @@ export default function Welcome({ onClose, onCredits }: Props) {
           {step === 2 && (
             <section className="tour-step">
               <h2 ref={heading} tabIndex={-1}>Explore with the tools</h2>
-              <p className="tour-sub">Every tool sits in the bar at the top of the screen.</p>
+              <p className="tour-sub">The first four are in the top bar. The other four are in More tools.</p>
               <ol className="tour-tools" aria-label="How to use the tools">
                 {TOOLS.map((s) => (
                   <li key={s.name}>
@@ -195,9 +200,9 @@ export default function Welcome({ onClose, onCredits }: Props) {
                 ))}
               </ol>
               <div className="tour-gestures" aria-label="Moving the globe">
-                <span><kbd>Drag</kbd> turn the globe</span>
+                <span><kbd>Drag</kbd> to turn the globe</span>
                 <span><kbd>Scroll</kbd> or pinch to zoom</span>
-                <span><kbd>Right-drag</kbd> or two fingers to tilt</span>
+                <span><kbd>Right-drag</kbd> or use two fingers to tilt</span>
               </div>
             </section>
           )}
@@ -209,7 +214,7 @@ export default function Welcome({ onClose, onCredits }: Props) {
                 <div className="tour-note">
                   <h3>Please note</h3>
                   <p>This is not a live emergency alert system. The investigations are our own analysis, not official NASA products.</p>
-                  <p>Every layer says whether it is an observation, a measurement we derived or an interpretation, and known limits are shown next to the results.</p>
+                  <p>Every layer says what it is: an observation, a measurement we derived or an interpretation. Known limits are written next to the results.</p>
                 </div>
                 <div className="tour-sources">
                   <h3>Where the data comes from</h3>
@@ -221,9 +226,9 @@ export default function Welcome({ onClose, onCredits }: Props) {
               </div>
               <h3 className="tour-badges-title">Every layer carries a label</h3>
               <ul className="tour-badges" aria-label="Evidence labels">
-                <li><span className="tour-badge obs">Observation</span><span>What a satellite recorded, shown as NASA published it.</span></li>
-                <li><span className="tour-badge der">Derived measurement</span><span>A number our team computed from the radar, such as centimetres of motion.</span></li>
-                <li><span className="tour-badge int">Interpretation</span><span>What we think it means, with the evidence and its limits.</span></li>
+                <li><span className="tour-badge tb-obs">Observation</span><span>What a satellite recorded, shown as NASA published it.</span></li>
+                <li><span className="tour-badge tb-der">Derived measurement</span><span>A number our team computed from the radar, such as centimetres of motion.</span></li>
+                <li><span className="tour-badge tb-int">Interpretation</span><span>What we think it means, with the evidence and its limits.</span></li>
               </ul>
             </section>
           )}
@@ -235,7 +240,7 @@ export default function Welcome({ onClose, onCredits }: Props) {
           </button>
           <span className="tour-count" aria-hidden="true">{`${step + 1} / ${STEP_TITLES.length}`}</span>
           <button type="button" className="btn primary welcome-start" onClick={next}>
-            {step === last ? 'Get started' : 'Next'}
+            {step === last ? 'Explore the globe' : 'Next'}
           </button>
         </div>
       </div>
