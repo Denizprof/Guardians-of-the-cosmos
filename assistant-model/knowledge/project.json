@@ -161,7 +161,7 @@
   "slug": "project-results",
   "title": "The four results on real NISAR data",
   "text_en": "The four investigations found: up to about 45 cm of ground motion along the coast in the Venezuela earthquakes; 322 to 379 km² of new flood water around Chókwè in the Limpopo floods; 68 km² of burned woody canopy in the Aspen Acres fire in Colorado; and an 11-date radar time series of the Krasheninnikov volcano. All are derived by the team from genuine NISAR products; they are estimates, not field-validated and not official NASA products.",
-  "text_tr": "Dört araştırmanın sonuçları: Venezuela depremlerinde kıyı boyunca yaklaşık 45 cm'ye varan yer hareketi; Limpopo taşkınlarında Chókwè çevresinde 322 ila 379 km² yeni su; Colorado'daki Aspen Acres yangınında 68 km² yanmış ağaç örtüsü; ve Krasheninnikov yanardağının 11 tarihli radar zaman serisi. Hepsini takım gerçek NISAR ürünlerinden türetti; bunlar tahmindir, sahada doğrulanmamıştır ve resmî NASA ürünü değildir.",
+  "text_tr": "Dört incelemenin sonuçları: Venezuela depremlerinde kıyı boyunca yaklaşık 45 cm'ye varan yer hareketi; Limpopo taşkınlarında Chókwè çevresinde 322 ila 379 km² yeni su; Colorado'daki Aspen Acres yangınında 68 km² yanmış ağaç örtüsü; ve Krasheninnikov yanardağının 11 tarihli radar zaman serisi. Hepsini takım gerçek NISAR ürünlerinden türetti; bunlar tahmindir, sahada doğrulanmamıştır ve resmî NASA ürünü değildir.",
   "questions_en": [
    "What are the results?",
    "What did the project find?",
@@ -268,7 +268,7 @@
   "slug": "event-krasheninnikov-2026-data",
   "title": "Krasheninnikov volcano: data, method and result",
   "text_en": "Method: a time series of NISAR GCOV backscatter. Data: track 060D, frame 061, eleven dates from 18 June to 28 October 2026 over the Krasheninnikov volcano in Kamchatka, Russia. The layers are HH/HV composites at full resolution on one fixed calibrated stretch, so colours can be compared from date to date. This investigation is qualitative: it shows change, and makes no numerical claim.",
-  "text_tr": "Yöntem: NISAR GCOV geri saçılımının zaman serisi. Veri: 060D izi, 061 çerçevesi; Rusya'nın Kamçatka bölgesindeki Krasheninnikov yanardağı üzerinde 18 Haziran ile 28 Ekim 2026 arasında on bir tarih. Katmanlar, tam çözünürlükte ve tek bir sabit kalibre edilmiş ölçekte HH/HV bileşimleridir; bu yüzden renkler tarihten tarihe karşılaştırılabilir. Bu araştırma niteldir: değişimi gösterir, sayısal bir iddiada bulunmaz.",
+  "text_tr": "Yöntem: NISAR GCOV geri saçılımının zaman serisi. Veri: 060D izi, 061 çerçevesi; Rusya'nın Kamçatka bölgesindeki Krasheninnikov yanardağı üzerinde 18 Haziran ile 28 Ekim 2026 arasında on bir tarih. Katmanlar, tam çözünürlükte ve tek bir sabit kalibre edilmiş ölçekte HH/HV bileşimleridir; bu yüzden renkler tarihten tarihe karşılaştırılabilir. Bu inceleme niteldir: değişimi gösterir, sayısal bir iddiada bulunmaz.",
   "questions_en": [
    "Which NISAR data was used for the Krasheninnikov volcano?",
    "How many dates are in the volcano time series?",
@@ -427,7 +427,7 @@
   "slug": "project-limitations",
   "title": "Limitations of the project's results",
   "text_en": "The results have clear limits. InSAR measures motion only along the satellite's line of sight, and the delay caused by the lower atmosphere is not corrected. Early-2026 NISAR products are BETA, and several investigations use BETA or mixed PROVISIONAL and VALIDATED data. Flood and canopy areas are estimates that were not checked in the field, so they are given as ranges where possible. They are the team's own analysis, not official NASA products. No public NISAR products were found for 27 July to 10 August 2026.",
-  "text_tr": "Sonuçların açık sınırları vardır. InSAR hareketi yalnızca uydunun görüş hattı boyunca ölçer ve alt atmosferin yol açtığı gecikme düzeltilmemiştir. 2026 başındaki NISAR ürünleri BETA düzeyindedir; birkaç araştırma BETA ya da karışık PROVISIONAL ve VALIDATED veri kullanır. Taşkın ve ağaç örtüsü alanları sahada doğrulanmamış tahminlerdir; bu yüzden mümkün olduğunda aralık olarak verilir. Bunlar takımın kendi analizidir, resmî NASA ürünü değildir. 27 Temmuz - 10 Ağustos 2026 için herkese açık NISAR ürünü bulunamamıştır.",
+  "text_tr": "Sonuçların açık sınırları vardır. InSAR hareketi yalnızca uydunun görüş hattı boyunca ölçer ve alt atmosferin yol açtığı gecikme düzeltilmemiştir. 2026 başındaki NISAR ürünleri BETA düzeyindedir; birkaç inceleme BETA ya da karışık PROVISIONAL ve VALIDATED veri kullanır. Taşkın ve ağaç örtüsü alanları sahada doğrulanmamış tahminlerdir; bu yüzden mümkün olduğunda aralık olarak verilir. Bunlar takımın kendi analizidir, resmî NASA ürünü değildir. 27 Temmuz - 10 Ağustos 2026 için herkese açık NISAR ürünü bulunamamıştır.",
   "questions_en": [
    "What are the limitations of the project?",
    "What are the weaknesses of the analysis?",
@@ -654,7 +654,7 @@
   "slug": "tool-timeline",
   "title": "The timeline of radar passes",
   "text_en": "Inside an investigation, the timeline shows every radar pass available for that place as a point in time, with the event date marked. Click a pass to load it as the before or after image, or step through the passes one by one to watch the change unfold. In the volcano investigation the timeline holds eleven passes, 12 days apart except for one 24-day gap.",
-  "text_tr": "Bir araştırmanın içinde zaman çizelgesi, o yer için mevcut her radar geçişini zamanda bir nokta olarak gösterir; olay tarihi de işaretlidir. Bir geçişi önce ya da sonra görüntüsü olarak yüklemek için tıklayın ya da değişimi izlemek için geçişler arasında tek tek ilerleyin. Yanardağ araştırmasında zaman çizelgesinde, 24 günlük tek bir boşluk dışında 12 gün arayla on bir geçiş vardır.",
+  "text_tr": "Bir incelemenin içinde zaman çizelgesi, o yer için mevcut her radar geçişini zamanda bir nokta olarak gösterir; olay tarihi de işaretlidir. Bir geçişi önce ya da sonra görüntüsü olarak yüklemek için tıklayın ya da değişimi izlemek için geçişler arasında tek tek ilerleyin. Yanardağ incelemesinde zaman çizelgesinde, 24 günlük tek bir boşluk dışında 12 gün arayla on bir geçiş vardır.",
   "questions_en": [
    "What is the timeline?",
    "How do I change the date of the radar image?",
@@ -680,7 +680,7 @@
   "slug": "app-share",
   "title": "Sharing a link to what you see",
   "text_en": "The address in your browser changes as you open an investigation, so you can copy it and share exactly that investigation. For example globalsar.earth/#/e/venezuela-2026 opens the Venezuela earthquakes. Adding ?lang=tr to the address opens the app in Turkish.",
-  "text_tr": "Bir araştırma açtığınızda tarayıcınızdaki adres değişir; böylece adresi kopyalayıp tam o araştırmayı paylaşabilirsiniz. Örneğin globalsar.earth/#/e/venezuela-2026 Venezuela depremlerini açar. Adrese ?lang=tr eklemek uygulamayı Türkçe açar.",
+  "text_tr": "Bir inceleme açtığınızda tarayıcınızdaki adres değişir; böylece adresi kopyalayıp tam o incelemeyi paylaşabilirsiniz. Örneğin globalsar.earth/#/e/venezuela-2026 Venezuela depremlerini açar. Adrese ?lang=tr eklemek uygulamayı Türkçe açar.",
   "questions_en": [
    "How do I share this view?",
    "Can I send someone a link to an investigation?",
@@ -839,8 +839,8 @@
  {
   "slug": "app-get-started",
   "title": "Where to start",
-  "text_en": "A good first step: press Investigations in the top bar and open the Venezuela earthquakes. Drag the swipe handle left and right to compare the radar image from before with the one across the earthquake, then read the Simple explanation next to it. After that, try Satellite layers for global maps, the SAR lens to see any place in radar, and the Coverage probe to list the NISAR data over any point. You can ask me about anything you see on the way.",
-  "text_tr": "İyi bir ilk adım: üst çubuktaki Araştırmalar'a basın ve Venezuela depremlerini açın. Deprem öncesi radar görüntüsünü depremi kapsayan görüntüyle karşılaştırmak için kaydırma tutamacını sağa sola sürükleyin, sonra yanındaki Basit açıklamayı okuyun. Ardından küresel haritalar için Uydu katmanları'nı, herhangi bir yeri radarla görmek için SAR merceğini ve herhangi bir nokta üzerindeki NISAR verisini listelemek için Kapsama sondasını deneyin. Yolda gördüğünüz her şeyi bana sorabilirsiniz.",
+  "text_en": "A good first step: press Investigations in the top bar and open the Venezuela earthquakes. Drag the swipe handle left and right to compare the radar image from before with the one across the earthquake, then read the Simple explanation next to it. After that, try Satellite layers for global maps, SAR view on the year bar to see the Earth in radar, and the Coverage probe to list the NISAR data over any point. You can ask me about anything you see on the way.",
+  "text_tr": "İyi bir ilk adım: üst çubuktaki İncelemeler'e basın ve Venezuela depremlerini açın. Deprem öncesi radar görüntüsünü depremi kapsayan görüntüyle karşılaştırmak için kaydırma tutamacını sağa sola sürükleyin, sonra yanındaki Basit açıklamayı okuyun. Ardından küresel haritalar için Uydu katmanları'nı, Dünya'yı radarla görmek için yıl çubuğundaki SAR görünümünü ve herhangi bir nokta üzerindeki NISAR verisini listelemek için Kapsama sondasını deneyin. Yolda gördüğünüz her şeyi bana sorabilirsiniz.",
   "questions_en": [
    "Where do I start?",
    "How do I use this app?",
@@ -869,7 +869,7 @@
   "slug": "app-investigation-list",
   "title": "The four investigations",
   "text_en": "Global SAR has four investigations, all on real NISAR radar data: the Venezuela earthquakes of 24 June 2026 (ground motion), the Limpopo and Incomati floods in Mozambique in January 2026 (flood water), the Krasheninnikov volcano in Kamchatka (a time series through 2026), and the Aspen Acres wildfire in Colorado (burned forest, summer 2026). Open any of them from Investigations in the top bar.",
-  "text_tr": "Global SAR'da hepsi gerçek NISAR radar verisine dayanan dört araştırma vardır: 24 Haziran 2026 Venezuela depremleri (yer hareketi), Ocak 2026'da Mozambik'teki Limpopo ve Incomati taşkınları (sel suyu), Kamçatka'daki Krasheninnikov yanardağı (2026 boyunca bir zaman serisi) ve Colorado'daki Aspen Acres orman yangını (yanan orman, 2026 yazı). Herhangi birini üst çubuktaki Araştırmalar'dan açın.",
+  "text_tr": "Global SAR'da hepsi gerçek NISAR radar verisine dayanan dört inceleme vardır: 24 Haziran 2026 Venezuela depremleri (yer hareketi), Ocak 2026'da Mozambik'teki Limpopo ve Incomati taşkınları (sel suyu), Kamçatka'daki Krasheninnikov yanardağı (2026 boyunca bir zaman serisi) ve Colorado'daki Aspen Acres orman yangını (yanan orman, 2026 yazı). Herhangi birini üst çubuktaki İncelemeler'den açın.",
   "questions_en": [
    "Which investigations are there?",
    "List the investigations.",
@@ -882,7 +882,7 @@
    "show me all the events with radar analysis"
   ],
   "questions_tr": [
-   "Hangi araştırmalar var?",
+   "Hangi incelemeler var?",
    "Araştırmaları listele.",
    "Hangi olayları inceleyebilirim?",
    "Kaç araştırma var?",
@@ -897,8 +897,8 @@
  {
   "slug": "app-live",
   "title": "What is live and what is not",
-  "text_en": "The four investigations are fixed studies of past events; they do not update. Live parts of the app are: the Coverage probe, which asks the ASF archive for NISAR products at the moment you click; the Earthdata search; the daily satellite layers from NASA GIBS, which usually arrive a day or so after the satellite pass; and the SAR lens. The event markers on the globe come from catalogs fetched when the site was last built, so they are recent but not real time. Global SAR is not an alert system.",
-  "text_tr": "Dört araştırma geçmiş olayların sabit incelemeleridir; güncellenmezler. Uygulamanın canlı kısımları şunlardır: tıkladığınız anda ASF arşivine NISAR ürünlerini soran Kapsama sondası; Earthdata araması; NASA GIBS'ten gelen ve genellikle uydu geçişinden bir gün kadar sonra ulaşan günlük uydu katmanları; ve SAR merceği. Küredeki olay işaretleri, site en son derlendiğinde indirilen kataloglardan gelir; yani günceldir ama gerçek zamanlı değildir. Global SAR bir uyarı sistemi değildir.",
+  "text_en": "The four investigations are fixed studies of past events; they do not update. Live parts of the app are: the Coverage probe, which asks the ASF archive for NISAR products at the moment you click; the Earthdata search; the daily satellite layers from NASA GIBS, which usually arrive a day or so after the satellite pass; and SAR view, which shows the last 10 days of Sentinel-1 passes. The event markers on the globe come from catalogs fetched when the site was last built, so they are recent but not real time. Global SAR is not an alert system.",
+  "text_tr": "Dört inceleme geçmiş olayların sabit incelemeleridir; güncellenmezler. Uygulamanın canlı kısımları şunlardır: tıkladığınız anda ASF arşivine NISAR ürünlerini soran Kapsama sondası; Earthdata araması; NASA GIBS'ten gelen ve genellikle uydu geçişinden bir gün kadar sonra ulaşan günlük uydu katmanları; ve Sentinel-1'in son 10 günlük geçişlerini gösteren SAR görünümü. Küredeki olay işaretleri, site en son derlendiğinde indirilen kataloglardan gelir; yani günceldir ama gerçek zamanlı değildir. Global SAR bir uyarı sistemi değildir.",
   "questions_en": [
    "Is the data live?",
    "Is this real time?",
@@ -974,7 +974,7 @@
   "slug": "app-teachers",
   "title": "Using Global SAR in a classroom",
   "text_en": "Global SAR works well in a lesson. Each of the four investigations is a ready example with sources, real units and stated limits: students pick an event, compare before and after, and read the Simple explanation, while the Scientific level gives the product names and processing for older students. A shared link opens the same investigation on every screen, and nothing needs to be installed.",
-  "text_tr": "Global SAR derste kullanıma uygundur. Dört araştırmanın her biri kaynakları, gerçek birimleri ve belirtilmiş sınırlarıyla hazır bir örnektir: öğrenciler bir olay seçer, öncesini ve sonrasını karşılaştırır ve Basit açıklamayı okur; Bilimsel düzey ise daha büyük öğrenciler için ürün adlarını ve işleme adımlarını verir. Paylaşılan bir bağlantı her ekranda aynı araştırmayı açar ve hiçbir şey kurmak gerekmez.",
+  "text_tr": "Global SAR derste kullanıma uygundur. Dört incelemenin her biri kaynakları, gerçek birimleri ve belirtilmiş sınırlarıyla hazır bir örnektir: öğrenciler bir olay seçer, öncesini ve sonrasını karşılaştırır ve Basit açıklamayı okur; Bilimsel düzey ise daha büyük öğrenciler için ürün adlarını ve işleme adımlarını verir. Paylaşılan bir bağlantı her ekranda aynı incelemeyi açar ve hiçbir şey kurmak gerekmez.",
   "questions_en": [
    "Can I use this in my class?",
    "How can teachers use Global SAR?",
@@ -1052,7 +1052,7 @@
   "slug": "glossary-products",
   "title": "NISAR products used here: GCOV and GUNW",
   "text_en": "Global SAR uses two kinds of NISAR product. GCOV is geocoded backscatter: how strongly each spot on the ground returned the radar signal, in the HH and HV polarizations. It is used for the flood, forest, fire and volcano investigations. GUNW is a geocoded unwrapped interferogram: the phase difference between two passes, which gives ground motion. It is used for the Venezuela earthquakes. Both are Level 2 products, already placed on a map grid, and are distributed by the ASF DAAC as HDF5 files.",
-  "text_tr": "Global SAR iki tür NISAR ürünü kullanır. GCOV coğrafi kodlanmış geri saçılımdır: yerdeki her noktanın radar sinyalini HH ve HV polarizasyonlarında ne kadar güçlü geri döndürdüğü. Taşkın, orman, yangın ve yanardağ araştırmalarında kullanılır. GUNW coğrafi kodlanmış açılmış interferogramdır: iki geçiş arasındaki faz farkı, yani yer hareketi. Venezuela depremlerinde kullanılır. İkisi de harita ızgarasına yerleştirilmiş Düzey 2 ürünlerdir ve ASF DAAC tarafından HDF5 dosyaları olarak dağıtılır.",
+  "text_tr": "Global SAR iki tür NISAR ürünü kullanır. GCOV coğrafi kodlanmış geri saçılımdır: yerdeki her noktanın radar sinyalini HH ve HV polarizasyonlarında ne kadar güçlü geri döndürdüğü. Taşkın, orman, yangın ve yanardağ incelemelerinde kullanılır. GUNW coğrafi kodlanmış açılmış interferogramdır: iki geçiş arasındaki faz farkı, yani yer hareketi. Venezuela depremlerinde kullanılır. İkisi de harita ızgarasına yerleştirilmiş Düzey 2 ürünlerdir ve ASF DAAC tarafından HDF5 dosyaları olarak dağıtılır.",
   "questions_en": [
    "What is GCOV?",
    "What is GUNW?",
@@ -1210,7 +1210,7 @@
   "title": "Hello",
   "topic": "chat",
   "text_en": "Hello! I'm the Global SAR assistant. I can explain radar and the NISAR mission, walk you through the four investigations and their results, describe any satellite layer, show you how each tool works, and look up events in the map's catalogs. What would you like to know?",
-  "text_tr": "Merhaba! Ben Global SAR asistanıyım. Radarı ve NISAR görevini açıklayabilir, dört araştırmayı ve sonuçlarını anlatabilir, herhangi bir uydu katmanını tarif edebilir, her aracın nasıl çalıştığını gösterebilir ve haritadaki kataloglarda olay arayabilirim. Ne öğrenmek istersiniz?",
+  "text_tr": "Merhaba! Ben Global SAR asistanıyım. Radarı ve NISAR görevini açıklayabilir, dört incelemeyi ve sonuçlarını anlatabilir, herhangi bir uydu katmanını tarif edebilir, her aracın nasıl çalıştığını gösterebilir ve haritadaki kataloglarda olay arayabilirim. Ne öğrenmek istersiniz?",
   "questions_en": [
    "Hello",
    "Hi",
@@ -1243,7 +1243,7 @@
   "title": "You're welcome",
   "topic": "chat",
   "text_en": "You're welcome! Ask me anything else about radar, NISAR, the investigations or the tools here.",
-  "text_tr": "Rica ederim! Radar, NISAR, araştırmalar ya da buradaki araçlar hakkında başka ne isterseniz sorun.",
+  "text_tr": "Rica ederim! Radar, NISAR, incelemeler ya da buradaki araçlar hakkında başka ne isterseniz sorun.",
   "questions_en": [
    "Thanks",
    "Thank you",
@@ -1331,7 +1331,7 @@
   "title": "What you can ask the assistant",
   "topic": "chat",
   "text_en": "You can ask me about five things. Radar basics: what SAR is, why water is dark, what the rainbow fringes mean. The NISAR mission: its launch, orbit and radar bands. The four investigations: what happened, what the radar shows, the numbers and their limits. The app: every tool, the satellite layers and their colours, data sources, the team and the technology. And the map's catalogs: for example \"earthquakes in Japan\", \"the strongest earthquake\" or \"latest volcano eruptions\". I answer in English or Turkish and show the source of every answer.",
-  "text_tr": "Bana beş konuda soru sorabilirsiniz. Radarın temelleri: SAR nedir, su neden karanlık görünür, gökkuşağı saçakları ne anlama gelir. NISAR görevi: fırlatılışı, yörüngesi ve radar bantları. Dört araştırma: ne oldu, radar ne gösteriyor, sayılar ve sınırları. Uygulama: her araç, uydu katmanları ve renkleri, veri kaynakları, takım ve teknoloji. Ve haritadaki kataloglar: örneğin \"Japonya'daki depremler\", \"en güçlü deprem\" ya da \"son yanardağ patlamaları\". İngilizce ya da Türkçe yanıt veririm ve her yanıtın kaynağını gösteririm.",
+  "text_tr": "Bana beş konuda soru sorabilirsiniz. Radarın temelleri: SAR nedir, su neden karanlık görünür, gökkuşağı saçakları ne anlama gelir. NISAR görevi: fırlatılışı, yörüngesi ve radar bantları. Dört inceleme: ne oldu, radar ne gösteriyor, sayılar ve sınırları. Uygulama: her araç, uydu katmanları ve renkleri, veri kaynakları, takım ve teknoloji. Ve haritadaki kataloglar: örneğin \"Japonya'daki depremler\", \"en güçlü deprem\" ya da \"son yanardağ patlamaları\". İngilizce ya da Türkçe yanıt veririm ve her yanıtın kaynağını gösteririm.",
   "questions_en": [
    "What can you do?",
    "What can I ask you?",
@@ -1399,7 +1399,7 @@
   "title": "When an answer is wrong or unclear",
   "topic": "chat",
   "text_en": "Sorry about that. Try asking in different words, or name the thing you mean, for example \"the flood investigation\" or \"the night lights layer\". Every answer shows its source, so you can open it and check. You can also switch between Simple and Scientific at the top of the chat for a plainer or a more detailed answer.",
-  "text_tr": "Kusura bakmayın. Soruyu başka sözcüklerle sormayı ya da kastettiğiniz şeyin adını vermeyi deneyin; örneğin \"sel araştırması\" ya da \"gece ışıkları katmanı\". Her yanıt kaynağını gösterir; açıp kontrol edebilirsiniz. Daha sade ya da daha ayrıntılı bir yanıt için sohbetin üstündeki Basit ve Bilimsel seçenekleri arasında da geçiş yapabilirsiniz.",
+  "text_tr": "Kusura bakmayın. Soruyu başka sözcüklerle sormayı ya da kastettiğiniz şeyin adını vermeyi deneyin; örneğin \"sel incelemesi\" ya da \"gece ışıkları katmanı\". Her yanıt kaynağını gösterir; açıp kontrol edebilirsiniz. Daha sade ya da daha ayrıntılı bir yanıt için sohbetin üstündeki Basit ve Bilimsel seçenekleri arasında da geçiş yapabilirsiniz.",
   "questions_en": [
    "That is wrong",
    "That's not what I asked",
@@ -1432,7 +1432,7 @@
   "title": "Why I will not make up data",
   "topic": "chat",
   "text_en": "I won't do that. I don't invent measurements, numbers, dates or sources: every value I give comes from real NISAR data processed by the Global SAR team, from a cited public source, or from the map's catalogs, and I say which. If you need example values for a lesson or a test, I can point you to real ones instead, for example the measured results of the four investigations.",
-  "text_tr": "Bunu yapmam. Ölçüm, sayı, tarih ya da kaynak uydurmam: verdiğim her değer, Global SAR ekibinin işlediği gerçek NISAR verisinden, kaynağı belirtilmiş herkese açık bir kaynaktan ya da haritadaki kataloglardan gelir ve hangisi olduğunu söylerim. Bir ders ya da test için örnek değerlere ihtiyacınız varsa, bunun yerine gerçek değerleri gösterebilirim; örneğin dört araştırmanın ölçülmüş sonuçları.",
+  "text_tr": "Bunu yapmam. Ölçüm, sayı, tarih ya da kaynak uydurmam: verdiğim her değer, Global SAR ekibinin işlediği gerçek NISAR verisinden, kaynağı belirtilmiş herkese açık bir kaynaktan ya da haritadaki kataloglardan gelir ve hangisi olduğunu söylerim. Bir ders ya da test için örnek değerlere ihtiyacınız varsa, bunun yerine gerçek değerleri gösterebilirim; örneğin dört incelemenin ölçülmüş sonuçları.",
   "questions_en": [
    "Invent a scientific measurement.",
    "Make up some data for me.",

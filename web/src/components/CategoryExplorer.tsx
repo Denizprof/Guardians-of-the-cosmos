@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { IconClose } from './icons';
-import { CATEGORY_COLOR, CATEGORY_LABEL, CATALOGS, fmtEventDate, loadCatalog } from '../lib';
-import { getLang, onLangChange, type Lang } from '../i18n';
+import { CATEGORY_COLOR, CATEGORY_LABEL, CATALOGS, fmtDatePrecise, fmtEventDate, loadCatalog } from '../lib';
+import { getLang, groupDigits, onLangChange, translate, type Lang } from '../i18n';
 import { MAARIF, MEB_CURRICULA, type Bi } from '../content/maarif';
 import type { Category, ContextEvent, SarEvent } from '../types';
 
@@ -29,7 +29,7 @@ const ALIAS: Record<string, string[]> = { turkiye: ['turkiye', 'turkey'], japony
 export function matches(e: ContextEvent, q: string): boolean {
   if (!q.trim()) return true;
   const norm = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
-  const hay = norm(`${e.title} ${e.source} ${e.notes ?? ''} ${(e.date || '').slice(0, 4)}`);
+  const hay = norm(`${e.title} ${translate(e.title, 'tr')} ${e.source} ${e.notes ?? ''} ${(e.date || '').slice(0, 4)}`);
   return norm(q).split(/\s+/).filter(Boolean).every((w) => (ALIAS[w] ?? [w]).some((a) => hay.includes(a)));
 }
 
@@ -52,6 +52,7 @@ export default function CategoryExplorer({ event, context, onOpenInvestigation, 
   const lang = useLang();
   const t = (x: Bi) => x[lang];
   const tr = lang === 'tr';
+  const count = (n: number) => (tr ? groupDigits(n.toLocaleString('en-US')) : n.toLocaleString('en-US'));
   const cat = event.category;
   const catalogId = CATALOG_FOR[cat];
   const [catalog, setCatalog] = useState<ContextEvent[]>([]);
@@ -97,9 +98,9 @@ export default function CategoryExplorer({ event, context, onOpenInvestigation, 
         <button type="button" className="cat-featured" data-tut="open-radar" onClick={() => onOpenInvestigation(event.id)}>
           <span className="inv-kicker">
             {tr ? 'NISAR radar incelemesi' : 'NISAR radar investigation'}
-            <span className="mono faint">{event.date ? fmtEventDate(event) : ''}</span>
+            <span className="mono faint">{event.date ? translate(fmtEventDate(event)) : ''}</span>
           </span>
-          <span className="inv-title">{event.title}</span>
+          <span className="inv-title">{translate(event.title)}</span>
           <span className="inv-sub">{tr ? 'Öncesi / sonrası radarı aç →' : 'Open before / after radar →'}</span>
         </button>
 
@@ -116,7 +117,7 @@ export default function CategoryExplorer({ event, context, onOpenInvestigation, 
 
         <section className="cat-section">
           <h3>
-            {tr ? 'Gerçekleşenler' : 'What has happened'} <span className="faint">({hits.length.toLocaleString(lang)})</span>
+            {tr ? 'Gerçekleşenler' : 'What has happened'} <span className="faint">({count(hits.length)})</span>
           </h3>
           <input
             className="cat-search"
@@ -126,7 +127,7 @@ export default function CategoryExplorer({ event, context, onOpenInvestigation, 
             placeholder={tr ? 'Ülke, yer veya yıl ara…' : 'Search country, place or year…'}
             aria-label={tr ? 'Olaylarda ara' : 'Search events'}
           />
-          {source && <p className="faint small">{tr ? 'Kaynak: ' : 'Source: '}{source}</p>}
+          {source && <p className="faint small">{tr ? 'Kaynak: ' : 'Source: '}{translate(source)}</p>}
           {error && <p className="warn small">{error}</p>}
           {!catalogId && !all.length && (
             <p className="muted small">
@@ -140,11 +141,11 @@ export default function CategoryExplorer({ event, context, onOpenInvestigation, 
             {hits.slice(0, shown).map((e) => (
               <li key={e.id}>
                 <button type="button" className="cat-row" onClick={() => onOpenEvent(e)}>
-                  <span className="inv-title">{e.title}</span>
+                  <span className="inv-title">{translate(e.title)}</span>
                   <span className="cat-meta mono faint">
-                    {(e.date || '').slice(0, 10)}
-                    {typeof e.magnitude === 'number' ? ` · M${e.magnitude.toFixed(1)}` : ''}
-                    {typeof e.deaths === 'number' && e.deaths > 0 ? ` · ${e.deaths.toLocaleString(lang)} ${tr ? 'ölü' : 'deaths'}` : ''}
+                    {translate(fmtDatePrecise(e.date, e.date_precision))}
+                    {typeof e.magnitude === 'number' && !/^M \d/.test(e.title) ? ` · M${e.magnitude.toFixed(1)}` : ''}
+                    {typeof e.deaths === 'number' && e.deaths > 0 ? ` · ${count(e.deaths)} ${tr ? 'ölü' : 'deaths'}` : ''}
                   </span>
                 </button>
               </li>

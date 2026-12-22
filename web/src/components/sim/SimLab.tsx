@@ -135,10 +135,12 @@ function SimLab({ collapsed, picking, picked, simT, onPicking, onFly, onToggleCo
           </label>
           {info.status === 'planned' && <p className="muted small">{info.plan}</p>}
           <p className="small"><button type="button" className="link" onClick={() => onHelp(topicForCategory(category))}>New here? Open the guide with animations for this event</button></p>
+          {CATEGORIES.some((c) => c.status === 'planned') && (
           <details className="small sim-planned">
             <summary>Planned engines</summary>
             <ul>{CATEGORIES.filter((c) => c.status === 'planned').map((c) => <li key={c.category}><b>{c.label}</b>: {c.plan}</li>)}</ul>
           </details>
+          )}
         </div>
 
         {engine && (

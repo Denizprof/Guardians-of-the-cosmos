@@ -16,7 +16,7 @@ describe('audit-fix sentences have Turkish', () => {
   ])('%s', (en) => {
     const tr = translate(en, 'tr');
     expect(tr).not.toBe(en);
-    for (const n of en.match(/[\d,]*\d/g) ?? []) expect(tr).toContain(n); // numbers are carried over, not dropped
+    for (const n of en.match(/[\d,]*\d/g) ?? []) expect(tr).toContain(n.replace(/,/g, '\u00a0')); // carried over, thousands grouped with a space
   });
 });
 

@@ -202,7 +202,7 @@
    "slug": "ref-detail",
    "title": "How much detail the radar layers show",
    "text_en": "The NISAR backscatter layers in the investigations are processed at about 20 m per pixel. At that detail you can see rivers, fields, forest edges, lava flows and city blocks, but not a single house, a car or a person. Radar from orbit cannot look inside buildings. The sharp close-up pictures you see when you zoom in are ordinary aerial and satellite photos from Esri, not radar.",
-   "text_tr": "Araştırmalardaki NISAR geri saçılım katmanları piksel başına yaklaşık 20 m ayrıntıyla işlenmiştir. Bu ayrıntıda nehirleri, tarlaları, orman kenarlarını, lav akıntılarını ve şehir bloklarını görebilirsiniz; tek bir evi, arabayı ya da insanı göremezsiniz. Yörüngedeki radar binaların içini göremez. Yakınlaştırdığınızda gördüğünüz keskin yakın plan resimler radar değil, Esri'nin sıradan hava ve uydu fotoğraflarıdır.",
+   "text_tr": "İncelemelerdeki NISAR geri saçılım katmanları piksel başına yaklaşık 20 m ayrıntıyla işlenmiştir. Bu ayrıntıda nehirleri, tarlaları, orman kenarlarını, lav akıntılarını ve şehir bloklarını görebilirsiniz; tek bir evi, arabayı ya da insanı göremezsiniz. Yörüngedeki radar binaların içini göremez. Yakınlaştırdığınızda gördüğünüz keskin yakın plan resimler radar değil, Esri'nin sıradan hava ve uydu fotoğraflarıdır.",
    "questions_en": [
     "What is the resolution of the radar images?",
     "How small a thing can the radar see?",

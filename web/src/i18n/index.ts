@@ -5,6 +5,7 @@
  * (text nodes and a few attributes) for its Turkish entry in `tr.ts`, so components stay unchanged and
  * English remains the default. Anything without a Turkish entry stays in English, never blank.
  */
+import { trCountry, trEventTitle, trNote } from './places';
 import { TR, TR_PATTERNS } from './tr';
 
 export type Lang = 'en' | 'tr';
@@ -59,7 +60,7 @@ export function translate(text: string, lang: Lang = current): string {
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(text)!;
   const core = m[2].replace(/\s+/g, ' ');
   if (!core) return text;
-  let out = TR[core];
+  let out: string | undefined = TR[core] ?? trEventTitle(core) ?? trNote(core) ?? undefined;
   if (out === undefined) {
     for (const [re, rep] of TR_PATTERNS) {
       if (re.test(core)) {
@@ -81,13 +82,20 @@ export function translate(text: string, lang: Lang = current): string {
       const missing = (w.__i18nMissing ??= new Set());
       if (missing.size < MISSING_CAP) missing.add(core);
     }
-    return text;
+    return m[1] + groupDigits(m[2]) + m[3];
   }
-  return m[1] + out + m[3];
+  return m[1] + groupDigits(out) + m[3];
 }
+
+/** "25,839 km" reads as a decimal in Turkish: thousands are grouped with a space, which means the same everywhere. */
+export const groupDigits = (s: string) => s.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])/g, (n) => n.replace(/,/g, '\u00a0'));
+
+/** A country or old state on the map, in the chosen language. */
+export const placeName = (name: string, lang: Lang = current) => (lang === 'tr' ? (trCountry(name) ?? TR[name] ?? name) : name);
 
 /** Map label expression: Turkish names where the tiles have them, else the English one (Türkiye for Turkey). */
 export function mapNameExpression(lang: Lang = current): unknown {
   const en = ['match', ['get', 'name_en'], 'Turkey', 'Türkiye', ['coalesce', ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']]];
-  return lang === 'tr' ? ['coalesce', ['get', 'name:tr'], en] : en;
+  // the tiles have no Turkish name for this ocean
+  return lang === 'tr' ? ['coalesce', ['get', 'name:tr'], ['match', ['get', 'name_en'], 'South Atlantic Ocean', 'Güney Atlantik Okyanusu', en]] : en;
 }

@@ -1,6 +1,7 @@
 import { stopSpin } from './map/placeData';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import MapView from './map/MapView';
+import { isOnLand } from './map/land';
 import { MapTools } from './map/MapTools';
 import type { Map as MlMap } from 'maplibre-gl';
 import SearchBox from './components/SearchBox';
@@ -459,13 +460,20 @@ export default function App() {
     setCtxSel(ev);
     setPanelView('context');
     setPanelCollapsed(false);
-    setFlyTo({ lon: ev.lon, lat: ev.lat, zoom: 6, nonce: Date.now() });
   }, []);
   // Like Google Earth: a chosen event opens as a tilted 3D close-up of real satellite photos, not radar.
   const ctxSelId = ctxSel?.id ?? null;
   useEffect(() => {
     if (!ctxSel || !mainMap) return;
-    stopSpin(mainMap).flyTo({ center: [ctxSel.lon, ctxSel.lat], zoom: 12.8, pitch: 62, bearing: -20, duration: 4000 });
+    let live = true;
+    // at sea there is nothing to see close up but dark water: stay high enough to show the nearest coasts
+    void isOnLand(ctxSel.lon, ctxSel.lat).then((land) => {
+      if (!live) return;
+      stopSpin(mainMap).flyTo(land
+        ? { center: [ctxSel.lon, ctxSel.lat], zoom: 12.8, pitch: 55, bearing: -20, duration: 4000 }
+        : { center: [ctxSel.lon, ctxSel.lat], zoom: 5, pitch: 0, bearing: 0, duration: 3000 });
+    });
+    return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctxSelId, mainMap]);
   const categoryEvent = events.find((e) => e.id === categoryId) ?? null;
@@ -864,6 +872,7 @@ export default function App() {
               setPanelView('sim');
               setPanelCollapsed(false);
               setPopover(null);
+              setAdvanced(false); // the lab needs the room: its time bar sits where the drawer is
             }}
             title="WHAT IF? Planetary Simulation Lab: simulate an asteroid impact or an earthquake anywhere on Earth"
             aria-label="What if? Simulation Lab"
@@ -1053,6 +1062,12 @@ export default function App() {
             <button className="link small" onClick={() => setHelpTopic(topicForCategory(activeSim.category))}>What does this show?</button>
             <button className="link small" onClick={() => setSimHidden(true)}>Hide simulation</button>
           </div>
+        </div>
+      )}
+
+      {predictOn && panelView !== 'forecast' && !selected && (
+        <div className="hint" role="status">
+          These are forecasts, not dates. Click a circle to read about it.
         </div>
       )}
 

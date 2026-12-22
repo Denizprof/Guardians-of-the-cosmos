@@ -92,7 +92,7 @@ function Coverage({ c, selectedScene, onSelectScene }: { c: CoverageResult; sele
           {sel ? (
             <div className="coverage-viewer" role="group" aria-label="Selected product">
               <div className="row spread" style={{ flexWrap: 'nowrap' }}>
-                <span className="mono">{selIndex + 1} of {c.granules.length}</span>
+                <span className="mono">{`${selIndex + 1} of ${c.granules.length}`}</span>
                 <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                   <button type="button" className="btn" aria-label="Previous product (newer)" disabled={selIndex === 0} onClick={() => onSelectScene(stepScene(c.granules, sel.scene, -1))}>‹ Prev</button>
                   <button type="button" className="btn" aria-label="Next product (older)" disabled={selIndex === c.granules.length - 1} onClick={() => onSelectScene(stepScene(c.granules, sel.scene, 1))}>Next ›</button>
@@ -202,6 +202,7 @@ function IntroPanel(p: Props) {
                 <li><b>Slide the year bar</b> at the bottom to travel back in time.</li>
                 <li><b>Press SAR view</b> to see the Earth as radar sees it, through clouds and darkness.</li>
               </ol>
+              <div className="about-actions">
               {p.onShowTutorial && (
                 <button type="button" className="btn primary about-front" onClick={p.onShowTutorial}>Start the interactive tutorial</button>
               )}
@@ -211,6 +212,7 @@ function IntroPanel(p: Props) {
               {p.onShowIntro && (
                 <button type="button" className="btn about-front" onClick={p.onShowIntro}>Show the introduction again</button>
               )}
+              </div>
             </div>
             <div className="section">
               <details>

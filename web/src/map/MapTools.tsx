@@ -244,7 +244,7 @@ export function MapTools({ map, offKey = 0, onActive, onUse }: { map: MlMap | nu
       {msg && <div className="maptools-info" role="status">{msg}</div>}
     </div>
       <div className="maptools-status">
-        <span>{cursor ? fmtCoord(cursor) : 'Move the mouse over the map'}</span>
+        {cursor && <span className="maptools-at">{fmtCoord(cursor)}</span>}
         <span>{`Camera height: ${height || "…"}`}</span>
       </div>
     </>

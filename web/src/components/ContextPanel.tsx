@@ -65,7 +65,7 @@ function ContextPanel({ event: ev, collapsed, onCheckCoverage, onClose, onToggle
   const facts: { value: string; label: string }[] = [];
   if (typeof ev.magnitude === 'number') facts.push({ value: `M ${ev.magnitude}`, label: 'magnitude' });
   if (typeof ev.depth_km === 'number') facts.push({ value: `${ev.depth_km} km`, label: 'depth' });
-  if (ev.size && typeof ev.size.value === 'number') facts.push({ value: String(ev.size.value), label: ev.size.unit });
+  if (ev.size && typeof ev.size.value === 'number' && ev.size.value !== ev.magnitude) facts.push({ value: String(ev.size.value), label: ev.size.unit });
   if (typeof ev.deaths === 'number') facts.push({ value: String(ev.deaths), label: 'deaths reported' });
   if (typeof ev.count === 'number') facts.push({ value: String(ev.count), label: 'detections' });
 
@@ -129,7 +129,7 @@ function ContextPanel({ event: ev, collapsed, onCheckCoverage, onClose, onToggle
         </div>
 
         <div className="section">
-          <details className="disclosure live-record" open>
+          <details className="disclosure live-record">
             <summary>
               <span>Full record from the source API</span>
               <span className="mono faint">

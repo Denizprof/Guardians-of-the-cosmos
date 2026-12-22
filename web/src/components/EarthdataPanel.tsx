@@ -50,7 +50,7 @@ export default function EarthdataPanel({ lon, lat, date, windowDays = 3, onClose
         )}
       </header>
       <p className="edp-note">
-        Lists NASA collections that hold data covering this point and time window (±{windowDays} days). Availability does not mean the event is visible in that data.
+        {`Lists NASA collections that hold data covering this point and time window (±${windowDays} days). Availability does not mean the event is visible in that data.`}
       </p>
 
       {!date || Number.isNaN(Date.parse(date)) ? (

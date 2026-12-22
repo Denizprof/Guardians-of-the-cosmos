@@ -1340,7 +1340,7 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
   .app:has(.tutorial) .tools-drawer { max-height: calc(100% - var(--under-bar) - var(--tut-h, 160px) - 42px); }
 }
 /* phones have no mouse to read coordinates from: the camera height alone fits the line */
-@media (max-width: 520px) { .maptools-status span:first-child { display: none; } }
+@media (max-width: 520px) { .maptools-at { display: none; } }
 /* with a side panel open, the coordinates line and the zoom buttons keep to the free part of the screen */
 @media (min-width: 821px) {
   .app:has(.panel:not(.panel-left)) .maptools-status { left: calc((100% - var(--panel-w)) / 2); }
@@ -1348,3 +1348,29 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 }
 /* two-line layer names need air between rows */
 .layer-item .row { padding-block: 3px; }
+/* ---------- polish, December 2026 ---------- */
+/* a panel's close button sits at the right edge, also where the phone-only fold button before it is hidden */
+@media (min-width: 821px) { .kicker .close.mobile-only + .close { margin-left: auto; } }
+/* on wide screens the scale and the zoom buttons use the free corners beside the year bar */
+@media (min-width: 1100px) {
+  .app:has(.history):not(.has-panel) .maplibregl-ctrl-bottom-left, .app:has(.history):not(.has-panel) .maplibregl-ctrl-bottom-right { bottom: 26px; }
+}
+/* with nothing else at the bottom, they still start above the camera height line */
+.app:not(:has(.history)):not(:has(.timeline)):not(:has(.panel)) .maplibregl-ctrl-bottom-left,
+.app:not(:has(.history)):not(:has(.timeline)):not(:has(.panel)) .maplibregl-ctrl-bottom-right { bottom: 26px; }
+/* notes over the map wrap instead of running off a phone's screen */
+.hint, .history-badge { box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); white-space: normal; text-align: center; border-radius: var(--r-3); }
+/* About: one main action, two quiet ones beside each other */
+.about-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-3); }
+.about-actions .btn { margin: 0; justify-content: center; white-space: normal; text-align: center; padding-block: 6px; line-height: 1.25; }
+.about-actions .btn.primary { grid-column: 1 / -1; }
+/* a folded row's note wraps instead of running out of the panel; the map's scale keeps its label inside its bracket */
+.disclosure > summary > span:last-child:not(:first-child) { min-width: 0; white-space: normal; text-align: right; }
+.maplibregl-ctrl-scale { padding: 0 1px; white-space: nowrap; font-size: 11px; letter-spacing: -0.02em; overflow: hidden; }
+/* two-line names in the filter list need air between rows */
+.popover label { padding-block: 3px; }
+@media (max-width: 820px) {
+  /* About is a card under the top bar, not a bottom sheet: as tall as its text, all four corners round */
+  .panel.panel-left:not(.collapsed) { height: auto; max-height: calc(100% - var(--under-bar) - 40px); }
+  .panel.panel-left { border-width: 1px; border-radius: var(--r-3); }
+}

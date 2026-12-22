@@ -197,7 +197,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
   const turkish = getLang() === 'tr';
   const suggestions = event
     ? turkish ? ['Neye bakıyorum?', 'Radar burada ne gösteriyor?', 'Bu analiz ne kadar güvenilir?'] : ['What am I looking at?', 'What does the radar show here?', 'How reliable is this analysis?']
-    : turkish ? ['SAR nedir?', 'Hangi araştırmalar var?', 'Radar depremleri tahmin edebilir mi?', 'Bunu kim yaptı?'] : ['What is SAR?', 'Which investigations are there?', 'Can radar predict earthquakes?', 'Who made this?'];
+    : turkish ? ['SAR nedir?', 'Hangi incelemeler var?', 'Radar depremleri tahmin edebilir mi?', 'Bunu kim yaptı?'] : ['What is SAR?', 'Which investigations are there?', 'Can radar predict earthquakes?', 'Who made this?'];
 
   const ask = async (question: string) => {
     const q = question.trim();

@@ -81,7 +81,7 @@ describe('answers about the project, radar and the app', () => {
   it.each([
     ['Bunu kim yaptı?', ['project-team'], 'Guardians of the Cosmos takımı'],
     ['SAR nedir?', ['concept-sar', 'sar-sar-nedir'], ''],
-    ['sonuçlar nelerdir', ['project-results'], 'Dört araştırmanın sonuçları'],
+    ['sonuçlar nelerdir', ['project-results'], 'Dört incelemenin sonuçları'],
     ['merhaba', ['chat-hello'], 'Merhaba'],
     ['uygulama ücretsiz mi', ['project-open-source'], 'ücretsiz'],
     ['Venezuela depremlerinde ne oldu?', ['event-venezuela-2026-happened', 'event-venezuela-2026-data'], ''],

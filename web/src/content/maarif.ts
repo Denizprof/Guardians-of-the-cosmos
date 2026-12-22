@@ -68,9 +68,9 @@ export const MAARIF: Partial<Record<Category, MaarifActivity>> = {
       UNI_RADAR,
     ],
     steps: [
-      b('Find the largest earthquakes in the list and compare their magnitudes and dates.', 'Listedeki en büyük depremleri bul; büyüklük ve tarihlerini karşılaştır.'),
-      b('Open the NISAR investigation and read the motion in centimetres on the swipe view.', 'NISAR incelemesini aç; kaydırmalı görünümde yer hareketini santimetre olarak oku.'),
-      b('Reflect: which earthquakes in the list happened on the same plate boundary as Türkiye?', 'Yansıt: listedeki hangi depremler Türkiye ile aynı levha sınırında?'),
+      b('Find the largest earthquakes in the list and compare their magnitudes and dates.', 'Listedeki en büyük depremleri bulun; büyüklük ve tarihlerini karşılaştırın.'),
+      b('Open the NISAR investigation and read the motion in centimetres on the swipe view.', 'NISAR incelemesini açın; kaydırmalı görünümde yer hareketini santimetre olarak okuyun.'),
+      b('Reflect: which earthquakes in the list happened on the same plate boundary as Türkiye?', 'Düşünün: listedeki hangi depremler Türkiye ile aynı levha sınırında?'),
     ],
   },
   flood: {
@@ -87,9 +87,9 @@ export const MAARIF: Partial<Record<Category, MaarifActivity>> = {
       UNI_RADAR,
     ],
     steps: [
-      b('Search the list for a country and count how many flood alerts it had.', 'Listede bir ülke ara; kaç sel uyarısı olduğunu say.'),
-      b('Open the NISAR investigation: dark radar areas are smooth water. Compare before and after.', 'NISAR incelemesini aç: radarda koyu alanlar düz su yüzeyidir. Öncesi ve sonrasını karşılaştır.'),
-      b('Reflect: which settlements near rivers on the map could face the same risk?', 'Yansıt: haritada akarsu kenarındaki hangi yerleşimler aynı riski taşıyabilir?'),
+      b('Search the list for a country and count how many flood alerts it had.', 'Listede bir ülke arayın; kaç sel uyarısı olduğunu sayın.'),
+      b('Open the NISAR investigation: dark radar areas are smooth water. Compare before and after.', 'NISAR incelemesini açın: radarda koyu alanlar düz su yüzeyidir. Öncesini ve sonrasını karşılaştırın.'),
+      b('Reflect: which settlements near rivers on the map could face the same risk?', 'Düşünün: haritada akarsu kenarındaki hangi yerleşimler aynı riski taşıyabilir?'),
     ],
   },
   volcano: {
@@ -105,9 +105,9 @@ export const MAARIF: Partial<Record<Category, MaarifActivity>> = {
       UNI_RADAR,
     ],
     steps: [
-      b('Find eruptions in the list that caused deaths; note their countries.', 'Listede can kaybına yol açan patlamaları bul; ülkelerini not et.'),
-      b('Open the time series and step through the dates: what changes around the summit?', 'Zaman serisini aç ve tarihleri gez: zirve çevresinde ne değişiyor?'),
-      b('Reflect: why is radar useful when ash clouds hide a volcano?', 'Yansıt: kül bulutu yanardağı gizlediğinde radar neden işe yarar?'),
+      b('Find eruptions in the list that caused deaths; note their countries.', 'Listede can kaybına yol açan patlamaları bulun; ülkelerini not edin.'),
+      b('Open the time series and step through the dates: what changes around the summit?', 'Zaman serisini açın ve tarihlerde gezinin: zirve çevresinde ne değişiyor?'),
+      b('Reflect: why is radar useful when ash clouds hide a volcano?', 'Düşünün: kül bulutu yanardağı gizlediğinde radar neden işe yarar?'),
     ],
   },
   wildfire: {
@@ -123,9 +123,9 @@ export const MAARIF: Partial<Record<Category, MaarifActivity>> = {
       UNI_RADAR,
     ],
     steps: [
-      b('Search the list for active fires near a country you know.', 'Listede bildiğin bir ülkenin yakınındaki aktif yangınları ara.'),
-      b('Open the NISAR investigation: where did the HV signal drop?', 'NISAR incelemesini aç: HV sinyali nerede düştü?'),
-      b('Reflect: why does L-band radar detect tree loss but not burnt grass?', 'Yansıt: L-band radar neden ağaç kaybını görür de yanmış otu görmez?'),
+      b('Search the list for active fires near a country you know.', 'Listede bildiğiniz bir ülkenin yakınındaki aktif yangınları arayın.'),
+      b('Open the NISAR investigation: where did the HV signal drop?', 'NISAR incelemesini açın: HV sinyali nerede düştü?'),
+      b('Reflect: why does L-band radar detect tree loss but not burnt grass?', 'Düşünün: L-band radar neden ağaç kaybını görür de yanmış otu görmez?'),
     ],
   },
 };

@@ -17,7 +17,7 @@ import { browseBounds, coverageFeatures, trimmedBrowseUrl } from './coverageSele
 import {
   EVENT_BEARING, EVENT_PITCH, HOME_CENTER, MAX_ZOOM, STYLE, TERRAIN, TERRAIN_OFF_ZOOM, TERRAIN_ON_ZOOM, homeZoom, lensStyle, zoomCeiling,
 } from './style';
-import { mapNameExpression, onLangChange } from '../i18n';
+import { mapNameExpression, onLangChange, placeName, translate } from '../i18n';
 import { attachHalo } from './halo';
 import { registerHires } from './hires';
 import { attachSatellite } from './satellite';
@@ -570,8 +570,8 @@ function MapView(p: MapViewProps) {
     }
     if (!sim) { for (const id of ['sim-zones', 'sim-extent', 'sim-compare', 'sim-point']) set(id, EMPTY_FC); return; }
     set('sim-zones', { type: 'FeatureCollection', features: sim.zones.filter((z) => z.currentKm > 0).map((z) => poly(sim.lat, sim.lon, z.currentKm, { severity: z.severity })) });
-    set('sim-extent', { type: 'FeatureCollection', features: sim.zones.map((z) => poly(sim.lat, sim.lon, z.radiusKm, { severity: z.severity, label: z.label })) });
-    set('sim-compare', { type: 'FeatureCollection', features: sim.compare.map((c) => poly(c.lat, c.lon, c.radiusKm, { label: c.label })) });
+    set('sim-extent', { type: 'FeatureCollection', features: sim.zones.map((z) => poly(sim.lat, sim.lon, z.radiusKm, { severity: z.severity, label: z.label.replace(/^(.+)( · [\d.]+ km)$/, (_a, what: string, km: string) => translate(what) + km) })) });
+    set('sim-compare', { type: 'FeatureCollection', features: sim.compare.map((c) => poly(c.lat, c.lon, c.radiusKm, { label: translate(c.label) })) });
     set('sim-point', { type: 'Feature', geometry: { type: 'Point', coordinates: [sim.lon, sim.lat] }, properties: {} } as unknown as GeoJSON.FeatureCollection);
   }, [loaded, p.sim]);
   // ---- highlight: the globe stays plain until a type is chosen; then that type's regions glow and its dots show
@@ -753,10 +753,10 @@ function MapView(p: MapViewProps) {
     if (!a.getSource('fc')) {
       a.addSource('fc', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       a.addLayer({ id: 'fc-points', type: 'circle', source: 'fc', paint: { 'circle-color': ['get', 'color'], 'circle-opacity': 0.95, 'circle-stroke-color': '#05070a', 'circle-stroke-width': 0.8, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.2, 8, 6.5] } });
-      a.addLayer({ id: 'fc-labels', type: 'symbol', source: 'fc', minzoom: 0, layout: { 'text-field': ['get', 'name'], 'text-size': 12.5, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-font': FONT, 'text-allow-overlap': true }, paint: { 'text-color': '#ffd2a8', 'text-halo-color': 'rgba(4,7,12,0.92)', 'text-halo-width': 1.8 } });
+      a.addLayer({ id: 'fc-labels', type: 'symbol', source: 'fc', minzoom: 0, layout: { 'text-field': ['get', 'name'], 'text-size': 13, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 1.1, 'text-justify': 'auto', 'text-font': FONT }, paint: { 'text-color': '#ffd2a8', 'text-halo-color': 'rgba(4,7,12,0.92)', 'text-halo-width': 1.8 } });
     }
     const names = (p.forecasts ?? []) as { id: string; category: Category; lat: number; lon: number; region?: string; from?: number; to?: number }[];
-    (a.getSource('fc') as GeoJSONSource).setData({ type: 'FeatureCollection', features: names.map((f) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [f.lon, f.lat] }, properties: { id: f.id, color: CATEGORY_COLOR[f.category], name: f.region ? `${f.region}\n${f.from}–${f.to}` : '' } })) });
+    (a.getSource('fc') as GeoJSONSource).setData({ type: 'FeatureCollection', features: names.map((f) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [f.lon, f.lat] }, properties: { id: f.id, color: CATEGORY_COLOR[f.category], name: f.region ? `${translate(f.region)}\n${f.from}–${f.to}` : '' } })) });
   }, [loaded, p.forecasts]);
 
   // historical country borders (Soviet Union, Czechoslovakia, ...): replace today's borders while an old year is chosen
@@ -778,7 +778,11 @@ function MapView(p: MapViewProps) {
       a.addLayer({ id: 'hist-label', type: 'symbol', source: 'hist-borders', maxzoom: 7, layout: { 'text-field': ['get', 'NAME'], 'text-size': 12, 'text-font': FONT, 'text-max-width': 6 }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(4,7,12,0.9)', 'text-halo-width': 1.6 } });
     }
     for (const id of ['hist-fill', 'hist-line', 'hist-label']) a.setLayoutProperty(id, 'visibility', 'visible');
-    fetch(historyBordersUrl(snap)).then((r) => r.json()).then((fc) => { if (!dead) (a.getSource('hist-borders') as GeoJSONSource).setData(fc); }).catch(() => {});
+    fetch(historyBordersUrl(snap)).then((r) => r.json()).then((fc: GeoJSON.FeatureCollection) => {
+      if (dead) return;
+      for (const f of fc.features) if (f.properties?.NAME) f.properties.NAME = placeName(String(f.properties.NAME));
+      (a.getSource('hist-borders') as GeoJSONSource).setData(fc);
+    }).catch(() => {});
     return () => { dead = true; };
   }, [loaded, p.historyBorders]);
 
