@@ -135,13 +135,14 @@ describe('an investigation link opened while the front page is showing', () => {
 
 describe('tutorial step "Ask the assistant" with an investigation open', () => {
   const title = () => document.querySelector('.tut-title')?.textContent;
-  /** Start the tutorial, skip to the last step, then open an investigation. */
+  /** Start the tutorial's last chapter, skip to its last step, then open an investigation. */
   async function atAskStepWithInvestigation() {
     seenIntro();
     const { container } = render(<App />);
     await loaded(container);
     fireEvent.click(screen.getByRole('button', { name: 'About Global SAR' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Start the interactive tutorial' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Extras/ }));
     await waitFor(
       () => {
         if (title() !== 'Ask the assistant') {
@@ -175,5 +176,20 @@ describe('tutorial step "Ask the assistant" with an investigation open', () => {
     fireEvent.click(screen.getByTestId('satellite'));
     expect(container.querySelector<HTMLDetailsElement>('details[data-ask]')!.open).toBe(true);
     await waitFor(() => expect(title()).toBe('Tutorial complete'), { timeout: 3000 });
+  });
+});
+
+describe('starting the tutorial again and again', () => {
+  it('keeps one set of map tools and one card (a new chapter resets the tools)', async () => {
+    seenIntro();
+    const { container } = render(<App />);
+    await loaded(container);
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'About Global SAR' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Start the interactive tutorial' }));
+      fireEvent.click(await screen.findByRole('button', { name: /^Tools/ }));
+    }
+    expect(document.querySelectorAll('.maptools-status')).toHaveLength(1);
+    expect(document.querySelectorAll('.tutorial')).toHaveLength(1);
   });
 });

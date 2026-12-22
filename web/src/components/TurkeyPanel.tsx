@@ -13,7 +13,7 @@ const PLACES: { name: string; lat: number; lon: number; zoom: number; note: stri
   { name: 'Lake Van', lat: 38.63, lon: 42.9, zoom: 8.5, note: 'A salty, soda-rich lake with no outlet.' },
 ];
 
-export default function TurkeyPanel({ map, onClose }: { map: MlMap | null; onClose: () => void }) {
+export default function TurkeyPanel({ map, onClose, onMineral }: { map: MlMap | null; onClose: () => void; onMineral?: () => void }) {
   const [mineral, setMineral] = useState<string | null>(null);
   const m = MINERALS.find((x) => x.id === mineral) ?? null;
 
@@ -74,7 +74,7 @@ export default function TurkeyPanel({ map, onClose }: { map: MlMap | null; onClo
       <p className="trpanel-small">Choose one: the map glows where there is a lot of it.</p>
       <div className="trpanel-chips">
         {MINERALS.map((x) => (
-          <button key={x.id} type="button" className={`maptool-btn${mineral === x.id ? ' on' : ''}`} aria-pressed={mineral === x.id} onClick={() => setMineral(mineral === x.id ? null : x.id)}>
+          <button key={x.id} type="button" className={`maptool-btn${mineral === x.id ? ' on' : ''}`} aria-pressed={mineral === x.id} onClick={() => { setMineral(mineral === x.id ? null : x.id); if (mineral !== x.id) onMineral?.(); }}>
             {x.name}
           </button>
         ))}

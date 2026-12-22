@@ -58,6 +58,20 @@ test.describe('accessibility (axe-core)', () => {
     await audit(page, 'search-open');
   });
 
+  test('interactive tutorial, chapter picker and a lit step: no critical violations', async ({ page }) => {
+    await appReady(page);
+    await page.getByRole('button', { name: 'About Global SAR' }).click();
+    await page.getByRole('button', { name: 'Start the interactive tutorial' }).click();
+    const card = page.getByRole('region', { name: 'Interactive tutorial' });
+    await expect(card.getByRole('heading', { level: 2 })).toBeFocused();
+    await page.waitForTimeout(1000);
+    await audit(page, 'tutorial-picker');
+    await card.getByRole('button', { name: /Extras/ }).click();
+    await expect(page.locator('.tut-spot')).toBeVisible();
+    await page.waitForTimeout(1000);
+    await audit(page, 'tutorial-step');
+  });
+
   test('keyboard: Tab reaches the search box and the investigation list', async ({ page }) => {
     await appReady(page);
     const seen: string[] = [];

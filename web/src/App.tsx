@@ -70,8 +70,10 @@ export default function App() {
   /** Where the globe is looking, for the assistant's "what am I viewing?". */
   const [mainMap, setMainMap] = useState<MlMap | null>(null);
   const [toolOn, setToolOn] = useState(false);
-  const [toolsUsed, setToolsUsed] = useState<string[]>([]);
-  const onToolUse = useCallback((t: string) => setToolsUsed((s) => (s.includes(t) ? s : [...s, t])), []);
+  /** The map tool switched on, and how often each one was really used (the tutorial watches both). */
+  const [activeTool, setActiveTool] = useState('');
+  const [toolUses, setToolUses] = useState<Record<string, number>>({});
+  const onToolUse = useCallback((t: string) => setToolUses((s) => ({ ...s, [t]: (s[t] ?? 0) + 1 })), []);
   const [mapView, setMapView] = useState<{ center: [number, number]; zoom: number; bbox: [number, number, number, number] } | null>(null);
   const [contextError, setContextError] = useState<string | null>(null);
   const [layersError, setLayersError] = useState<string | null>(null);
@@ -99,6 +101,10 @@ export default function App() {
   const [tutorialOn, setTutorialOn] = useState(false);
   /** Raised on every start, so starting again from About begins at step 1. */
   const [tutorialRun, setTutorialRun] = useState(0);
+  /** Raised to switch every map tool off and clear its drawings (a tutorial chapter begins). */
+  const [toolsKey, setToolsKey] = useState(0);
+  /** Raised to switch the map tool in use off and keep its drawings (the probe takes the clicks now). */
+  const [toolsOff, setToolsOff] = useState(0);
   const [beforeId, setBeforeId] = useState<string | null>(init.b);
   const [afterId, setAfterId] = useState<string | null>(init.a);
   const [mode, setMode] = useState<CompareMode>(init.mode ?? 'swipe');
@@ -486,9 +492,13 @@ export default function App() {
   const panelKey = selected ? `e:${selected.id}` : panelView === 'context' ? `c:${ctxSel?.id ?? ''}` : panelView === 'none' ? null : `v:${panelView}`;
   const panelReturnFocus = useRef<HTMLElement | null>(null);
   const prevPanelKey = useRef<string | null>(null);
+  /** The tutorial closed the panel, not the visitor: focus belongs to the tutorial card then. */
+  const closedByTutorial = useRef(false);
   useEffect(() => {
     const prev = prevPanelKey.current;
     prevPanelKey.current = panelKey;
+    const quiet = closedByTutorial.current;
+    closedByTutorial.current = false;
     if (panelKey && panelKey !== prev) {
       if (!prev) panelReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const t = window.setTimeout(() => {
@@ -502,6 +512,7 @@ export default function App() {
     if (!panelKey && prev) {
       const back = panelReturnFocus.current;
       panelReturnFocus.current = null;
+      if (quiet) return;
       if (back?.isConnected && back !== document.body) back.focus({ preventScroll: true });
       else {
         // the opener unmounted (e.g. the investigations strip hides while a panel is open): wait for it to
@@ -650,10 +661,28 @@ export default function App() {
     if (appRef.current?.contains(document.activeElement)) return; // focus is already in the tool (e.g. a panel heading)
     appRef.current?.querySelector<HTMLElement>('.topbar .tool')?.focus({ preventScroll: true });
   }, [frontOpen]);
-  /** Start the interactive tutorial on a clean tool: nothing open, so its first steps make sense. */
-  const startTutorial = useCallback(() => {
-    setAdvanced(true); // the tutorial visits every tool
-    markIntroSeen();
+  /** A map tool went on or off. It takes the clicks on the globe, so the probe and Inspect area step aside; on a
+   *  phone the drawer covers the globe, so it closes and leaves the globe free to click. */
+  const onToolActive = useCallback((tool: string, clicks: boolean) => {
+    setActiveTool(tool);
+    setToolOn(clicks);
+    if (clicks) {
+      setCoverageMode(false);
+      setInspectMode(false);
+    }
+    if (tool && isMobile) setAdvanced(false);
+  }, [isMobile]);
+  /** Every tutorial chapter begins on a clean tool: nothing open, nothing left over from an earlier visit. */
+  const cleanForTutorial = useCallback(() => {
+    closedByTutorial.current = true;
+    setAdvanced(false); // the tutorial shows where More tools is
+    setActiveCat(null);
+    setCategoryId(null);
+    setInspectMode(false);
+    setPredictOn(false);
+    setForecastId(null);
+    clearCoverage();
+    setToolsKey((k) => k + 1);
     selectEvent(null);
     closePanel();
     setPopover(null);
@@ -662,21 +691,30 @@ export default function App() {
     setCoverageMode(false);
     setMode('swipe');
     setLevel('simple');
+  }, [selectEvent, closePanel, closeLens, clearCoverage]);
+  const startTutorial = useCallback(() => {
+    cleanForTutorial();
+    markIntroSeen();
     setIntroOpen(false);
     setFrontOpen(false);
     setTutorialRun((n) => n + 1);
     setTutorialOn(true);
-  }, [selectEvent, closePanel, closeLens]);
+  }, [cleanForTutorial]);
+  const tidyForTutorial = useCallback(() => {
+    closedByTutorial.current = true;
+    closePanel();
+    setPopover(null);
+  }, [closePanel]);
   const endTutorial = useCallback(() => setTutorialOn(false), []);
-  const probed = probe !== null;
+  const probeKey = probe ? `${probe.lon},${probe.lat}` : null;
   const flyNonce = flyTo?.nonce ?? 0;
   /** Layers the visitor switched on (the history picture is not one of them). */
   const layerCount = tileOverlays.filter((o) => o.id !== 'history-truecolor' && !o.id.startsWith('radar-view-')).length;
   const layersOn = layerCount;
   const assistantOpen = selected ? panelAskOpen : panelView === 'assistant';
   const tutorialState = useMemo<TutorialState>(
-    () => ({ selectedId, mode, level, layersOn, lensOn, probed, flyNonce, assistantOpen, toolsUsed }),
-    [selectedId, mode, level, layersOn, lensOn, probed, flyNonce, assistantOpen, toolsUsed],
+    () => ({ selectedId, mode, level, layersOn, probing: coverageMode, probeKey, flyNonce, assistantOpen, activeTool, toolUses }),
+    [selectedId, mode, level, layersOn, coverageMode, probeKey, flyNonce, assistantOpen, activeTool, toolUses],
   );
   const introCredits = useCallback(() => {
     markIntroSeen();
@@ -797,7 +835,7 @@ export default function App() {
             <IconAsk />
             <span className="tool-label">Ask</span>
           </button>
-          <button className="tool" aria-pressed={advanced} onClick={toggleAdvanced} title={advanced ? 'Hide extra tools' : 'Show extra tools: What if?, filters, satellite layers, coverage probe'} aria-label={advanced ? 'Fewer tools' : 'More tools'}>
+          <button className="tool" data-tut="more" aria-pressed={advanced} onClick={toggleAdvanced} title={advanced ? 'Hide extra tools' : 'Show extra tools: What if?, filters, satellite layers, coverage probe'} aria-label={advanced ? 'Fewer tools' : 'More tools'}>
             <span aria-hidden="true">{advanced ? '−' : '+'}</span>
             <span className="tool-label">{advanced ? 'Fewer tools' : 'More tools'}</span>
           </button>
@@ -850,7 +888,7 @@ export default function App() {
             {layerCount > 0 && <span className="tool-count">{layerCount}</span>}
           </button>
           {!selected && (
-            <button className="tool" aria-pressed={coverageMode} onClick={() => { setInspectMode(false); setCoverageMode((v) => !v); }} title="Click the map to list real NISAR acquisitions there" aria-label="Coverage probe" data-tut="probe">
+            <button className="tool" aria-pressed={coverageMode} onClick={() => { setInspectMode(false); setCoverageMode((v) => !v); setToolsOff((k) => k + 1); if (isMobile) setAdvanced(false); }} title="Click the map to list real NISAR acquisitions there" aria-label="Coverage probe" data-tut="probe">
               <IconProbe />
               <span className="tool-label">Coverage probe</span>
             </button>
@@ -919,7 +957,7 @@ export default function App() {
         glow={glowEvent}
       />
 
-      <MapTools map={mainMap} onActive={setToolOn} onUse={onToolUse} />
+      <MapTools key={`tools-${toolsKey}`} offKey={toolsOff} map={mainMap} onActive={onToolActive} onUse={onToolUse} />
 
       {mapErrors.size > 0 && (
         <div className="map-error" role="alert">
@@ -1137,7 +1175,7 @@ export default function App() {
       {selected && <Timeline event={selected} before={before} after={after} slot={slot} onSlot={setSlot} onPick={onTimelinePick} />}
 
       {introOpen && <Welcome onClose={closeIntro} onCredits={introCredits} />}
-      {tutorialOn && !frontOpen && !introOpen && <Tutorial key={tutorialRun} state={tutorialState} onEnd={endTutorial} />}
+      {tutorialOn && !frontOpen && !introOpen && <Tutorial key={`tutorial-${tutorialRun}`} state={tutorialState} onEnd={endTutorial} onChapter={cleanForTutorial} onTidy={tidyForTutorial} />}
     </div>
     {frontOpen && <FrontPage onStart={startFromFront} onTutorial={startTutorial} />}
     {helpTopic && (

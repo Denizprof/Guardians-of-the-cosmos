@@ -17,7 +17,7 @@ describe('translate', () => {
   });
 
   it('translates exact entries and keeps surrounding whitespace', () => {
-    expect(translate('Investigations', 'tr')).toBe('Etkinlikler');
+    expect(translate('Investigations', 'tr')).toBe('İncelemeler');
     expect(translate('  Satellite layers ', 'tr')).toBe('  Uydu katmanları ');
   });
 
@@ -64,7 +64,7 @@ describe('page translation', () => {
     expect(getLang()).toBe('en');
     setLang('tr');
     const btn = document.querySelector('button')!;
-    expect(btn.textContent).toBe('Etkinlikler');
+    expect(btn.textContent).toBe('İncelemeler');
     expect(btn.getAttribute('aria-label')).toBe('Paneli kapat');
     expect(document.querySelector('span')!.textContent).toBe('Investigations');
     expect(document.documentElement.lang).toBe('tr');

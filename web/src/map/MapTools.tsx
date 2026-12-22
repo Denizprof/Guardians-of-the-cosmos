@@ -46,7 +46,7 @@ export function onGlobe(map: Pick<MlMap, 'project' | 'getTerrain'>, e: Pick<MapM
 const SRC = 'tools-src';
 const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive?: (on: boolean) => void; onUse?: (tool: string) => void }) {
+export function MapTools({ map, offKey = 0, onActive, onUse }: { map: MlMap | null; /** each change switches the tool in use off; drawings stay */ offKey?: number; /** the tool switched on ('' = none); `clicks`: it takes the clicks on the map */ onActive?: (tool: string, clicks: boolean) => void; /** the tool really did something: a distance measured, a place clicked, a mineral chosen */ onUse?: (tool: string) => void }) {
   const [tool, setTool] = useState<Tool>('none');
   const [pts, setPts] = useState<Pt[]>([]);
   const [strokes, setStrokes] = useState<Pt[][]>([]);
@@ -61,7 +61,10 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
   const [turkey, setTurkey] = useState(false);
   const PROFILE_HALF_KM = 15;
 
-  useEffect(() => { onActive?.(tool !== 'none'); if (tool !== 'none') onUse?.(tool); }, [tool, onActive, onUse]);
+  useEffect(() => { onActive?.(tool !== 'none' ? tool : turkey ? 'turkey' : '', tool !== 'none'); }, [tool, turkey, onActive]);
+  useEffect(() => { if (offKey) setTool('none'); }, [offKey]);
+  const measured = tool === 'measure' && pts.length === 2;
+  useEffect(() => { if (measured) onUse?.('measure'); }, [measured, onUse]);
 
   // ---- layers
   useEffect(() => {
@@ -118,11 +121,13 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
       else if (tool === 'route') setPts((s) => [...s, p]);
       else if (tool === 'mark') setMarks((s) => [...s, p]);
       else if (tool === 'weather') {
+        onUse?.('weather');
         setMsg('Asking the weather service…');
         setWx(null);
         fetchWeather(p[1], p[0]).then((w) => { setWx({ at: p, w }); setMsg(''); }).catch(() => setMsg('Weather could not be loaded. Try again.'));
         setMarks([p]);
       } else if (tool === 'mountain') {
+        onUse?.('mountain');
         const line = crossLine(p[1], p[0], PROFILE_HALF_KM, 80);
         setPts([line[0], line[line.length - 1]]);
         setProfile(null);
@@ -156,7 +161,7 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
       map.dragPan.enable();
       canvas.style.cursor = '';
     };
-  }, [map, tool]);
+  }, [map, tool, onUse]);
 
   const pick = (t: Tool) => { setWx(null); setProfile(null); if (t === 'weather' || t === 'mountain') setMarks([]); setTool((c) => (c === t ? 'none' : t)); if (t !== 'pen') setPts((s) => (t === tool ? s : [])); setMsg(''); };
   const locate = () => {
@@ -200,7 +205,7 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
         {btn('mark', 'Mark', '📍')}
         {btn('weather', 'Weather', '🌦️')}
         {btn('mountain', 'Mountain cut', '⛰️')}
-        <button type="button" className={`maptool-btn${turkey ? ' on' : ''}`} data-tut="turkey" aria-pressed={turkey} title="Explore Türkiye" onClick={() => { setTurkey((v) => !v); onUse?.('turkey'); }}>Türkiye</button>
+        <button type="button" className={`maptool-btn${turkey ? ' on' : ''}`} data-tut="turkey" aria-pressed={turkey} title="Explore Türkiye" onClick={() => { setTurkey((v) => !v); setTool('none'); }}>Türkiye</button>
         <button type="button" className="maptool-btn" title="My location" onClick={locate}>My location</button>
         <button type="button" className="maptool-btn" title="Clear drawings" onClick={clear}>Clear</button>
       </div>
@@ -235,12 +240,12 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
       )}
       {tool === 'mountain' && !profile && !msg && <div className="maptools-info" role="status">Click on a mountain to cut it open and see it from the side</div>}
       {tool === 'mountain' && profile && <MountainProfile heights={profile} widthKm={PROFILE_HALF_KM * 2} onClose={() => { setProfile(null); setPts([]); }} />}
-      {turkey && <TurkeyPanel map={map} onClose={() => setTurkey(false)} />}
+      {turkey && <TurkeyPanel map={map} onClose={() => setTurkey(false)} onMineral={() => onUse?.('turkey')} />}
       {msg && <div className="maptools-info" role="status">{msg}</div>}
     </div>
       <div className="maptools-status">
         <span>{cursor ? fmtCoord(cursor) : 'Move the mouse over the map'}</span>
-        <span>{`Camera height: ${height}`}</span>
+        <span>{`Camera height: ${height || "…"}`}</span>
       </div>
     </>
   );

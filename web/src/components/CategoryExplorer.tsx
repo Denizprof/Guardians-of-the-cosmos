@@ -94,7 +94,7 @@ export default function CategoryExplorer({ event, context, onOpenInvestigation, 
       </div>
 
       <div className="panel-body cat-body">
-        <button type="button" className="cat-featured" onClick={() => onOpenInvestigation(event.id)}>
+        <button type="button" className="cat-featured" data-tut="open-radar" onClick={() => onOpenInvestigation(event.id)}>
           <span className="inv-kicker">
             {tr ? 'NISAR radar incelemesi' : 'NISAR radar investigation'}
             <span className="mono faint">{event.date ? fmtEventDate(event) : ''}</span>
