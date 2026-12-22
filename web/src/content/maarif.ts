@@ -110,24 +110,6 @@ export const MAARIF: Partial<Record<Category, MaarifActivity>> = {
       b('Reflect: why is radar useful when ash clouds hide a volcano?', 'Yansıt: kül bulutu yanardağı gizlediğinde radar neden işe yarar?'),
     ],
   },
-  deforestation: {
-    question: b('How much forest was cut, and how do we know?', 'Ne kadar orman kesildi ve bunu nereden biliyoruz?'),
-    skills: [SKILL.compare, SKILL.critical, SKILL.spatial],
-    literacies: [LIT.sustain, LIT.data, LIT.citizen],
-    values: [VAL.nature, VAL.respons, VAL.honesty],
-    courses: [
-      { level: b('Middle school', 'Ortaokul'), course: b('Science', 'Fen Bilimleri'), topic: b('Ecosystems and human impact', 'Ekosistemler ve insan etkisi') },
-      { level: b('High school', 'Lise'), course: b('Biology', 'Biyoloji'), topic: b('Ecology, biodiversity, carbon cycle', 'Ekoloji, biyoçeşitlilik, karbon döngüsü') },
-      { level: b('High school', 'Lise'), course: b('Geography', 'Coğrafya'), topic: b('Natural vegetation and environmental problems', 'Doğal bitki örtüsü ve çevre sorunları') },
-      { level: b('University', 'Üniversite'), course: b('Forest / Environmental Engineering', 'Orman ve Çevre Mühendisliği'), topic: b('Forest monitoring, land use', 'Orman izleme, arazi kullanımı') },
-      UNI_RADAR,
-    ],
-    steps: [
-      b('Open the NISAR investigation and compare the HV canopy layer before and after.', 'NISAR incelemesini aç; HV orman örtüsü katmanını öncesi ve sonrasıyla karşılaştır.'),
-      b('Check the official INPE alert box: how much of it shows loss?', 'Resmî INPE uyarı alanına bak: ne kadarında kayıp görünüyor?'),
-      b('Reflect: why can radar see the forest through clouds in the rainy season?', 'Yansıt: radar yağmur mevsiminde bulutların altındaki ormanı neden görebilir?'),
-    ],
-  },
   wildfire: {
     question: b('How much tree cover did the fire take?', 'Yangın ne kadar ağaç örtüsünü yok etti?'),
     skills: [SKILL.observe, SKILL.compare, SKILL.problem],

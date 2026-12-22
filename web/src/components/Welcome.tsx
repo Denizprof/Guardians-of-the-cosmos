@@ -17,7 +17,7 @@ const IconSearch = () => (
 
 /** One entry per main control, named exactly as on its toolbar button. Every claim here is something the app does. */
 const TOOLS: { icon: ReactNode; name: string; text: string }[] = [
-  { icon: <IconInvestigations />, name: 'Investigations', text: 'Five worked examples, each comparing radar images from before and after.' },
+  { icon: <IconInvestigations />, name: 'Investigations', text: 'Four worked examples, each comparing radar images from before and after.' },
   { icon: <IconFilters />, name: 'Filters', text: 'Choose event types, switch on catalogs and set a range of years.' },
   { icon: <IconLayers />, name: 'Satellite layers', text: 'Lay global datasets over the globe, each with a colour legend.' },
   { icon: <IconLens />, name: 'SAR lens', text: 'A movable square that shows the same place in radar.' },
@@ -25,12 +25,11 @@ const TOOLS: { icon: ReactNode; name: string; text: string }[] = [
   { icon: <IconSearch />, name: 'Search', text: 'Find a place, an investigation or coordinates and fly there.' },
 ];
 
-/** The five investigations the app ships (checked against events.json by the tests). */
+/** The four investigations the app ships (checked against events.json by the tests). */
 const CASES: { cat: string; label: string; name: string; what: string }[] = [
   { cat: 'earthquake', label: 'Earthquake', name: 'Venezuela earthquakes', what: 'Ground motion in centimetres' },
   { cat: 'flood', label: 'Flood', name: 'Limpopo and Incomati floods', what: 'New flood water under the clouds' },
   { cat: 'volcano', label: 'Volcano', name: 'Krasheninnikov volcano', what: 'Lava fields over five months' },
-  { cat: 'deforestation', label: 'Deforestation', name: 'Amazon clear-cut, União do Sul', what: 'Forest loss seen by HV radar' },
   { cat: 'wildfire', label: 'Wildfire', name: 'Aspen Acres wildfire', what: 'Burned canopy in Colorado' },
 ];
 
@@ -161,12 +160,12 @@ export default function Welcome({ onClose, onCredits }: Props) {
               <div className="tour-split">
                 <div>
                   <p className="welcome-lede">
-                    Five worked examples on real NISAR data. Each compares radar images from before and after an event, with a timeline, and explains what you see at a <b>Simple</b> or <b>Scientific</b> level.
+                    Four worked examples on real NISAR data. Each compares radar images from before and after an event, with a timeline, and explains what you see at a <b>Simple</b> or <b>Scientific</b> level.
                   </p>
                   <CompareArt />
                   <p className="tour-caption">Drag the handle to swipe between before and after, or view them side by side.</p>
                 </div>
-                <ul className="tour-cases" aria-label="The five investigations">
+                <ul className="tour-cases" aria-label="The four investigations">
                   {CASES.map((c) => (
                     <li key={c.cat} className={`tour-case cat-${c.cat}`}>
                       <span className="tour-dot" aria-hidden="true" />

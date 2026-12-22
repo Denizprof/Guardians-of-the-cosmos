@@ -155,35 +155,6 @@ export const EVENT_CONTENT: Record<string, EventContent> = {
       'Wind-roughened water and smooth surfaces such as tarmac can mimic or hide water in radar images.',
     ],
   },
-  'uniao-do-sul-deforestation-2026': {
-    happened: {
-      text: 'In late September to mid-October 2026, about 6.2 km² of Amazon forest near União do Sul (Mato Grosso, Brazil) was clear-cut. Brazil’s INPE detected it with its DETER satellite alert system on 14 October 2026; Sentinel-2 imagery shows the forest still intact on 26 September, so the clearing happened between 26 September and 14 October.',
-      source: 'INPE DETER (TerraBrasilis); Sentinel-2 via Microsoft Planetary Computer',
-      url: 'https://terrabrasilis.dpi.inpe.br/en/home-page/',
-    },
-    readSimple: [
-      'Four NISAR passes, 18 September to 24 October 2026, on one fixed colour scale: green = forest (the radar echo bounces around inside the canopy), pink/dark = open ground.',
-      'Pick “change (dB)” in the AFTER slot: blue = the forest echo dropped. Inside the box around INPE’s alert, 68 % of the ground shows a strong drop, against 11 % in the wider area.',
-      'Radar sees through the clouds of the rainy season, when optical satellites often cannot.',
-    ],
-    readScientific: [
-      'NISAR L2 GCOV γ⁰ HH/HV, track 002 ascending, frame 172. HV (cross-pol) responds to canopy volume scattering; clearing removes it.',
-      'HV log-ratio on a 3×3 median of dB; the scene-wide median change (−1.19 dB, partly a calibration difference: the 24 Oct scene is VALIDATED P05036, the 30 Sep scene PROVISIONAL P05023) is removed before thresholding at −3 dB.',
-      'Strong HV loss: 35.7 km² of 336 km² analysed. Within the DETER polygon’s bounding box (16.8 km², containing the 6.2 km² polygon) 11.4 km² (68 %) show loss, versus 11 % overall: the radar change concentrates where INPE mapped the clear-cut.',
-      'Loss outside the polygon likely includes field preparation on existing farmland (soy planting season), which also lowers HV; this layer alone does not separate forest clearing from tillage.',
-    ],
-    legend: [
-      { swatch: '#7dffa0', label: 'Green = HV strong (vegetation, forest canopy)' },
-      { swatch: 'linear-gradient(90deg,#2166ac,#f7f7f7,#b2182b)', label: 'Change layer: blue = HV dropped (canopy loss), red = HV rose' },
-    ],
-    pins: [
-      { id: 'u-deter', lon: -54.0364, lat: -11.3613, label: 'INPE DETER clear-cut alert', simple: 'Centre of the area INPE flagged as freshly cleared forest (6.2 km²). The radar echo from the canopy dropped sharply here.', scientific: 'DETER clear-cut polygon deter_amz.41873_curr, view date 2026-10-14. 68 % of its bounding box shows HV loss > 3 dB below the scene median change.' },
-    ],
-    caveats: [
-      'Derived by our team; heuristic threshold, not field-validated. Before and after scenes differ in processing version (PROVISIONAL vs VALIDATED).',
-      'HV also drops with tillage and drying vegetation, so loss outside the alert polygon is not necessarily deforestation.',
-    ],
-  },
   'aspen-acres-fire-2026': {
     happened: {
       text: 'The Aspen Acres fire burned in Custer County, Colorado, from late June 2026 (NASA EONET / IRWIN record dated 29 June 2026), with a reported size of 91,982 acres (about 372 km²).',

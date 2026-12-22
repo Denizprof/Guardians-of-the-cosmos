@@ -195,7 +195,7 @@ function IntroPanel(p: Props) {
           <>
             <div className="section summary">
               <p>
-                Global SAR shows earthquakes, floods, volcanoes, fires and forest loss on a satellite globe, from 1900 until today.
+                Global SAR shows earthquakes, floods, volcanoes and fires on a satellite globe, from 1900 until today.
               </p>
               <ol className="about-steps">
                 <li><b>Pick an activity</b> (top bar) to light up where it happens.</li>

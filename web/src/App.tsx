@@ -57,7 +57,6 @@ const ALL_CATS: Category[] = GROUPS.flatMap((g) => g.categories);
 const GAP_NOTE: Partial<Record<Category, { before: number; text: string }>> = {
   flood: { before: 2000, text: 'Our flood records (GDACS) start in 2000, so earlier years show no floods here.' },
   wildfire: { before: 2003, text: 'Satellite fire detections here start in 2003, so earlier years show only the big named fires.' },
-  deforestation: { before: 3000, text: 'Forest loss is shown through the satellite investigation, not a year-by-year catalog.' },
 };
 
 type PanelView = 'forecast' | 'none' | 'about' | 'probe' | 'context' | 'assistant' | 'inspect' | 'sim' | 'category';

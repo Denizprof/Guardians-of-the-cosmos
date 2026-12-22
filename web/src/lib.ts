@@ -2,7 +2,7 @@ import type { CatalogFile, Category, CategoryGroup, ContextEvent, EvidenceClass,
 
 export const GROUPS: { id: CategoryGroup; label: string; color: string; categories: Category[] }[] = [
   { id: 'geohazards', label: 'Geohazards', color: '#ff7a45', categories: ['earthquake', 'volcano', 'landslide', 'subsidence', 'tsunami'] },
-  { id: 'fire-forest', label: 'Fire & forests', color: '#ff4f7b', categories: ['wildfire', 'deforestation', 'vegetation'] },
+  { id: 'fire-forest', label: 'Fire & forests', color: '#ff4f7b', categories: ['wildfire', 'vegetation'] },
   { id: 'climate', label: 'Climate & cryosphere', color: '#7fe0ff', categories: ['glacier', 'sea-ice', 'permafrost', 'coastal-change', 'drought', 'desertification'] },
   { id: 'water', label: 'Water', color: '#3fa9ff', categories: ['flood', 'reservoir', 'river-change', 'wetland'] },
   { id: 'ecosystems', label: 'Ecosystems', color: '#9fd36b', categories: ['habitat-loss', 'land-degradation', 'agri-conversion'] },
@@ -14,7 +14,7 @@ export const GROUPS: { id: CategoryGroup; label: string; color: string; categori
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   earthquake: 'Earthquake', volcano: 'Volcano', landslide: 'Landslide', subsidence: 'Subsidence / uplift', tsunami: 'Tsunami',
-  wildfire: 'Wildfire', deforestation: 'Deforestation', vegetation: 'Vegetation change',
+  wildfire: 'Wildfire', vegetation: 'Vegetation change',
   glacier: 'Glacier', 'sea-ice': 'Sea ice', permafrost: 'Permafrost', 'coastal-change': 'Coastal change', drought: 'Drought', desertification: 'Desertification',
   flood: 'Flood', reservoir: 'Lake / reservoir', 'river-change': 'River change', wetland: 'Wetland',
   'habitat-loss': 'Habitat loss', 'land-degradation': 'Land degradation', 'agri-conversion': 'Agricultural conversion',
@@ -34,12 +34,11 @@ export const CATEGORY_COLOR = {
   tsunami: '#22d3ee',
   landslide: '#c68642',
   wildfire: '#ffd400',
-  deforestation: '#3ecf5a',
   flood: '#3f7dff',
 } as Record<Category, string>;
 
 /** Colour key shown under the history timeline. */
-export const MAP_KEY: Category[] = ['earthquake', 'volcano', 'tsunami', 'flood', 'wildfire', 'landslide', 'deforestation'];
+export const MAP_KEY: Category[] = ['earthquake', 'volcano', 'tsunami', 'flood', 'wildfire', 'landslide'];
 
 export const EVIDENCE_LABEL: Record<EvidenceClass, string> = {
   observation: 'Satellite observation',

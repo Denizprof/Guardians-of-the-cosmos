@@ -205,6 +205,5 @@ const CATEGORY_TR: Partial<Record<Category, string>> = {
   earthquake: 'Deprem',
   flood: 'Sel',
   volcano: 'Yanardağ',
-  deforestation: 'Ormansızlaşma',
   wildfire: 'Orman yangını',
 };

@@ -18,8 +18,8 @@ describe('category explorer', () => {
     expect(matches(e, '  ')).toBe(true);
     expect(matches(ev('y', 'earthquake', '1999-11-12', 'M 7.2 - Düzce, Turkey'), 'Türkiye')).toBe(true);
   });
-  it('has a bilingual Maarif activity for all five investigation types', () => {
-    for (const c of ['earthquake', 'flood', 'volcano', 'deforestation', 'wildfire'] as const) {
+  it('has a bilingual Maarif activity for all four investigation types', () => {
+    for (const c of ['earthquake', 'flood', 'volcano', 'wildfire'] as const) {
       const a = MAARIF[c]!;
       expect(a.steps.length).toBeGreaterThanOrEqual(3);
       expect(a.courses.some((x) => x.level.en === 'University')).toBe(true);

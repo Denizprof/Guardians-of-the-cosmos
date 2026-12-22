@@ -159,14 +159,14 @@
  },
  {
   "slug": "project-results",
-  "title": "The five results on real NISAR data",
-  "text_en": "The five investigations found: up to about 45 cm of ground motion along the coast in the Venezuela earthquakes; 322 to 379 km² of new flood water around Chókwè in the Limpopo floods; 35.7 km² of cleared forest at União do Sul in the Amazon; 68 km² of burned woody canopy in the Aspen Acres fire in Colorado; and an 11-date radar time series of the Krasheninnikov volcano. All are derived by the team from genuine NISAR products; they are estimates, not field-validated and not official NASA products.",
-  "text_tr": "Beş araştırmanın sonuçları: Venezuela depremlerinde kıyı boyunca yaklaşık 45 cm'ye varan yer hareketi; Limpopo taşkınlarında Chókwè çevresinde 322 ila 379 km² yeni su; Amazon'da União do Sul'da 35,7 km² kesilmiş orman; Colorado'daki Aspen Acres yangınında 68 km² yanmış ağaç örtüsü; ve Krasheninnikov yanardağının 11 tarihli radar zaman serisi. Hepsini takım gerçek NISAR ürünlerinden türetti; bunlar tahmindir, sahada doğrulanmamıştır ve resmî NASA ürünü değildir.",
+  "title": "The four results on real NISAR data",
+  "text_en": "The four investigations found: up to about 45 cm of ground motion along the coast in the Venezuela earthquakes; 322 to 379 km² of new flood water around Chókwè in the Limpopo floods; 68 km² of burned woody canopy in the Aspen Acres fire in Colorado; and an 11-date radar time series of the Krasheninnikov volcano. All are derived by the team from genuine NISAR products; they are estimates, not field-validated and not official NASA products.",
+  "text_tr": "Dört araştırmanın sonuçları: Venezuela depremlerinde kıyı boyunca yaklaşık 45 cm'ye varan yer hareketi; Limpopo taşkınlarında Chókwè çevresinde 322 ila 379 km² yeni su; Colorado'daki Aspen Acres yangınında 68 km² yanmış ağaç örtüsü; ve Krasheninnikov yanardağının 11 tarihli radar zaman serisi. Hepsini takım gerçek NISAR ürünlerinden türetti; bunlar tahmindir, sahada doğrulanmamıştır ve resmî NASA ürünü değildir.",
   "questions_en": [
    "What are the results?",
    "What did the project find?",
    "What are the main findings?",
-   "Summarise the five investigations.",
+   "Summarise the four investigations.",
    "What numbers did you measure?",
    "What did the radar measure in each investigation?",
    "give me the key results",
@@ -178,7 +178,7 @@
    "Sonuçlar nelerdir?",
    "Proje ne buldu?",
    "Ana bulgular neler?",
-   "Beş araştırmayı özetle.",
+   "Dört araştırmayı özetle.",
    "Hangi sayıları ölçtünüz?",
    "neler keşfettiniz"
   ],
@@ -237,31 +237,6 @@
   "source": {
    "label": "Global SAR investigation \"Limpopo and Incomati floods\" (the project's own analysis, not an official NASA product)",
    "url": "https://globalsar.earth/#/e/mozambique-floods-2026"
-  }
- },
- {
-  "slug": "event-uniao-do-sul-deforestation-2026-data",
-  "title": "Amazon clear-cut, União do Sul: data, method and result",
-  "text_en": "Method: change in HV backscatter (tree canopy) on NISAR GCOV products. Data: track 002A, frame 172, four dates from 18 September to 24 October 2026. Result: 35.7 km² of strong HV loss, which means cleared forest, at União do Sul in Mato Grosso, Brazil. Check: 68 % of the official INPE DETER alert box shows loss, against 11 % of the wider area.",
-  "text_tr": "Yöntem: NISAR GCOV ürünlerinde HV geri saçılımındaki (ağaç örtüsü) değişim. Veri: 002A izi, 172 çerçevesi; 18 Eylül ile 24 Ekim 2026 arasında dört tarih. Sonuç: Brezilya'nın Mato Grosso eyaletindeki União do Sul'da 35,7 km² güçlü HV kaybı, yani kesilmiş orman. Kontrol: resmî INPE DETER uyarı kutusunun %68'i kayıp gösterirken, daha geniş alanda bu oran %11'dir.",
-  "questions_en": [
-   "How much forest was cleared in the Amazon?",
-   "How many square kilometres of forest were lost at União do Sul?",
-   "Which NISAR data was used for the deforestation investigation?",
-   "How was the clear-cut checked?",
-   "35.7 km2 of forest",
-   "how much rainforest was cut down",
-   "amazon deforestation area"
-  ],
-  "questions_tr": [
-   "Amazon'da ne kadar orman kesildi?",
-   "União do Sul'da kaç kilometrekare orman kayboldu?",
-   "Ormansızlaşma araştırmasında hangi veri kullanıldı?",
-   "ne kadar ağaç kesildi"
-  ],
-  "source": {
-   "label": "Global SAR investigation \"Amazon clear-cut, União do Sul\" (the project's own analysis, not an official NASA product)",
-   "url": "https://globalsar.earth/#/e/uniao-do-sul-deforestation-2026"
   }
  },
  {
@@ -892,9 +867,9 @@
  },
  {
   "slug": "app-investigation-list",
-  "title": "The five investigations",
-  "text_en": "Global SAR has five investigations, all on real NISAR radar data: the Venezuela earthquakes of 24 June 2026 (ground motion), the Limpopo and Incomati floods in Mozambique in January 2026 (flood water), the Krasheninnikov volcano in Kamchatka (a time series through 2026), the Amazon clear-cut at União do Sul in Brazil (deforestation, October 2026), and the Aspen Acres wildfire in Colorado (burned forest, summer 2026). Open any of them from Investigations in the top bar.",
-  "text_tr": "Global SAR'da hepsi gerçek NISAR radar verisine dayanan beş araştırma vardır: 24 Haziran 2026 Venezuela depremleri (yer hareketi), Ocak 2026'da Mozambik'teki Limpopo ve Incomati taşkınları (sel suyu), Kamçatka'daki Krasheninnikov yanardağı (2026 boyunca bir zaman serisi), Brezilya'da União do Sul'daki Amazon ağaç kesimi (ormansızlaşma, Ekim 2026) ve Colorado'daki Aspen Acres orman yangını (yanan orman, 2026 yazı). Herhangi birini üst çubuktaki Araştırmalar'dan açın.",
+  "title": "The four investigations",
+  "text_en": "Global SAR has four investigations, all on real NISAR radar data: the Venezuela earthquakes of 24 June 2026 (ground motion), the Limpopo and Incomati floods in Mozambique in January 2026 (flood water), the Krasheninnikov volcano in Kamchatka (a time series through 2026), and the Aspen Acres wildfire in Colorado (burned forest, summer 2026). Open any of them from Investigations in the top bar.",
+  "text_tr": "Global SAR'da hepsi gerçek NISAR radar verisine dayanan dört araştırma vardır: 24 Haziran 2026 Venezuela depremleri (yer hareketi), Ocak 2026'da Mozambik'teki Limpopo ve Incomati taşkınları (sel suyu), Kamçatka'daki Krasheninnikov yanardağı (2026 boyunca bir zaman serisi) ve Colorado'daki Aspen Acres orman yangını (yanan orman, 2026 yazı). Herhangi birini üst çubuktaki Araştırmalar'dan açın.",
   "questions_en": [
    "Which investigations are there?",
    "List the investigations.",
@@ -903,7 +878,7 @@
    "How many investigations are there?",
    "What disasters does the app cover?",
    "which events did you analyse",
-   "what are the five investigations",
+   "what are the four investigations",
    "show me all the events with radar analysis"
   ],
   "questions_tr": [
@@ -912,7 +887,7 @@
    "Hangi olayları inceleyebilirim?",
    "Kaç araştırma var?",
    "Uygulama hangi afetleri kapsıyor?",
-   "beş araştırma neler"
+   "dört araştırma neler"
   ],
   "source": {
    "label": "Global SAR app guide",
@@ -922,8 +897,8 @@
  {
   "slug": "app-live",
   "title": "What is live and what is not",
-  "text_en": "The five investigations are fixed studies of past events; they do not update. Live parts of the app are: the Coverage probe, which asks the ASF archive for NISAR products at the moment you click; the Earthdata search; the daily satellite layers from NASA GIBS, which usually arrive a day or so after the satellite pass; and the SAR lens. The event markers on the globe come from catalogs fetched when the site was last built, so they are recent but not real time. Global SAR is not an alert system.",
-  "text_tr": "Beş araştırma geçmiş olayların sabit incelemeleridir; güncellenmezler. Uygulamanın canlı kısımları şunlardır: tıkladığınız anda ASF arşivine NISAR ürünlerini soran Kapsama sondası; Earthdata araması; NASA GIBS'ten gelen ve genellikle uydu geçişinden bir gün kadar sonra ulaşan günlük uydu katmanları; ve SAR merceği. Küredeki olay işaretleri, site en son derlendiğinde indirilen kataloglardan gelir; yani günceldir ama gerçek zamanlı değildir. Global SAR bir uyarı sistemi değildir.",
+  "text_en": "The four investigations are fixed studies of past events; they do not update. Live parts of the app are: the Coverage probe, which asks the ASF archive for NISAR products at the moment you click; the Earthdata search; the daily satellite layers from NASA GIBS, which usually arrive a day or so after the satellite pass; and the SAR lens. The event markers on the globe come from catalogs fetched when the site was last built, so they are recent but not real time. Global SAR is not an alert system.",
+  "text_tr": "Dört araştırma geçmiş olayların sabit incelemeleridir; güncellenmezler. Uygulamanın canlı kısımları şunlardır: tıkladığınız anda ASF arşivine NISAR ürünlerini soran Kapsama sondası; Earthdata araması; NASA GIBS'ten gelen ve genellikle uydu geçişinden bir gün kadar sonra ulaşan günlük uydu katmanları; ve SAR merceği. Küredeki olay işaretleri, site en son derlendiğinde indirilen kataloglardan gelir; yani günceldir ama gerçek zamanlı değildir. Global SAR bir uyarı sistemi değildir.",
   "questions_en": [
    "Is the data live?",
    "Is this real time?",
@@ -948,8 +923,8 @@
  {
   "slug": "app-markers",
   "title": "The coloured markers on the globe",
-  "text_en": "Each marker on the globe is one event. Large markers with a ring are the five investigations, which have radar analysis. Small markers are catalog events shown for context: earthquakes from USGS, and volcanoes, floods, fires, storms and ice from NASA EONET, with more catalogs (tsunamis, eruptions, FIRMS fires, landslides, flood alerts) available in Filters. The colour shows the category. Click a marker to open its details. No radar analysis is claimed for catalog events.",
-  "text_tr": "Küredeki her işaret bir olaydır. Halkalı büyük işaretler, radar analizi olan beş araştırmadır. Küçük işaretler bağlam için gösterilen katalog olaylarıdır: USGS'ten depremler, NASA EONET'ten yanardağlar, seller, yangınlar, fırtınalar ve buz; Filtreler'de daha fazla katalog (tsunamiler, patlamalar, FIRMS yangınları, heyelanlar, sel uyarıları) bulunur. Renk kategoriyi gösterir. Ayrıntılarını açmak için bir işarete tıklayın. Katalog olayları için radar analizi iddia edilmez.",
+  "text_en": "Each marker on the globe is one event. Large markers with a ring are the four investigations, which have radar analysis. Small markers are catalog events shown for context: earthquakes from USGS, and volcanoes, floods, fires, storms and ice from NASA EONET, with more catalogs (tsunamis, eruptions, FIRMS fires, landslides, flood alerts) available in Filters. The colour shows the category. Click a marker to open its details. No radar analysis is claimed for catalog events.",
+  "text_tr": "Küredeki her işaret bir olaydır. Halkalı büyük işaretler, radar analizi olan dört araştırmadır. Küçük işaretler bağlam için gösterilen katalog olaylarıdır: USGS'ten depremler, NASA EONET'ten yanardağlar, seller, yangınlar, fırtınalar ve buz; Filtreler'de daha fazla katalog (tsunamiler, patlamalar, FIRMS yangınları, heyelanlar, sel uyarıları) bulunur. Renk kategoriyi gösterir. Ayrıntılarını açmak için bir işarete tıklayın. Katalog olayları için radar analizi iddia edilmez.",
   "questions_en": [
    "What are the dots on the map?",
    "What do the markers mean?",
@@ -998,8 +973,8 @@
  {
   "slug": "app-teachers",
   "title": "Using Global SAR in a classroom",
-  "text_en": "Global SAR works well in a lesson. Each of the five investigations is a ready example with sources, real units and stated limits: students pick an event, compare before and after, and read the Simple explanation, while the Scientific level gives the product names and processing for older students. A shared link opens the same investigation on every screen, and nothing needs to be installed.",
-  "text_tr": "Global SAR derste kullanıma uygundur. Beş araştırmanın her biri kaynakları, gerçek birimleri ve belirtilmiş sınırlarıyla hazır bir örnektir: öğrenciler bir olay seçer, öncesini ve sonrasını karşılaştırır ve Basit açıklamayı okur; Bilimsel düzey ise daha büyük öğrenciler için ürün adlarını ve işleme adımlarını verir. Paylaşılan bir bağlantı her ekranda aynı araştırmayı açar ve hiçbir şey kurmak gerekmez.",
+  "text_en": "Global SAR works well in a lesson. Each of the four investigations is a ready example with sources, real units and stated limits: students pick an event, compare before and after, and read the Simple explanation, while the Scientific level gives the product names and processing for older students. A shared link opens the same investigation on every screen, and nothing needs to be installed.",
+  "text_tr": "Global SAR derste kullanıma uygundur. Dört araştırmanın her biri kaynakları, gerçek birimleri ve belirtilmiş sınırlarıyla hazır bir örnektir: öğrenciler bir olay seçer, öncesini ve sonrasını karşılaştırır ve Basit açıklamayı okur; Bilimsel düzey ise daha büyük öğrenciler için ürün adlarını ve işleme adımlarını verir. Paylaşılan bir bağlantı her ekranda aynı araştırmayı açar ve hiçbir şey kurmak gerekmez.",
   "questions_en": [
    "Can I use this in my class?",
    "How can teachers use Global SAR?",
@@ -1234,8 +1209,8 @@
   "slug": "chat-hello",
   "title": "Hello",
   "topic": "chat",
-  "text_en": "Hello! I'm the Global SAR assistant. I can explain radar and the NISAR mission, walk you through the five investigations and their results, describe any satellite layer, show you how each tool works, and look up events in the map's catalogs. What would you like to know?",
-  "text_tr": "Merhaba! Ben Global SAR asistanıyım. Radarı ve NISAR görevini açıklayabilir, beş araştırmayı ve sonuçlarını anlatabilir, herhangi bir uydu katmanını tarif edebilir, her aracın nasıl çalıştığını gösterebilir ve haritadaki kataloglarda olay arayabilirim. Ne öğrenmek istersiniz?",
+  "text_en": "Hello! I'm the Global SAR assistant. I can explain radar and the NISAR mission, walk you through the four investigations and their results, describe any satellite layer, show you how each tool works, and look up events in the map's catalogs. What would you like to know?",
+  "text_tr": "Merhaba! Ben Global SAR asistanıyım. Radarı ve NISAR görevini açıklayabilir, dört araştırmayı ve sonuçlarını anlatabilir, herhangi bir uydu katmanını tarif edebilir, her aracın nasıl çalıştığını gösterebilir ve haritadaki kataloglarda olay arayabilirim. Ne öğrenmek istersiniz?",
   "questions_en": [
    "Hello",
    "Hi",
@@ -1355,8 +1330,8 @@
   "slug": "chat-capabilities",
   "title": "What you can ask the assistant",
   "topic": "chat",
-  "text_en": "You can ask me about five things. Radar basics: what SAR is, why water is dark, what the rainbow fringes mean. The NISAR mission: its launch, orbit and radar bands. The five investigations: what happened, what the radar shows, the numbers and their limits. The app: every tool, the satellite layers and their colours, data sources, the team and the technology. And the map's catalogs: for example \"earthquakes in Japan\", \"the strongest earthquake\" or \"latest volcano eruptions\". I answer in English or Turkish and show the source of every answer.",
-  "text_tr": "Bana beş konuda soru sorabilirsiniz. Radarın temelleri: SAR nedir, su neden karanlık görünür, gökkuşağı saçakları ne anlama gelir. NISAR görevi: fırlatılışı, yörüngesi ve radar bantları. Beş araştırma: ne oldu, radar ne gösteriyor, sayılar ve sınırları. Uygulama: her araç, uydu katmanları ve renkleri, veri kaynakları, takım ve teknoloji. Ve haritadaki kataloglar: örneğin \"Japonya'daki depremler\", \"en güçlü deprem\" ya da \"son yanardağ patlamaları\". İngilizce ya da Türkçe yanıt veririm ve her yanıtın kaynağını gösteririm.",
+  "text_en": "You can ask me about five things. Radar basics: what SAR is, why water is dark, what the rainbow fringes mean. The NISAR mission: its launch, orbit and radar bands. The four investigations: what happened, what the radar shows, the numbers and their limits. The app: every tool, the satellite layers and their colours, data sources, the team and the technology. And the map's catalogs: for example \"earthquakes in Japan\", \"the strongest earthquake\" or \"latest volcano eruptions\". I answer in English or Turkish and show the source of every answer.",
+  "text_tr": "Bana beş konuda soru sorabilirsiniz. Radarın temelleri: SAR nedir, su neden karanlık görünür, gökkuşağı saçakları ne anlama gelir. NISAR görevi: fırlatılışı, yörüngesi ve radar bantları. Dört araştırma: ne oldu, radar ne gösteriyor, sayılar ve sınırları. Uygulama: her araç, uydu katmanları ve renkleri, veri kaynakları, takım ve teknoloji. Ve haritadaki kataloglar: örneğin \"Japonya'daki depremler\", \"en güçlü deprem\" ya da \"son yanardağ patlamaları\". İngilizce ya da Türkçe yanıt veririm ve her yanıtın kaynağını gösteririm.",
   "questions_en": [
    "What can you do?",
    "What can I ask you?",
@@ -1456,8 +1431,8 @@
   "slug": "chat-no-fabrication",
   "title": "Why I will not make up data",
   "topic": "chat",
-  "text_en": "I won't do that. I don't invent measurements, numbers, dates or sources: every value I give comes from real NISAR data processed by the Global SAR team, from a cited public source, or from the map's catalogs, and I say which. If you need example values for a lesson or a test, I can point you to real ones instead, for example the measured results of the five investigations.",
-  "text_tr": "Bunu yapmam. Ölçüm, sayı, tarih ya da kaynak uydurmam: verdiğim her değer, Global SAR ekibinin işlediği gerçek NISAR verisinden, kaynağı belirtilmiş herkese açık bir kaynaktan ya da haritadaki kataloglardan gelir ve hangisi olduğunu söylerim. Bir ders ya da test için örnek değerlere ihtiyacınız varsa, bunun yerine gerçek değerleri gösterebilirim; örneğin beş araştırmanın ölçülmüş sonuçları.",
+  "text_en": "I won't do that. I don't invent measurements, numbers, dates or sources: every value I give comes from real NISAR data processed by the Global SAR team, from a cited public source, or from the map's catalogs, and I say which. If you need example values for a lesson or a test, I can point you to real ones instead, for example the measured results of the four investigations.",
+  "text_tr": "Bunu yapmam. Ölçüm, sayı, tarih ya da kaynak uydurmam: verdiğim her değer, Global SAR ekibinin işlediği gerçek NISAR verisinden, kaynağı belirtilmiş herkese açık bir kaynaktan ya da haritadaki kataloglardan gelir ve hangisi olduğunu söylerim. Bir ders ya da test için örnek değerlere ihtiyacınız varsa, bunun yerine gerçek değerleri gösterebilirim; örneğin dört araştırmanın ölçülmüş sonuçları.",
   "questions_en": [
    "Invent a scientific measurement.",
    "Make up some data for me.",

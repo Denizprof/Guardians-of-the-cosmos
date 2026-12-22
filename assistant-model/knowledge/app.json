@@ -56,8 +56,8 @@
  {
   "slug": "tool-investigations",
   "title": "The Investigations tool",
-  "text_en": "Investigations are five worked examples: an earthquake, a flood, a volcano, a forest clearing and a wildfire. Each compares radar images from before and after, with a timeline, and explains what you see at a Simple or Scientific level. Open them from the Investigations button in the top bar or from the cards at the bottom of the globe.",
-  "text_tr": "İncelemeler beş hazır örnektir: bir deprem, bir sel, bir yanardağ, bir orman kesimi ve bir orman yangını. Her biri öncesi ve sonrası radar görüntülerini bir zaman çizelgesiyle karşılaştırır ve gördüklerinizi Basit veya Bilimsel düzeyde açıklar. Üst çubuktaki Investigations düğmesinden veya kürenin altındaki kartlardan açılır.",
+  "text_en": "Investigations are four worked examples: an earthquake, a flood, a volcano and a wildfire. Each compares radar images from before and after, with a timeline, and explains what you see at a Simple or Scientific level. Open them from the Investigations button in the top bar or from the cards at the bottom of the globe.",
+  "text_tr": "İncelemeler dört hazır örnektir: bir deprem, bir sel, bir yanardağ ve bir orman yangını. Her biri öncesi ve sonrası radar görüntülerini bir zaman çizelgesiyle karşılaştırır ve gördüklerinizi Basit veya Bilimsel düzeyde açıklar. Üst çubuktaki Investigations düğmesinden veya kürenin altındaki kartlardan açılır.",
   "questions_en": [
    "What are the investigations?",
    "How do I open an investigation?",

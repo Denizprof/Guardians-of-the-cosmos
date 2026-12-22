@@ -69,11 +69,11 @@ describe('Welcome tour', () => {
     expect(document.activeElement).toBe(within(dialog).getByRole('heading', { level: 2 }));
   });
 
-  it('lists the five shipped investigations and both explanation levels', async () => {
+  it('lists the four shipped investigations and both explanation levels', async () => {
     const { dialog } = setup();
     await next();
-    const list = within(dialog).getByRole('list', { name: /five investigations/i });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(5);
+    const list = within(dialog).getByRole('list', { name: /four investigations/i });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(4);
     expect(dialog).toHaveTextContent(/Simple/);
     expect(dialog).toHaveTextContent(/Scientific/);
   });
@@ -148,8 +148,8 @@ describe('Welcome tour', () => {
 import shipped from '../../public/data/events.json';
 
 describe('intro text matches the shipped data', () => {
-  it('the five investigations in the tour are the ones the app ships', () => {
+  it('the four investigations in the tour are the ones the app ships', () => {
     const events = (shipped as { events: { category: string }[] }).events;
-    expect(events.map((e) => e.category).sort()).toEqual(['deforestation', 'earthquake', 'flood', 'volcano', 'wildfire']);
+    expect(events.map((e) => e.category).sort()).toEqual(['earthquake', 'flood', 'volcano', 'wildfire']);
   });
 });

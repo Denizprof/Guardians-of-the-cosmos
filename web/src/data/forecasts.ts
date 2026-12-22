@@ -77,12 +77,6 @@ export const FORECASTS: Forecast[] = [
     note: 'The report says this for many tropical coastal places, not for Jakarta alone. Jakarta is shown as an example.',
   },
   {
-    id: 'amazon', category: 'deforestation', region: 'Amazon rainforest', country: 'Brazil and neighbours', lat: -5.0, lon: -60.0, radiusKm: 500, from: 2018, to: 2050,
-    chance: 'tipping point at 20 to 25% forest loss', size: 'forest turning to savanna',
-    source: 'Lovejoy and Nobre (2018), Science Advances', url: '',
-    note: 'The authors warn that passing roughly 20 to 25% loss could flip large parts of the forest. It is a warning level, not a date.',
-  },
-  {
     id: 'boreal', category: 'wildfire', region: 'Arctic and boreal forests', country: 'Siberia, Canada, Alaska', lat: 64.0, lon: 110.0, radiusKm: 800, from: 2022, to: 2050,
     chance: 'extreme fires about 30% more by 2050', size: 'extreme wildfire events',
     source: 'UNEP, Spreading like Wildfire (2022)', url: 'https://www.unep.org/resources/report/spreading-like-wildfire-rising-threat-extraordinary-landscape-fires',

@@ -7,7 +7,6 @@ const EVENT_WORD: Partial<Record<Forecast['category'], string>> = {
   volcano: 'Nobody can say in which year a volcano will erupt. These are published estimates over a time window.',
   flood: 'Nobody can say in which year a flood will happen. These are published estimates over a time window.',
   wildfire: 'Nobody can say in which year a fire season will turn extreme. These are published estimates over a time window.',
-  deforestation: 'Nobody can say in which year a forest will pass its tipping point. These are published estimates over a time window.',
 };
 
 interface Props {

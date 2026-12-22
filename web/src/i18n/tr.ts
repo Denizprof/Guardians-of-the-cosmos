@@ -270,7 +270,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   "The southern part alone has a higher chance of a smaller M 8+ event.": "Yalnızca güney kesim için daha küçük, M 8+ bir depremin olasılığı daha yüksektir.",
   "Headquarters for Earthquake Research Promotion (HERP), Japan": "Deprem Araştırmalarını Geliştirme Merkezi (HERP), Japonya",
   "Watch how the Earth changes": "Dünya'nın nasıl değiştiğini izleyin",
-  "Global SAR shows earthquakes, floods, volcanoes, fires and forest loss on a satellite globe, from 1900 until today.": "Global SAR; depremleri, selleri, yanardağları, yangınları ve orman kaybını 1900'den bugüne uydu küresi üzerinde gösterir.",
+  "Global SAR shows earthquakes, floods, volcanoes and fires on a satellite globe, from 1900 until today.": "Global SAR; depremleri, selleri, yanardağları ve yangınları 1900'den bugüne uydu küresi üzerinde gösterir.",
   "Pick an activity": "Bir etkinlik seçin",
   "(top bar) to light up where it happens.": "(üst çubuk), olduğu yerler aydınlansın.",
   "Slide the year bar": "Yıl çubuğunu kaydırın",
@@ -660,12 +660,12 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'students and teachers, journalists, people who work on disasters and the environment, and anyone curious. No radar knowledge needed.':
     'öğrenciler ve öğretmenler, gazeteciler, afet ve çevre alanında çalışanlar ve merak eden herkes. Radar bilgisi gerekmez.',
   'Start with an investigation': 'Bir araştırmayla başlayın',
-  'Five worked examples on real NISAR data. Each compares radar images from before and after an event, with a timeline, and explains what you see at a':
-    'Gerçek NISAR verileriyle beş hazır örnek. Her biri bir olaydan önceki ve sonraki radar görüntülerini bir zaman çizelgesiyle karşılaştırır ve gördüklerinizi',
+  'Four worked examples on real NISAR data. Each compares radar images from before and after an event, with a timeline, and explains what you see at a':
+    'Gerçek NISAR verileriyle dört hazır örnek. Her biri bir olaydan önceki ve sonraki radar görüntülerini bir zaman çizelgesiyle karşılaştırır ve gördüklerinizi',
   'or': 'ya da',
   'level.': 'düzeyde açıklar.',
   'Drag the handle to swipe between before and after, or view them side by side.': 'Önce ile sonra arasında geçiş için tutamacı sürükleyin ya da ikisini yan yana görün.',
-  'The five investigations': 'Beş araştırma',
+  'The four investigations': 'Dört araştırma',
   'Ground motion in centimetres': 'Santimetre cinsinden zemin hareketi',
   'New flood water under the clouds': 'Bulutların altındaki yeni sel suyu',
   'Lava fields over five months': 'Beş ay boyunca lav alanları',
@@ -673,7 +673,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Burned canopy in Colorado': 'Colorado’da yanmış ağaç örtüsü',
   'Explore with the tools': 'Araçlarla keşfedin',
   'Every tool sits in the bar at the top of the screen.': 'Bütün araçlar ekranın üstündeki çubukta.',
-  'Five worked examples, each comparing radar images from before and after.': 'Her biri önceki ve sonraki radar görüntülerini karşılaştıran beş hazır örnek.',
+  'Four worked examples, each comparing radar images from before and after.': 'Her biri önceki ve sonraki radar görüntülerini karşılaştıran dört hazır örnek.',
   'Choose event types, switch on catalogs and set a range of years.': 'Olay türlerini seçin, katalogları açın ve bir yıl aralığı belirleyin.',
   'Lay global datasets over the globe, each with a colour legend.': 'Küresel veri setlerini kürenin üzerine serin; her birinin bir renk açıklaması var.',
   'A movable square that shows the same place in radar.': 'Aynı yeri radarla gösteren, taşınabilir bir kare.',
@@ -1531,7 +1531,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   // ---- Front page (components/FrontPage.tsx)
   "Open the app": "Uygulamayı aç",
   "Watch the surface of the Earth change, through radar.": "Yeryüzünün değişimini radarla izleyin.",
-  "Global SAR is a globe you can explore. It compares real satellite observations from before and after earthquakes, floods, eruptions, fires and forest clearing, so you can see what changed on the ground.": "Global SAR, keşfedebileceğiniz bir küredir. Depremlerin, sellerin, yanardağ patlamalarının, yangınların ve orman kesimlerinin öncesine ve sonrasına ait gerçek uydu gözlemlerini karşılaştırır; böylece yerde neyin değiştiğini görebilirsiniz.",
+  "Global SAR is a globe you can explore. It compares real satellite observations from before and after earthquakes, floods, eruptions and fires, so you can see what changed on the ground.": "Global SAR, keşfedebileceğiniz bir küredir. Depremlerin, sellerin, yanardağ patlamalarının ve yangınların öncesine ve sonrasına ait gerçek uydu gözlemlerini karşılaştırır; böylece yerde neyin değiştiğini görebilirsiniz.",
   "It is led by NISAR, the NASA and ISRO radar satellite that sees through clouds and darkness and returns to the same place every 12 days.": "Öncülüğünü, bulutların ve karanlığın içinden gören ve aynı yere 12 günde bir dönen NASA ve ISRO radar uydusu NISAR yapar.",
   "How it works": "Nasıl çalışır",
   "Radar shows what photos cannot": "Radar, fotoğrafın gösteremediğini gösterir",

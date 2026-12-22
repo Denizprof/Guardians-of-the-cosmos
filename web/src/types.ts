@@ -6,7 +6,7 @@ export type Category =
   // geohazards
   | 'earthquake' | 'volcano' | 'landslide' | 'subsidence' | 'tsunami'
   // fire & forests
-  | 'wildfire' | 'deforestation' | 'vegetation'
+  | 'wildfire' | 'vegetation'
   // climate & cryosphere
   | 'glacier' | 'sea-ice' | 'permafrost' | 'coastal-change' | 'drought' | 'desertification'
   // water
