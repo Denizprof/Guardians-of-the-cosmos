@@ -39,6 +39,8 @@ export default defineConfig({
   outputDir: 'test-results/artifacts',
   use: {
     baseURL: BASE,
+    // the specs read the English interface; the app itself starts in Turkish
+    storageState: { cookies: [], origins: [{ origin: new URL(BASE).origin, localStorage: [{ name: 'gsar-lang', value: 'en' }] }] },
     ...(executablePath ? { launchOptions: { executablePath } } : { channel: 'msedge' as const }),
     viewport: { width: 1440, height: 900 },
     trace: 'retain-on-failure',
@@ -50,7 +52,8 @@ export default defineConfig({
       use: {
         launchOptions: {
           ...(executablePath ? { executablePath } : {}),
-          args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'],
+          // E2E_GPU=1 renders on the real graphics card: far quicker on a desktop; the default stays software GL
+          args: process.env.E2E_GPU ? ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-webgl'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'],
         },
         ...(executablePath ? {} : { channel: 'msedge' as const }),
       },

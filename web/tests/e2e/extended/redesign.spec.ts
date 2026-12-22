@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
-import { FIX, aboutPanel, anyPanel, appReady, expect, featured, hashOf, openAbout, panel, probePanel, readData, strip, stubExternal, test } from './helpers';
+import { FIX, aboutPanel, anyPanel, appReady, expect, hashOf, openAbout, panel, probePanel, readData, stubExternal, test, openInvestigation } from './helpers';
 
 const tools = (p: Page) => p.getByRole('toolbar', { name: 'Map tools' });
 const tool = (p: Page, name: string | RegExp) => tools(p).getByRole('button', { name });
@@ -41,7 +41,6 @@ test.describe('panels on demand', () => {
     await expect(anyPanel(page)).toHaveCount(0);
     await expect(page.locator('aside.popover')).toHaveCount(0);
     for (const name of ['Investigations', 'Filters', /^Satellite layers/, 'SAR lens', 'Coverage probe', 'About Global SAR']) await expect(tool(page, name)).toBeVisible();
-    expect(await strip(page).getByRole('button').count()).toBe(readData('events.json').events.length);
     // the map is not padded for a panel that is not there: the top bar spans the window
     const bar = (await page.locator('header.topbar').boundingBox())!;
     expect(bar.x + bar.width).toBeGreaterThan(1440 - 20);
@@ -50,16 +49,15 @@ test.describe('panels on demand', () => {
   test('selecting an investigation opens the panel; the close control and Escape both close it', async ({ page }) => {
     await stubExternal(page);
     await appReady(page);
-    await featured(page, /Krasheninnikov/).click();
+    await openInvestigation(page, /Krasheninnikov/);
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Krasheninnikov volcano');
-    await expect(strip(page)).toHaveCount(0);
     // the top bar makes room for the panel
     const bar = (await page.locator('header.topbar').boundingBox())!;
     const pb = (await panel(page).boundingBox())!;
     expect(bar.x + bar.width).toBeLessThanOrEqual(pb.x);
     await panel(page).getByRole('button', { name: 'Close investigation' }).click();
     await expect(anyPanel(page)).toHaveCount(0);
-    await featured(page, /Krasheninnikov/).click();
+    await openInvestigation(page, /Krasheninnikov/);
     await expect(panel(page)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(anyPanel(page)).toHaveCount(0);
@@ -69,7 +67,7 @@ test.describe('panels on demand', () => {
   test('information hierarchy of the investigation panel: summary, compare, explanation, then provenance (collapsed) and references', async ({ page }) => {
     await stubExternal(page);
     await appReady(page);
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     const heads = await panel(page).locator('.panel-body .section > h3, .panel-body .section > .row > h3, .panel-body .section > details > summary > span:first-child').allInnerTexts();
     const order = heads.map((h) => h.trim().toLowerCase());
     const at = (t: string) => order.findIndex((h) => h.startsWith(t));
@@ -116,7 +114,7 @@ test.describe('panels on demand', () => {
     await expect(filters).toHaveCount(0);
     await expect(page.getByRole('complementary', { name: 'Satellite layers' })).toBeVisible();
     // Escape: popover first, then the panel
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await expect(panel(page)).toBeVisible();
     await tool(page, 'Filters').click();
     await expect(filters).toBeVisible();
@@ -442,7 +440,7 @@ test.describe('SAR lens', () => {
     await appReady(page);
     await openLens(page);
     await expect(lensFrame(page).getByRole('group', { name: 'SAR lens source' })).toHaveCount(0); // nothing to choose on the landing globe
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await expect(panel(page)).toBeVisible();
     const pb = (await panel(page).boundingBox())!;
     const lb = (await lensFrame(page).boundingBox())!;
@@ -478,7 +476,7 @@ test.describe('rendering regressions', () => {
         s.setData = (d: any) => ((window as any).__sets++, orig(d));
       }
     });
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await expect(panel(page)).toBeVisible();
     const grip = page.locator('.swipe-handle .grip');
     await expect(grip).toBeVisible();

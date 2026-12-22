@@ -112,7 +112,7 @@ export default function FrontPage({ onStart, onTutorial }: Props) {
         </div>
         <div className="fp-bar-actions">
           <LangSwitch />
-          <button type="button" className="btn" onClick={onStart}>Open the app</button>
+          <button type="button" className="btn primary" onClick={onStart}>Open the app</button>
         </div>
       </header>
 
@@ -123,7 +123,7 @@ export default function FrontPage({ onStart, onTutorial }: Props) {
             <h1 ref={heading} tabIndex={-1}>Watch the surface of the Earth change, through radar.</h1>
             <p className="fp-lede">Global SAR is a globe you can explore. It compares real satellite observations from before and after earthquakes, floods, eruptions and fires, so you can see what changed on the ground.</p>
             <p className="fp-sub">It is led by NISAR, the NASA and ISRO radar satellite that sees through clouds and darkness and returns to the same place every 12 days.</p>
-            <a className="fp-jump" href="#fp-how" onClick={(e) => { e.preventDefault(); document.getElementById('fp-how')?.scrollIntoView({ block: 'start' }); how.current?.focus({ preventScroll: true }); }}>How to use it</a>
+            <a className="btn fp-jump" href="#fp-how" onClick={(e) => { e.preventDefault(); document.getElementById('fp-how')?.scrollIntoView({ block: 'start' }); how.current?.focus({ preventScroll: true }); }}>How to use it</a>
           </div>
           {/* 3D render of a radar satellite and its beam over Europe and North Africa: an illustration, not a photograph */}
           <img className="fp-art" src={`${BASE}intro/nisar-earth.webp`} alt="" aria-hidden="true" width={1200} height={984} decoding="async" />

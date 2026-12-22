@@ -5,7 +5,7 @@
 // Console errors caused by the injected failures are tolerated only through narrow patterns (allow.console);
 // uncaught exceptions are never tolerated.
 import type { Page } from '@playwright/test';
-import { appReady, expect, featured, hashOf, openInvestigation, panel, readData, stubExternal, test } from './helpers';
+import { appReady, expect, hashOf, openInvestigation, panel, readData, stubExternal, test } from './helpers';
 
 const isThirdParty = (url: string) => !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url) && /^https?:/.test(url);
 const search = (p: Page) => p.getByRole('combobox', { name: /Search places/ });
@@ -224,7 +224,7 @@ test.describe('chaos: offline after load', () => {
     allow.console.push(...NET_NOISE);
     await appReady(page);
     await context.setOffline(true);
-    await featured(page, /Venezuela/).click();
+    await openInvestigation(page, /Venezuela/);
     await expect(panel(page)).toBeVisible();
     await expect.poll(() => hashOf(page)).toMatch(/^#\/e\/venezuela-2026/);
     await page.keyboard.press('Escape');
@@ -239,7 +239,7 @@ test.describe('chaos: offline after load', () => {
     allow.console.push(...NET_NOISE, /dynamically imported module|EarthdataPanel|ErrorBoundary|The above error occurred|a section failed to load/);
     await appReady(page);
     await context.setOffline(true); // offline BEFORE the lazy chunk is first requested
-    await featured(page, /Venezuela/).click();
+    await openInvestigation(page, /Venezuela/);
     await expect(panel(page)).toBeVisible();
     await page.getByRole('button', { name: 'Search NASA Earthdata' }).click();
     // wait for the section to settle into SOME final state first (a bare count(0) check would pass before the import fails)
@@ -252,7 +252,7 @@ test.describe('chaos: offline after load', () => {
     allow.console.push(...NET_NOISE, /dynamically imported module|AssistantPanel|ErrorBoundary|The above error occurred|a section failed to load/);
     await appReady(page);
     await context.setOffline(true); // offline BEFORE the lazy chunk is first requested
-    await featured(page, /Venezuela/).click();
+    await openInvestigation(page, /Venezuela/);
     await expect(panel(page)).toBeVisible();
     await page.locator('section.panel details.disclosure > summary', { hasText: 'Ask about this investigation' }).click();
     await expect(page.locator('.fatal, section.asst, section.panel [role="alert"]').first()).toBeVisible();

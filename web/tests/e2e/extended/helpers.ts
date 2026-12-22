@@ -5,10 +5,10 @@ import { test as base, expect, type Page, type Route } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appReady, asfFixture, photonFixture } from '../fixtures';
+import { appReady, asfFixture, photonFixture, openInvestigation } from '../fixtures';
 
 export { expect, appReady };
-export { featured, panel, hashOf, hashParams, strip, anyPanel, aboutPanel, probePanel, openAbout } from '../fixtures';
+export { landing, openInvestigation, panel, hashOf, hashParams, anyPanel, aboutPanel, probePanel, openAbout } from '../fixtures';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const WEB = path.resolve(here, '../../..');
@@ -71,12 +71,6 @@ export async function stubExternal(page: Page) {
   await page.route('https://storage.googleapis.com/**', handler);
   await page.route('https://s3.amazonaws.com/elevation-tiles-prod/**', handler);
   return { tiles };
-}
-
-/** Open an investigation from the landing strip. */
-export async function openInvestigation(page: Page, title: RegExp | string) {
-  await page.getByRole('navigation', { name: 'Investigations' }).getByRole('button', { name: title }).click();
-  await expect(page.locator('section.panel[aria-label$="investigation"]')).toBeVisible();
 }
 
 /** Make the (otherwise unconfigured) assistant talk to same-origin /api/assistant by patching the served

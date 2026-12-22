@@ -2,7 +2,7 @@
 // investigation, switching compare modes, the timeline, and closing. Per the user's instruction
 // "debug all code with zillion different type tests". Keys only: no .click() / .fill() after page load.
 import type { Page } from '@playwright/test';
-import { appReady, expect, hashOf, hashParams, panel, strip, stubExternal, test } from './helpers';
+import { appReady, expect, hashOf, hashParams, panel, stubExternal, test, landing } from './helpers';
 
 interface Focus { tag: string; role: string | null; label: string | null; text: string; pressed: string | null; inTimeline: boolean }
 const focus = (page: Page): Promise<Focus> =>
@@ -80,7 +80,7 @@ test.describe('keyboard-only', () => {
     await page.keyboard.press('Escape');
     await expect(panel(page)).toHaveCount(0);
     await expect.poll(() => hashOf(page)).toBe('#/');
-    await expect(strip(page)).toBeVisible(); // landing strip is back
+    await expect(landing(page)).toBeVisible(); // back to the start view
     // focus returns to where the journey started (the search box) instead of falling to <body>
     await expect.poll(async () => (await focus(page)).role).toBe('combobox');
   });

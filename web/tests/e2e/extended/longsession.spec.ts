@@ -1,7 +1,7 @@
 // New spec. Behaviour under test: long-session stability. Opening and closing each investigation 10 times must not
 // grow the DOM or leak map markers, must not log console errors, and records page-load navigation metrics.
 // Per the user's instruction "debug all code with zillion different type tests".
-import { appReady, expect, featured, hashOf, panel, strip, stubExternal, test } from './helpers';
+import { appReady, expect, hashOf, panel, stubExternal, test, landing, openInvestigation } from './helpers';
 import type { Page } from '@playwright/test';
 
 const INVESTIGATIONS = [
@@ -20,7 +20,7 @@ const metrics = (page: Page) =>
   }));
 
 async function cycle(page: Page, t: (typeof INVESTIGATIONS)[number]) {
-  await featured(page, t.title).click();
+  await openInvestigation(page, t.title);
   await expect.poll(() => hashOf(page)).toContain(`#/e/${t.id}`);
   await expect(panel(page)).toBeVisible();
   await page.keyboard.press('Escape');
@@ -56,7 +56,7 @@ test.describe('long session', () => {
     test.setTimeout(480_000);
     await stubExternal(page);
     await appReady(page);
-    await expect(strip(page).getByRole('button').first()).toBeVisible();
+    await expect(landing(page)).toBeVisible();
     const idle0 = await metrics(page);
     expect(idle0.markers).toBe(0);
     const report: Record<string, unknown> = { idle0 };
@@ -66,7 +66,7 @@ test.describe('long session', () => {
       const warm = await metrics(page);
       let during: Awaited<ReturnType<typeof metrics>> | undefined;
       for (let i = 1; i <= CYCLES; i++) {
-        await featured(page, t.title).click();
+        await openInvestigation(page, t.title);
         await expect(panel(page)).toBeVisible();
         if (i === CYCLES) during = await metrics(page);
         await page.keyboard.press('Escape');
@@ -98,7 +98,7 @@ test.describe('long session', () => {
     await appReady(page);
     const idle = await metrics(page);
     for (let i = 0; i < 15; i++) {
-      await featured(page, INVESTIGATIONS[i % 3].title).click();
+      await openInvestigation(page, INVESTIGATIONS[i % 3].title);
       await page.keyboard.press('Escape');
     }
     await expect(panel(page)).toHaveCount(0);

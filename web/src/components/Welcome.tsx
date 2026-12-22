@@ -114,7 +114,7 @@ export default function Welcome({ onClose, onCredits }: Props) {
 
   return (
     <div className="welcome">
-      <div ref={dialog} className="welcome-card tour" role="dialog" aria-modal="true" aria-label="Global SAR introduction">
+      <div ref={dialog} className="welcome-card tour sweep" role="dialog" aria-modal="true" aria-label="Global SAR introduction">
         <div className="tour-top">
           <p className="welcome-kicker">Started at NASA Space Apps Challenge 2026</p>
           {step < last && (

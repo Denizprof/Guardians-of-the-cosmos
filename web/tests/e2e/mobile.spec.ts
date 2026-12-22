@@ -1,11 +1,8 @@
 import type { Page } from '@playwright/test';
-import { anyPanel, appReady, expect, featured, hashOf, hashParams, panel, test } from './fixtures';
+import { anyPanel, appReady, expect, hashOf, hashParams, panel, test, openInvestigation } from './fixtures';
 
 // iPhone-class viewport. isMobile/hasTouch make Edge report a touch phone (matchMedia, UA).
 test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
-
-// On phones the investigations are a horizontally scrolling strip at the bottom (no sheet is open on landing).
-const introCard = (page: Page, t: RegExp) => featured(page, t);
 
 test.describe('mobile 375x812', () => {
   test('landing: no horizontal page scroll, canvas fills the screen, controls are on screen', async ({ page }) => {
@@ -25,7 +22,7 @@ test.describe('mobile 375x812', () => {
 
   test('open an investigation from the landing strip; sheet collapses/expands; Close works', async ({ page }) => {
     await appReady(page);
-    await introCard(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Limpopo and Incomati floods');
     await expect.poll(() => hashOf(page)).toContain('#/e/mozambique-floods-2026');
     const pb = (await panel(page).boundingBox())!;
@@ -43,7 +40,7 @@ test.describe('mobile 375x812', () => {
 
   test('timeline is inside the viewport and tapping a date changes the After layer', async ({ page }) => {
     await appReady(page);
-    await introCard(page, /Krasheninnikov/).click();
+    await openInvestigation(page, /Krasheninnikov/);
     const tl = page.getByRole('group', { name: 'Observation timeline' });
     await expect(tl).toBeVisible();
     const b = (await tl.boundingBox())!;
@@ -56,7 +53,7 @@ test.describe('mobile 375x812', () => {
 
   test('side-by-side on mobile stacks vertically (After label is in the lower part)', async ({ page }) => {
     await appReady(page);
-    await introCard(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await panel(page).getByRole('button', { name: 'Side by side' }).click();
     const after = page.locator('.map-tag', { hasText: /^AFTER/ });
     await expect(after).toBeVisible();
@@ -66,7 +63,7 @@ test.describe('mobile 375x812', () => {
 
   test('an open investigation does not overflow 375px horizontally', async ({ page }) => {
     await appReady(page);
-    await introCard(page, /Venezuela/).click();
+    await openInvestigation(page, /Venezuela/);
     await expect(panel(page)).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
@@ -75,7 +72,7 @@ test.describe('mobile 375x812', () => {
   test('target size: visible controls are at least 24x24 CSS px (WCAG 2.2 AA 2.5.8)', async ({ page }) => {
     // ISSUE-QA-20 (fixed during the audit): pins (22x22) and collapse/close buttons (27x22, 23x22) used to be below 24x24.
     await appReady(page);
-    await introCard(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     const small = await page.evaluate(() => {
       const out: string[] = [];
       for (const el of document.querySelectorAll<HTMLElement>('button, [role=button], input, select, a[href]')) {

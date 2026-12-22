@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-import { appReady, expect, featured, panel, test } from './fixtures';
+import { appReady, expect, panel, test, openInvestigation } from './fixtures';
 
 /**
  * Accessibility audit with axe-core (WCAG 2.0/2.1/2.2 A + AA + best-practice tags).
@@ -38,7 +38,7 @@ test.describe('accessibility (axe-core)', () => {
 
   test('investigation panel (Venezuela): no critical violations', async ({ page }) => {
     await appReady(page);
-    await featured(page, /Venezuela/).click();
+    await openInvestigation(page, /Venezuela/);
     await expect(panel(page)).toBeVisible();
     await page.waitForTimeout(1500);
     await audit(page, 'venezuela');
@@ -66,17 +66,17 @@ test.describe('accessibility (axe-core)', () => {
       seen.push(
         await page.evaluate(() => {
           const e = document.activeElement as HTMLElement;
-          return `${e.tagName}:${e.getAttribute('aria-label') || e.textContent?.trim().slice(0, 80) || ''}`; // 80: a strip card reads "<category><date><title>...", the title is not in the first 30 chars
+          return `${e.tagName}:${e.getAttribute('aria-label') || e.textContent?.trim().slice(0, 80) || ''}`;
         }),
       );
     }
     expect(seen.some((s) => /Search places/.test(s))).toBe(true);
-    expect(seen.some((s) => /Venezuela earthquakes/.test(s))).toBe(true);
+    expect(seen.some((s) => /Investigations/.test(s))).toBe(true);
   });
 
   test('every visible interactive control has an accessible name', async ({ page }) => {
     await appReady(page);
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await expect(panel(page)).toBeVisible();
     const unnamed = await page.evaluate(() => {
       const out: string[] = [];

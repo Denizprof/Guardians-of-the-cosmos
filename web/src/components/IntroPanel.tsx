@@ -208,6 +208,9 @@ function IntroPanel(p: Props) {
               {p.onShowFront && (
                 <button type="button" className="btn about-front" onClick={p.onShowFront}>Back to the front page</button>
               )}
+              {p.onShowIntro && (
+                <button type="button" className="btn about-front" onClick={p.onShowIntro}>Show the introduction again</button>
+              )}
             </div>
             <div className="section">
               <details>

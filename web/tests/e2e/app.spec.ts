@@ -1,4 +1,4 @@
-import { aboutPanel, anyPanel, appReady, expect, featured, hashOf, hashParams, mockServices, openAbout, panel, probePanel, strip, test } from './fixtures';
+import { aboutPanel, anyPanel, appReady, expect, hashOf, hashParams, mockServices, openAbout, panel, probePanel, test, landing, openInvestigation } from './fixtures';
 
 test.describe('landing page', () => {
   test('loads, shows the globe canvas, the brand and the investigations list', async ({ page }) => {
@@ -9,8 +9,8 @@ test.describe('landing page', () => {
     const box = await canvas.boundingBox();
     expect(box!.width).toBeGreaterThan(400);
     expect(box!.height).toBeGreaterThan(400);
-    // the landing strip offers the curated investigations
-    for (const t of [/Venezuela earthquakes/, /Limpopo and Incomati floods/, /Krasheninnikov volcano/]) await expect(featured(page, t)).toBeVisible();
+    // the top bar offers the curated investigations
+    await expect(landing(page)).toBeVisible();
     // panels are on demand: nothing is open on landing
     await expect(anyPanel(page)).toHaveCount(0);
     // landing URL is the clean root state
@@ -46,7 +46,7 @@ test.describe('landing page', () => {
 test.describe('event selection', () => {
   test('clicking an investigation in the landing strip opens its panel and sets the URL hash', async ({ page }) => {
     await appReady(page);
-    await featured(page, /Venezuela earthquakes/).click();
+    await openInvestigation(page, /Venezuela earthquakes/);
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Venezuela earthquakes');
     await expect.poll(() => hashOf(page)).toMatch(/^#\/e\/venezuela-2026\?/);
     const q = hashParams(page);
@@ -61,7 +61,7 @@ test.describe('event selection', () => {
   test('every curated investigation opens without errors and has provenance', async ({ page }) => {
     await appReady(page);
     for (const [title, id] of [[/Venezuela/, 'venezuela-2026'], [/Limpopo/, 'mozambique-floods-2026'], [/Krasheninnikov/, 'krasheninnikov-2026']] as const) {
-      await featured(page, title).click();
+      await openInvestigation(page, title);
       await expect.poll(() => hashOf(page)).toContain(`#/e/${id}`);
       await expect(panel(page).locator('details.prov').first()).toBeAttached();
       await page.keyboard.press('Escape');
@@ -71,19 +71,18 @@ test.describe('event selection', () => {
 
   test('Escape closes the investigation and restores the landing view and a clean hash', async ({ page }) => {
     await appReady(page);
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await expect(panel(page)).toBeVisible();
-    await expect(strip(page)).toHaveCount(0); // the strip steps aside while a panel is open
     await page.keyboard.press('Escape');
     await expect(panel(page)).toHaveCount(0);
     await expect(anyPanel(page)).toHaveCount(0);
-    await expect(featured(page, /Limpopo/)).toBeVisible();
+    await expect(landing(page)).toBeVisible();
     await expect.poll(() => hashOf(page)).toBe('#/');
   });
 
   test('the close button does the same as Escape', async ({ page }) => {
     await appReady(page);
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await page.getByRole('button', { name: 'Close investigation' }).click();
     await expect(panel(page)).toHaveCount(0);
     await expect.poll(() => hashOf(page)).toBe('#/');
@@ -91,7 +90,7 @@ test.describe('event selection', () => {
 
   test('Escape while typing in the search box does not close the open investigation', async ({ page }) => {
     await appReady(page);
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await page.getByRole('combobox', { name: /Search places/ }).fill('abc');
     await page.keyboard.press('Escape');
     await expect(panel(page)).toBeVisible();
@@ -99,21 +98,21 @@ test.describe('event selection', () => {
 
   test('browser Back after opening an investigation returns to the landing state', async ({ page }) => {
     await appReady(page);
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await expect(panel(page)).toBeVisible();
     await page.goBack();
     // ISSUE-QA-07 (fixed during the audit): the app used history.replaceState, so Back left the site (about:blank).
     await expect(panel(page)).toHaveCount(0);
     await expect.poll(() => hashOf(page)).toBe('#/');
     await expect(anyPanel(page)).toHaveCount(0);
-    await expect(featured(page, /Limpopo/)).toBeVisible();
+    await expect(landing(page)).toBeVisible();
   });
 });
 
 test.describe('compare modes', () => {
   test.beforeEach(async ({ page }) => {
     await appReady(page);
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     await expect(panel(page)).toBeVisible();
   });
 
@@ -180,7 +179,7 @@ test.describe('timeline', () => {
   // (Selectors are structural rather than date-specific because the layer set is regenerated by the pipeline.)
   const openSeries = async (page: import('@playwright/test').Page) => {
     await appReady(page);
-    await featured(page, /Krasheninnikov/).click();
+    await openInvestigation(page, /Krasheninnikov/);
     await expect(panel(page)).toBeVisible();
     const tl = page.getByRole('group', { name: 'Observation timeline' });
     await expect(tl).toBeVisible();
@@ -227,7 +226,7 @@ test.describe('timeline', () => {
 
   test('the Before/After dropdowns in the panel drive the same state', async ({ page }) => {
     await appReady(page);
-    await featured(page, /Limpopo/).click();
+    await openInvestigation(page, /Limpopo/);
     const sel = panel(page).getByRole('combobox', { name: 'Before observation' });
     await sel.selectOption('gcov_20251224');
     await expect.poll(() => hashParams(page).get('b')).toBe('gcov_20251224');
@@ -258,7 +257,7 @@ test.describe('deep links', () => {
 
   test('an unknown event id degrades to the landing state without errors', async ({ page }) => {
     await page.goto('/#/e/does-not-exist?mode=swipe');
-    await expect(featured(page, /Venezuela/)).toBeVisible();
+    await expect(landing(page)).toBeVisible();
     await expect(anyPanel(page)).toHaveCount(0);
     await expect.poll(() => hashOf(page)).toBe('#/');
   });
@@ -381,7 +380,7 @@ test.describe('data package over HTTP', () => {
   test('the app still works when context.json is missing (events layer is optional)', async ({ page, problems }) => {
     await page.route('**/data/context.json', (r) => r.fulfill({ status: 404, body: 'nope' }));
     await page.goto('/');
-    await expect(featured(page, /Venezuela/)).toBeVisible();
+    await expect(landing(page)).toBeVisible();
     await openAbout(page);
     await expect(aboutPanel(page).getByRole('heading', { level: 2 })).toContainText('See what happened');
     problems.errors.splice(0, problems.errors.length, ...problems.errors.filter((e) => !e.includes('context.json')));
@@ -392,7 +391,7 @@ test.describe('layout', () => {
   test('desktop: the investigation panel does not clip its content horizontally', async ({ page }) => {
     // ISSUE-QA-17 (fixed during the audit): observation rows used to overflow the 400px panel.
     await appReady(page);
-    await featured(page, /Venezuela/).click();
+    await openInvestigation(page, /Venezuela/);
     await expect(panel(page)).toBeVisible();
     const clipped = await page.evaluate(() => {
       const p = document.querySelector('section.panel')!;

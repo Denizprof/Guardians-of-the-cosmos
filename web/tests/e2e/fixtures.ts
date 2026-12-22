@@ -74,12 +74,19 @@ export async function appReady(page: Page) {
   await page.goto('/');
   await expect(page.locator('.maplibregl-canvas').first()).toBeVisible();
   await expect(page.locator('.app[data-ready="true"]')).toBeVisible();
-  await expect(strip(page).getByRole('button').first()).toBeVisible();
+  await expect(landing(page)).toBeVisible();
 }
 
-/** The landing strip of curated investigations (replaces the old left filter rail list). */
-export const strip = (page: Page) => page.getByRole('navigation', { name: 'Investigations' });
-export const featured = (page: Page, title: RegExp | string) => strip(page).getByRole('button', { name: title });
+/** What the visitor starts from: the Investigations button in the top bar (the old strip of cards is gone). */
+export const landing = (page: Page) => page.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: 'Investigations' });
+const TYPE_OF: [RegExp, string][] = [[/venezuela/i, 'Earthquake'], [/limpopo/i, 'Flood'], [/krasheninnikov/i, 'Volcano'], [/aspen/i, 'Wildfire']];
+/** Open an investigation the way a visitor does: Investigations, its type, then the radar investigation in the activity panel. */
+export async function openInvestigation(page: Page, title: RegExp | string) {
+  const type = TYPE_OF.find(([re]) => re.test(String(title)))![1];
+  await landing(page).click();
+  await page.locator('.inv-menu').getByRole('button', { name: type }).click();
+  await page.locator('.cat-featured').click();
+}
 /** Any side panel (investigation, reported event, coverage probe, about). */
 export const anyPanel = (page: Page) => page.locator('section.panel');
 export const aboutPanel = (page: Page) => page.locator('section.panel[aria-label="About Global SAR"]');
