@@ -1244,3 +1244,13 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .app:has(.history) .inv-strip { bottom: 126px; }
 @media (max-width: 700px) { .app:has(.history) .inv-strip { bottom: 178px; } }
 .maptools-status { white-space: nowrap; }
+/* the More tools drawer keeps its place on the left: whatever it opens starts to its right, never behind it */
+@media (min-width: 701px) {
+  .app:has(.tools-drawer) .popover,
+  .app:has(.tools-drawer) .panel.panel-left,
+  .app:has(.tools-drawer) .maptools { left: calc(var(--sp-3) + 240px + var(--sp-2)); }
+}
+/* phones have no room side by side: the opened list covers the drawer, and closing it shows the drawer again */
+@media (max-width: 700px) { .app:has(.tools-drawer) .popover, .app:has(.tools-drawer) .maptools { z-index: 11; } }
+/* and it ends above the year bar */
+@media (min-width: 701px) { .app:has(.tools-drawer):has(.history) .popover { max-height: calc(100% - var(--under-bar) - 136px); } }
