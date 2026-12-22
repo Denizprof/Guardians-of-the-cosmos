@@ -202,7 +202,6 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
         {btn('mountain', 'Mountain cut', '⛰️')}
         <button type="button" className={`maptool-btn${turkey ? ' on' : ''}`} data-tut="turkey" aria-pressed={turkey} title="Explore Türkiye" onClick={() => { setTurkey((v) => !v); onUse?.('turkey'); }}>Türkiye</button>
         <button type="button" className="maptool-btn" title="My location" onClick={locate}>My location</button>
-        <button type="button" className="maptool-btn" title="Face north" onClick={() => map?.easeTo({ bearing: 0, pitch: 0 })}>North</button>
         <button type="button" className="maptool-btn" title="Clear drawings" onClick={clear}>Clear</button>
       </div>
   );
