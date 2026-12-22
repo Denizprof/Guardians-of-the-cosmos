@@ -36,6 +36,13 @@ export function fmtCoord(p: Pt): string {
   return `${Math.abs(p[1]).toFixed(5)}°${p[1] >= 0 ? 'N' : 'S'}, ${Math.abs(p[0]).toFixed(5)}°${p[0] >= 0 ? 'E' : 'W'}`;
 }
 
+/** In the space round the globe MapLibre still reports the nearest edge point; projecting it back shows it is not under the mouse. */
+export function onGlobe(map: Pick<MlMap, 'project' | 'getTerrain'>, e: Pick<MapMouseEvent, 'point' | 'lngLat'>): boolean {
+  if (map.getTerrain()) return true; // close up, the ground fills the view
+  const back = map.project(e.lngLat);
+  return Math.hypot(back.x - e.point.x, back.y - e.point.y) <= 3;
+}
+
 const SRC = 'tools-src';
 const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
@@ -86,15 +93,17 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
   // ---- readouts: cursor coordinates and camera height
   useEffect(() => {
     if (!map) return;
-    const mv = (e: MapMouseEvent) => setCursor([e.lngLat.lng, e.lngLat.lat]);
+    const mv = (e: MapMouseEvent) => setCursor(onGlobe(map, e) ? [e.lngLat.lng, e.lngLat.lat] : null);
+    const out = () => setCursor(null);
     const upd = () => {
       const c = map.getCenter();
       setHeight(fmtHeight(cameraHeight(map.getZoom(), c.lat, map.getCanvas().clientHeight)));
     };
     map.on('mousemove', mv);
+    map.on('mouseout', out);
     map.on('move', upd);
     upd();
-    return () => { map.off('mousemove', mv); map.off('move', upd); };
+    return () => { map.off('mousemove', mv); map.off('mouseout', out); map.off('move', upd); };
   }, [map]);
 
   // ---- tool interaction
@@ -103,6 +112,7 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
     const canvas = map.getCanvas();
     canvas.style.cursor = tool === 'pen' ? 'crosshair' : 'crosshair';
     const click = (e: MapMouseEvent) => {
+      if (!onGlobe(map, e)) return;
       const p: Pt = [e.lngLat.lng, e.lngLat.lat];
       if (tool === 'measure') setPts((s) => (s.length >= 2 ? [p] : [...s, p]));
       else if (tool === 'route') setPts((s) => [...s, p]);
@@ -121,13 +131,13 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
       }
     };
     const down = (e: MapMouseEvent) => {
-      if (tool !== 'pen') return;
+      if (tool !== 'pen' || !onGlobe(map, e)) return;
       e.preventDefault();
       drawing.current = [[e.lngLat.lng, e.lngLat.lat]];
       setStrokes((s) => [...s, drawing.current!]);
     };
     const move = (e: MapMouseEvent) => {
-      if (tool !== 'pen' || !drawing.current) return;
+      if (tool !== 'pen' || !drawing.current || !onGlobe(map, e)) return;
       drawing.current = [...drawing.current, [e.lngLat.lng, e.lngLat.lat]];
       const cur = drawing.current;
       setStrokes((s) => [...s.slice(0, -1), cur]);
