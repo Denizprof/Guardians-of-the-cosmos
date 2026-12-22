@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Map as MlMap, MapMouseEvent } from 'maplibre-gl';
 import { stopSpin, crossLine, fetchHeights, fetchWeather, weatherWords, type Weather } from './placeData';
 import MountainProfile from '../components/MountainProfile';
@@ -166,26 +167,40 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
   const clear = () => { setPts([]); setStrokes([]); setMarks([]); setHere(null); setMsg(''); };
 
   const total = pathLength(pts);
-  const btn = (t: Tool, label: string, icon: string) => (
+  const btn = (t: Tool, label: string, _icon?: string) => (
     <button type="button" data-tut={`tool-${t}`} className={`maptool-btn${tool === t ? ' on' : ''}`} aria-pressed={tool === t} title={label} onClick={() => pick(t)}>
-      <span aria-hidden="true">{icon}</span> {label}
+      {label}
     </button>
   );
 
-  return (
-    <div className="maptools" role="toolbar" aria-label="Measuring and drawing tools">
-      <div className="maptools-row">
+  // the buttons live in the More tools drawer (App renders #maptools-slot inside it)
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const find = () => setSlot(document.getElementById('maptools-slot'));
+    find();
+    const mo = new MutationObserver(find);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
+  const buttons = (
+      <div className="maptools-row" role="toolbar" aria-label="Measuring and drawing tools">
         {btn('measure', 'Measure', '📏')}
         {btn('route', 'Route', '🧭')}
         {btn('pen', 'Pen', '✏️')}
         {btn('mark', 'Mark', '📍')}
         {btn('weather', 'Weather', '🌦️')}
         {btn('mountain', 'Mountain cut', '⛰️')}
-        <button type="button" className={`maptool-btn${turkey ? ' on' : ''}`} data-tut="turkey" aria-pressed={turkey} title="Explore Türkiye" onClick={() => { setTurkey((v) => !v); onUse?.('turkey'); }}><span aria-hidden="true">🇹🇷</span> Türkiye</button>
-        <button type="button" className="maptool-btn" title="My location" onClick={locate}><span aria-hidden="true">◎</span> My location</button>
-        <button type="button" className="maptool-btn" title="Face north" onClick={() => map?.easeTo({ bearing: 0, pitch: 0 })}><span aria-hidden="true">⊕</span> North</button>
+        <button type="button" className={`maptool-btn${turkey ? ' on' : ''}`} data-tut="turkey" aria-pressed={turkey} title="Explore Türkiye" onClick={() => { setTurkey((v) => !v); onUse?.('turkey'); }}>Türkiye</button>
+        <button type="button" className="maptool-btn" title="My location" onClick={locate}>My location</button>
+        <button type="button" className="maptool-btn" title="Face north" onClick={() => map?.easeTo({ bearing: 0, pitch: 0 })}>North</button>
         <button type="button" className="maptool-btn" title="Clear drawings" onClick={clear}>Clear</button>
       </div>
+  );
+
+  return (
+    <>
+    {slot && createPortal(buttons, slot)}
+    <div className="maptools">
       {(tool === 'measure' || tool === 'route') && (
         <div className="maptools-info" role="status">
           {pts.length < 2 ? 'Click on the map to add points' : `Distance: ${fmtDistance(total)}${pts.length > 2 ? ` (${pts.length - 1} legs)` : ''}`}
@@ -213,10 +228,11 @@ export function MapTools({ map, onActive, onUse }: { map: MlMap | null; onActive
       {tool === 'mountain' && profile && <MountainProfile heights={profile} widthKm={PROFILE_HALF_KM * 2} onClose={() => { setProfile(null); setPts([]); }} />}
       {turkey && <TurkeyPanel map={map} onClose={() => setTurkey(false)} />}
       {msg && <div className="maptools-info" role="status">{msg}</div>}
+    </div>
       <div className="maptools-status">
         <span>{cursor ? fmtCoord(cursor) : 'Move the mouse over the map'}</span>
         <span>{`Camera height: ${height}`}</span>
       </div>
-    </div>
+    </>
   );
 }

@@ -1232,3 +1232,9 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .trpanel-places li { display: flex; flex-direction: column; }
 .trpanel-places span { color: #9fb0cc; }
 .trpanel .link { background: none; border: 0; color: #7cc4ff; cursor: pointer; padding: 0; text-align: left; font-size: 12px; text-decoration: underline; }
+/* map tools: buttons inside the More tools drawer; zoom row bottom right; status line at the very bottom */
+.tools-drawer-maptools .maptools-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: flex; flex-direction: row; }
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button + button { border-top: 0 !important; border-left: 1px solid var(--line) !important; }
+.maptools { bottom: 120px; }
+.maptools-status { position: fixed; left: 50%; transform: translateX(-50%); bottom: 2px; z-index: 7; pointer-events: none; background: rgba(10, 16, 28, 0.72); }

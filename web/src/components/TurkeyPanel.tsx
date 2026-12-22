@@ -64,7 +64,7 @@ export default function TurkeyPanel({ map, onClose }: { map: MlMap | null; onClo
   return (
     <section className="trpanel" aria-label="Explore Türkiye">
       <div className="mprofile-head">
-        <strong>🇹🇷 Explore Türkiye</strong>
+        <strong>Explore Türkiye</strong>
         <button type="button" className="maptool-undo" onClick={onClose}>Close</button>
       </div>
       <dl className="trpanel-facts">
@@ -75,7 +75,7 @@ export default function TurkeyPanel({ map, onClose }: { map: MlMap | null; onClo
       <div className="trpanel-chips">
         {MINERALS.map((x) => (
           <button key={x.id} type="button" className={`maptool-btn${mineral === x.id ? ' on' : ''}`} aria-pressed={mineral === x.id} onClick={() => setMineral(mineral === x.id ? null : x.id)}>
-            <span aria-hidden="true">{x.icon}</span> {x.name}
+            {x.name}
           </button>
         ))}
       </div>

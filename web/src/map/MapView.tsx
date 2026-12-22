@@ -296,7 +296,7 @@ function MapView(p: MapViewProps) {
         console.warn(`[map:globe] ${src} tile failed (${r.count})`, e?.error?.status ?? '', e?.error?.message ?? '');
       });
     }
-    a.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'bottom-left');
+    a.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'bottom-right');
     a.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     // Closest view: the scale bar never reads less than 50 m, at any latitude. zoomCeiling() is always a
     // value setMaxZoom() accepts: a throw here, in a 'moveend' fired from a React effect, stopped the whole app.

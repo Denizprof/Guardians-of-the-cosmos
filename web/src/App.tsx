@@ -813,6 +813,7 @@ export default function App() {
               ×
             </button>
           </div>
+          <div id="maptools-slot" className="tools-drawer-maptools" />
           <div className="tools-drawer-body" role="toolbar" aria-orientation="vertical">
           <button
             className="tool tool-feature"
