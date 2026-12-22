@@ -1,5 +1,8 @@
 import { aboutPanel, anyPanel, appReady, expect, hashOf, hashParams, mockServices, openAbout, panel, probePanel, test, landing, openInvestigation } from './fixtures';
 
+/** The date lists of an investigation are folded away under "Choose other dates". */
+const otherDates = (page: import('@playwright/test').Page) => panel(page).getByText('Choose other dates').click();
+
 test.describe('landing page', () => {
   test('loads, shows the globe canvas, the brand and the investigations list', async ({ page }) => {
     await appReady(page);
@@ -37,7 +40,7 @@ test.describe('landing page', () => {
     await appReady(page);
     await openAbout(page);
     const intro = aboutPanel(page);
-    await expect(intro.getByRole('heading', { level: 2 })).toContainText('See what happened');
+    await expect(intro.getByRole('heading', { level: 2 })).toContainText('Watch how the Earth changes');
     await expect(intro).toContainText('NISAR');
     await expect(intro).toContainText('Data package built');
   });
@@ -198,6 +201,7 @@ test.describe('timeline', () => {
     await expect.poll(() => hashParams(page).get('a')).not.toBe(before);
     const newAfter = hashParams(page).get('a')!;
     await expect(tl.getByRole('button', { name: `${label}, current after` })).toBeVisible();
+    await otherDates(page);
     await expect(panel(page).getByRole('combobox', { name: 'After observation' })).toHaveValue(newAfter);
     await expect(page.locator('.map-tag', { hasText: /AFTER/ })).toContainText(label.split(',')[0]);
   });
@@ -227,6 +231,7 @@ test.describe('timeline', () => {
   test('the Before/After dropdowns in the panel drive the same state', async ({ page }) => {
     await appReady(page);
     await openInvestigation(page, /Limpopo/);
+    await otherDates(page);
     const sel = panel(page).getByRole('combobox', { name: 'Before observation' });
     await sel.selectOption('gcov_20251224');
     await expect.poll(() => hashParams(page).get('b')).toBe('gcov_20251224');
@@ -239,6 +244,7 @@ test.describe('deep links', () => {
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Limpopo and Incomati floods');
     const modes = page.getByRole('group', { name: 'Comparison mode' });
     await expect(modes.getByRole('button', { name: 'Overlay' })).toHaveAttribute('aria-pressed', 'true');
+    await otherDates(page);
     await expect(panel(page).getByRole('combobox', { name: 'Before observation' })).toHaveValue('gcov_20260105');
     await expect(panel(page).getByRole('combobox', { name: 'After observation' })).toHaveValue('gcov_20260117');
     await expect(panel(page).locator('.explain').getByRole('group', { name: 'Explanation level' }).getByRole('button', { name: 'Scientific' })).toHaveAttribute('aria-pressed', 'true');
@@ -382,7 +388,7 @@ test.describe('data package over HTTP', () => {
     await page.goto('/');
     await expect(landing(page)).toBeVisible();
     await openAbout(page);
-    await expect(aboutPanel(page).getByRole('heading', { level: 2 })).toContainText('See what happened');
+    await expect(aboutPanel(page).getByRole('heading', { level: 2 })).toContainText('Watch how the Earth changes');
     problems.errors.splice(0, problems.errors.length, ...problems.errors.filter((e) => !e.includes('context.json')));
   });
 });

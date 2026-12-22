@@ -222,6 +222,24 @@ test.describe('interactive tutorial', () => {
     });
   }
 
+  test('on a phone, what a map tool shows never covers the next button in the drawer', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openMeteo(page);
+    await start(page, 'Extras');
+    await skip(page);
+    await onStep(page, 'Cut a mountain open');
+    await marked(page).click(); // More tools
+    await page.locator('[data-tut="tool-mountain"]').click();
+    await expect(page.locator('.tools-drawer')).toHaveCount(0); // the globe is free to click
+    await clickGlobe(page);
+    await expect(page.locator('.mprofile')).toBeVisible();
+    await onStep(page, 'Explore Türkiye');
+    await marked(page).click(); // More tools
+    await expect(marked(page)).toHaveAttribute('data-tut', 'turkey');
+    await marked(page).click();
+    await expect(page.locator('.trpanel')).toBeVisible();
+  });
+
   test('with reduced motion nothing moves and everything is there at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await start(page, 'Extras');
