@@ -1780,6 +1780,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   "Radar can measure ground motion from space, to within a few centimetres.": "Radar, zeminin hareketini uzaydan birkaç santimetre hata payıyla ölçebilir.",
   "Skip": "Atlayın",
   "One moment…": "Bir saniye lütfen…",
+  "You skipped these steps. All chapters takes you back to them at any time.": "Bu adımları atladınız. Tüm bölümler sizi istediğiniz zaman onlara geri götürür.",
   "This is what you know now:": "Artık şunları biliyorsunuz:",
   "This is what you know now. Two more buttons to try: Predictions and What if?": "Artık bunları biliyorsunuz. Deneyebileceğiniz iki düğme daha var: Tahminler ve Ya olsaydı?",
   "What you learned": "Neler öğrendiniz",

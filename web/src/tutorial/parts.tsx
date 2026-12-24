@@ -197,8 +197,9 @@ export function ChapterOpening({ chapter, n, of, onDone }: { chapter: TutorialCh
   );
 }
 
-/** One picture per chapter: a real before/after pair (`known`: with the new water, when the chapter is done), the strips of a radar satellite on the globe, a mountain with the line it is measured along. */
+/** One picture per chapter: a real before/after pair (`known`: what the chapter found, for its last card: the new water, the ground that moved), the strips of a radar satellite on the globe, a mountain with the line it is measured along. */
 export function ChapterArt({ id, known }: { id: string; known?: boolean }) {
+  if (id === 'further' && known) return <span className="ch-art ch-quake"><img src={`${BASE}data/events/venezuela-2026/los_after.webp`} alt="" /></span>;
   if (id !== 'change') return <span className="ch-art"><img src={`${BASE}intro/${id === 'tools' ? 'chapter-globe' : 'chapter-mountain'}.webp`} alt="" width={720} height={427} /></span>;
   return (
     <span className="ch-art ch-wipe">

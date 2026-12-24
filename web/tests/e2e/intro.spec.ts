@@ -148,7 +148,7 @@ test.describe('introduction: how radar sees', () => {
     await expect(won).toContainText('flood water');
     await next();
     await intro(page).getByRole('slider').fill('12');
-    await expect(won).toContainText('One full turn of the colours is 12 cm');
+    await expect(won).toContainText('One full turn of the colours means the ground moved 12 cm');
     await next();
     for (const n of [/^Observation/, /^Derived measurement/, /^Interpretation/]) await intro(page).getByRole('button', { name: n }).click();
     await expect(won).toContainText('how far you can trust a picture');

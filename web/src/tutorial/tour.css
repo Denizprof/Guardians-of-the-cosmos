@@ -215,6 +215,11 @@
 }
 @keyframes sheet { from { opacity: 0; transform: rotateX(56deg) rotateZ(-36deg) translateZ(0); } }
 
+/* a low window: smaller diagrams, so the whole of each one is in view */
+@media (max-height: 780px) and (min-width: 901px) {
+  .tour-body { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); padding-top: var(--sp-2); }
+}
+
 @media (max-width: 900px) {
   .welcome:has(.tour) { padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel); }
   .tour { height: 100%; max-width: none; border: 0; border-radius: 0; }

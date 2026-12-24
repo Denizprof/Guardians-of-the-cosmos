@@ -89,6 +89,7 @@
 .ch-art { grid-column: 1 / -1; position: relative; display: block; height: 150px; margin: 0 calc(-1 * var(--sp-3)) var(--sp-3); overflow: hidden; background: radial-gradient(ellipse at 50% 100%, var(--line-2), var(--sky-deep) 75%); }
 .ch-art img { display: block; width: 100%; height: 100%; object-fit: cover; outline: 0; }
 .ch-art > img[src*='mountain'] { object-position: 45% 60%; scale: 1.18; }
+.ch-quake img { object-position: 60% 42%; }
 .ch-after { position: absolute; inset: 0; overflow: hidden; transform: translateX(50%); }
 .ch-after img { transform: translateX(-50%); }
 .ch-after .ch-water { position: absolute; inset: 0; opacity: 0.85; }
@@ -121,6 +122,9 @@
 .app:has(.tutorial:is([data-kind='picker'], [data-kind='opening'], [data-kind='end'])) .history-open { visibility: hidden; opacity: 0; }
 .app:has(.tutorial[data-kind='opening']) :is(.topbar, .maptools-status, .maplibregl-ctrl, .sat-canvas) { opacity: 0; }
 /* the card already says what to click: the app's own notes would say it twice */
+/* a notice about missing map data stays readable, but never blocks the place to press */
+.app:has(.tutorial[data-kind='step']) .map-error { pointer-events: none; }
+.app:has(.tutorial[data-kind='step']) .map-error .link { pointer-events: auto; }
 .app:has(.tutorial[data-kind='step']) :is(.hint, .maptools-info:has(.tut-gesture)) { display: none; }
 
 /* ---- a chapter opens: one pass of the satellite paints the title */
@@ -200,6 +204,7 @@
   .tutorial:is([data-kind='picker'], [data-kind='end']), .tutorial[data-kind='step'] { width: auto; }
   /* the map is all that matters now: the card lies over the open sheet, not over the picture */
   .app.has-panel .tutorial[data-over='true'], .app.has-panel:has(.timeline) .tutorial[data-over='true'] { bottom: 30px; }
+  .app:has(.tutorial) .map-error { left: 12px; right: 12px; width: auto; max-width: none; transform: none; font-size: var(--fs-micro); }
   /* zoom buttons and scale stand on the card */
   .app:has(.tutorial):not(.has-panel) .maplibregl-ctrl-bottom-left, .app:has(.tutorial):not(.has-panel) .maplibregl-ctrl-bottom-right { bottom: calc(var(--tut-h, 200px) + 34px); }
   .tut-inner { padding: var(--sp-1) var(--sp-3) var(--sp-3); }

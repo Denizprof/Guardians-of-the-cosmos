@@ -16,7 +16,7 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:5173/';
 const TMP = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'walk-'));
 const W = 1200;
 const H = 750;
-const SCALE = 1.25;
+const SCALE = 1.75;
 const [langArg = 'all', ...only] = process.argv.slice(2);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
@@ -49,7 +49,7 @@ async function take(lang, view, run) {
       await page.screenshot({ path: png });
       const webp = path.join(OUT, lang, `${name}.webp`);
       fs.mkdirSync(path.dirname(webp), { recursive: true });
-      execFileSync('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=66, method=6)', png, webp]);
+      execFileSync('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=58, method=6)', png, webp]);
       console.log(lang, name, Math.round(fs.statSync(webp).size / 1024), 'KB');
     },
     put: (tool, n, img, [x, y, w, h]) => {

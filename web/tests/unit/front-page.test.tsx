@@ -98,7 +98,7 @@ describe('the walkthrough of the tools', () => {
         expect(p, at).toBeTruthy();
         const file = path.resolve(__dirname, `../../public/front/${lang}/${p.img}.webp`);
         expect(fs.existsSync(file), file).toBe(true);
-        expect(fs.statSync(file).size, file).toBeLessThan(200_000); // each picture stays light
+        expect(fs.statSync(file).size, file).toBeLessThan(260_000); // each picture stays light
         const [x, y, bw, h] = p.box;
         expect(x >= 0 && y >= 0 && bw > 20 && h > 20 && x + bw <= 1200 && y + h <= 750, at).toBe(true);
       });

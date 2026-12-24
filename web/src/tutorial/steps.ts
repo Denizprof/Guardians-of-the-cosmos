@@ -87,6 +87,8 @@ export interface TutorialStep {
   mark?: Place;
   /** The gesture is shown once, on the globe or on the handle itself, before it is the visitor's turn. */
   demo?: 'turn' | 'wipe';
+  /** Phones: when the step is done the open lists go, because the result is on the globe under them. */
+  bare?: true;
   /** When the step is done, new water appears in blue on the real flood image. */
   reveal?: 'water';
   /** What the step before left behind and must go first. 'lists': an open list or side panel. 'results': also what the
@@ -212,6 +214,7 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
         camera: { center: [18, 14], zoom: 2.35, shift: 0.08 },
         tidy: 'lists',
         aside: true,
+        bare: true,
         done: (n, b) => n.layersOn > b.layersOn,
         learned: 'Green means plants, pale means bare ground. The legend says what each colour means.',
         keep: 'A layer is one kind of measurement. Its legend explains the colours.',
@@ -266,7 +269,7 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
         id: 'mountain', title: 'See a mountain from the side',
         text: 'Mount Ağrı is the highest mountain in Türkiye. The tool draws its outline.',
         cues: [...inDrawer('tool-mountain', 'Mountain cut', inUse('mountain')), { say: 'Click the mountain', gesture: 'map', place: AGRI, when: inUse('mountain') }],
-        camera: { center: [44.298, 39.62], zoom: 9.3, pitch: 58, bearing: -12, time: 3200 },
+        camera: { center: [44.298, 39.66], zoom: 10.3, pitch: 58, bearing: -12, time: 3200 },
         tidy: 'results',
         waits: true,
         done: used('mountain'),

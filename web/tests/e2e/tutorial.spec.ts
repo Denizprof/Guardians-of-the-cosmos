@@ -1,5 +1,5 @@
 // The interactive tutorial (components/Tutorial.tsx) in a real browser: the visitor does each step in the live
-// app and the card moves on by itself. Three chapters of four steps (src/tutorial/steps.ts).
+// app and the card moves on by itself once there was time to read. Three chapters (src/tutorial/steps.ts).
 // Uses Playwright's own `test`, not ./fixtures (this spec decides itself whether the visitor is new).
 import { expect, test } from '@playwright/test';
 import { mockServices } from './fixtures';
@@ -8,7 +8,7 @@ type Page = import('@playwright/test').Page;
 const INTRO_SEEN_KEY = 'global-sar.intro-seen';
 const ready = (page: Page) => expect(page.locator('.app[data-ready="true"]')).toBeAttached();
 const card = (page: Page) => page.getByRole('region', { name: 'Interactive tutorial' });
-const onStep = (page: Page, title: string) => expect(card(page).getByRole('heading', { level: 2 })).toHaveText(title, { timeout: 15000 });
+const onStep = (page: Page, title: string) => expect(card(page).getByRole('heading', { level: 2 })).toHaveText(title, { timeout: 25000 });
 const seen = (page: Page) => page.addInitScript((k) => { try { localStorage.setItem(k, '4'); } catch { /* storage blocked */ } }, INTRO_SEEN_KEY);
 const marked = (page: Page) => page.locator('.tut-target');
 const skip = (page: Page) => card(page).getByRole('button', { name: 'Skip this step' }).click();
@@ -16,6 +16,14 @@ const skip = (page: Page) => card(page).getByRole('button', { name: 'Skip this s
 const begun = (page: Page) => expect(page.locator('.tutorial[data-kind="step"]')).toBeVisible({ timeout: 15000 });
 const cue = (page: Page, text: string) => expect(card(page).locator('.tut-cue')).toContainText(text, { timeout: 15000 });
 const goOn = (page: Page) => card(page).getByRole('button', { name: 'Continue' }).click();
+/** Drag the before/after handle a real distance. */
+const wipe = async (page: Page) => {
+  const grip = (await page.locator('.swipe-handle .grip').boundingBox())!;
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x - 160, grip.y + grip.height / 2, { steps: 8 });
+  await page.mouse.up();
+};
 /** Press the place the beacon on the globe stands on. */
 const pressBeacon = async (page: Page, place: string) => {
   const beacon = page.locator('.tut-beacon.click');
@@ -95,7 +103,7 @@ test.describe('interactive tutorial', () => {
     await page.mouse.down();
     await page.mouse.move(p.x - 120, p.y, { steps: 6 });
     await page.mouse.up();
-    await expect(card(page).getByRole('status')).toContainText('Done');
+    await expect(card(page).locator('.tut-done')).toContainText('Done');
     expect(await page.evaluate(() => (window as any).__gsMaps.a.getCenter().lng)).not.toBeCloseTo(before, 0);
 
     // 2 open an investigation: one action after the other, each with its control lit
@@ -115,13 +123,13 @@ test.describe('interactive tutorial', () => {
     await onStep(page, 'Wipe from before to after');
     await expect.poll(() => page.evaluate(() => (window as any).__gsMaps.a.getZoom()), { timeout: 15000 }).toBeGreaterThan(8.5);
     await cue(page, 'Drag the handle left and right');
-    const grip = (await page.locator('.swipe-handle .grip').boundingBox())!;
-    await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(grip.x - 160, grip.y + grip.height / 2, { steps: 8 });
-    await page.mouse.up();
-    await expect(card(page)).toContainText('Most of the new dark area is flood water');
+    await wipe(page);
+    await expect(card(page)).toContainText('Bright blue marks the new water our team counted');
+    // and it is there, on the image after the flood; it goes when the step does
+    const water = () => page.evaluate(() => { const b = (window as any).__gsMaps.b; return b.getLayer('sar-water_new') ? b.getPaintProperty('sar-water_new', 'raster-opacity') : null; });
+    await expect.poll(water).toBeGreaterThan(0.5);
     await goOn(page);
+    await expect.poll(water).toBeNull();
 
     // 4 inside the panel
     await onStep(page, 'Choose how deep to go');
@@ -131,7 +139,7 @@ test.describe('interactive tutorial', () => {
     await onStep(page, 'Chapter complete');
     await expect(marked(page)).toHaveCount(0);
     await expect(page.locator('section.panel')).toHaveCount(0); // back to a clean globe
-    await expect(card(page).getByRole('list', { name: 'What you did' }).locator('li.on')).toHaveCount(4);
+    await expect(card(page).getByRole('list', { name: 'What you learned' }).locator('li.on')).toHaveCount(4);
     await card(page).getByRole('button', { name: 'Next chapter: Use the tools' }).click();
     await page.keyboard.press('Space'); // any key skips the opening
     await onStep(page, 'Fly to a place');
@@ -162,9 +170,12 @@ test.describe('interactive tutorial', () => {
     await onStep(page, 'Ask what NISAR recorded');
     await cue(page, 'Press Coverage probe');
     await marked(page).click();
-    await pressBeacon(page, 'Ankara');
+    await pressBeacon(page, 'Mount Etna');
 
     await onStep(page, 'Measure a distance');
+    // the layer the tutorial switched on and the probe do not stay in the way
+    await expect(page.locator('[data-tut="layers"] .tool-count')).toHaveCount(0);
+    await expect(page.locator('section.panel')).toHaveCount(0);
     await page.locator('[data-tut="tool-measure"]').click();
     await pressBeacon(page, 'İstanbul');
     await onStep(page, 'Measure a distance'); // one point is not a distance
@@ -179,8 +190,8 @@ test.describe('interactive tutorial', () => {
     await expect(marked(page)).toHaveCount(0);
   });
 
-  test('Go further: weather, a mountain, Türkiye and the assistant', async ({ page }) => {
-    test.setTimeout(120_000);
+  test('Go further: weather, a mountain, Türkiye, the assistant and a measured earthquake', async ({ page }) => {
+    test.setTimeout(180_000);
     await openMeteo(page);
     await start(page, 'Go further');
     await onStep(page, 'Check the weather');
@@ -188,18 +199,32 @@ test.describe('interactive tutorial', () => {
     await page.locator('[data-tut="tool-weather"]').click();
     await pressBeacon(page, 'İzmir');
     await expect(card(page).locator('.tut-result')).toHaveText('16 °C');
-    await onStep(page, 'Cut a mountain open');
+    await goOn(page);
+    await onStep(page, 'See a mountain from the side');
+    await expect(page.locator('.maptools-info.wx')).toHaveCount(0); // the weather is gone
     await page.locator('[data-tut="tool-mountain"]').click();
     await pressBeacon(page, 'Mount Ağrı');
-    await onStep(page, 'Look under Türkiye');
+    await goOn(page);
+    await onStep(page, 'Find what Türkiye mines');
     await page.locator('[data-tut="turkey"]').click();
     await cue(page, 'Choose Boron');
     await marked(page).click();
+    await goOn(page);
     await onStep(page, 'Ask a question');
     await page.locator('[data-tut="ask"]').click();
     await cue(page, 'Pick an example');
     await onStep(page, 'Ask a question'); // an open chat is not a question yet
     await page.locator('.asst-suggest button').first().click();
+    await goOn(page);
+    await onStep(page, 'Measure an earthquake');
+    for (const c of ['Press Investigations', 'Choose Earthquake', 'Press NISAR radar investigation']) {
+      await cue(page, c);
+      await marked(page).click();
+    }
+    await cue(page, 'Drag the handle left and right');
+    await wipe(page);
+    await expect(card(page)).toContainText('up to about 45 cm');
+    await goOn(page);
     await onStep(page, 'Tutorial complete');
     await card(page).getByRole('button', { name: 'All chapters' }).click();
     await expect(card(page).getByRole('button', { name: /Go further/ })).toContainText('Done');
@@ -211,6 +236,8 @@ test.describe('interactive tutorial', () => {
     await onStep(page, 'Turn the Earth');
     await skip(page);
     await onStep(page, 'Open a real flood');
+    await card(page).getByRole('button', { name: 'Back' }).click();
+    await onStep(page, 'Turn the Earth');
 
     await page.getByRole('button', { name: 'About Global SAR' }).click();
     await page.getByRole('button', { name: 'Start the interactive tutorial' }).click();
@@ -231,9 +258,9 @@ test.describe('interactive tutorial', () => {
     await expect(page.locator('.maptools-status')).toHaveCount(1);
   });
 
-  for (const vp of [{ width: 1440, height: 900 }, { width: 1100, height: 760 }, { width: 800, height: 900 }, { width: 375, height: 812 }]) {
-    test(`at ${vp.width}px every card stays on screen and never covers the control it points at`, async ({ page }) => {
-      test.setTimeout(120_000);
+  for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 640 }, { width: 800, height: 900 }, { width: 375, height: 812 }, { width: 360, height: 640 }]) {
+    test(`at ${vp.width} x ${vp.height} every card stays on screen and never covers the control it points at`, async ({ page }) => {
+      test.setTimeout(180_000);
       await page.setViewportSize(vp);
       const check = async (what: string) => {
         await page.waitForTimeout(700); // the card and the drawer have settled
@@ -290,17 +317,61 @@ test.describe('interactive tutorial', () => {
     await openMeteo(page);
     await start(page, 'Go further');
     await skip(page);
-    await onStep(page, 'Cut a mountain open');
+    await onStep(page, 'See a mountain from the side');
     await marked(page).click(); // More tools
     await page.locator('[data-tut="tool-mountain"]').click();
     await expect(page.locator('.tools-drawer')).toHaveCount(0); // the globe is free to click
     await pressBeacon(page, 'Mount Ağrı');
     await expect(page.locator('.mprofile')).toBeVisible();
-    await onStep(page, 'Look under Türkiye');
+    await onStep(page, 'Find what Türkiye mines');
     await marked(page).click(); // More tools
     await expect(marked(page)).toHaveAttribute('data-tut', 'turkey');
     await marked(page).click();
     await expect(page.locator('.trpanel')).toBeVisible();
+  });
+
+  test('the opening can be skipped, and that press does nothing to the app behind it', async ({ page }) => {
+    await seen(page);
+    await page.goto('/');
+    await ready(page);
+    await page.getByRole('button', { name: 'About Global SAR' }).click();
+    await page.getByRole('button', { name: 'Start the interactive tutorial' }).click();
+    const at = (await page.locator('[data-tut="investigations"]').boundingBox())!;
+    await card(page).getByRole('list', { name: 'Chapters' }).getByRole('button', { name: 'See a change' }).click();
+    await expect(page.getByRole('button', { name: 'Skip', exact: true })).toBeFocused();
+    await page.mouse.click(at.x + 10, at.y + 10); // where Investigations waits behind the opening
+    await onStep(page, 'Turn the Earth');
+    await expect(page.locator('.inv-menu')).toHaveCount(0);
+  });
+
+  test('works with the keyboard alone: arrow keys turn the globe, and a button clicks the marked place', async ({ page }) => {
+    test.setTimeout(120_000);
+    await openMeteo(page);
+    await start(page, 'See a change');
+    await onStep(page, 'Turn the Earth');
+    await page.waitForTimeout(2600); // the gesture has been shown
+    await page.locator('.maplibregl-canvas').first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(card(page).locator('.tut-done')).toContainText('Done');
+    await page.waitForTimeout(9000);
+    await onStep(page, 'Turn the Earth'); // the keyboard sets the pace
+    await card(page).getByRole('button', { name: 'End tutorial' }).click();
+    await start(page, 'Go further');
+    await marked(page).press('Enter');
+    await page.locator('[data-tut="tool-weather"]').press('Enter');
+    await cue(page, 'Click İzmir');
+    await card(page).getByRole('button', { name: 'Use İzmir' }).press('Enter');
+    await expect(card(page).locator('.tut-result')).toHaveText('16 °C');
+  });
+
+  test('says so when the weather service does not answer', async ({ page }) => {
+    await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' }));
+    await start(page, 'Go further');
+    await marked(page).click();
+    await page.locator('[data-tut="tool-weather"]').click();
+    await pressBeacon(page, 'İzmir');
+    await expect(card(page)).toContainText('The weather service does not answer right now');
+    await expect(card(page)).not.toContainText('These are the conditions now');
   });
 
   test('nothing keeps moving: a step comes to rest while it waits for the visitor', async ({ page }) => {

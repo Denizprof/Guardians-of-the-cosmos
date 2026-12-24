@@ -739,6 +739,10 @@ export default function App() {
     setTutorialOn(false);
     dropTutorialLayers();
   }, [dropTutorialLayers]);
+  const bareGlobe = useCallback(() => {
+    setPopover(null);
+    setAdvanced(false);
+  }, []);
   /** The flood step of the tutorial shows the water the team counted, on top of the image after the flood. */
   const [revealWater, setRevealWater] = useState(false);
   const probeKey = probe ? `${probe.lon},${probe.lat}` : null;
@@ -1226,6 +1230,7 @@ export default function App() {
           onChapter={cleanForTutorial}
           onTidy={tidyForTutorial}
           onSheet={setPanelCollapsed}
+          onBare={bareGlobe}
           onReveal={setRevealWater}
           onDemoWipe={(at) => demoSwipe(freeWidth() * at)}
         />

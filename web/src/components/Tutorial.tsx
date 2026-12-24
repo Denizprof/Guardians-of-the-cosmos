@@ -23,6 +23,8 @@ interface Props {
   onTidy?: (results: boolean) => void;
   /** Phones: put the side panel's sheet down (or up again), so the picture gets the screen. */
   onSheet?: (down: boolean) => void;
+  /** Phones: close the lists and the drawer, so the globe under them shows. */
+  onBare?: () => void;
   /** Let new water appear in blue on the real flood image (or take it away again). */
   onReveal?: (on: boolean) => void;
   /** Show the wipe on the real handle: 0 = left edge, 1 = right edge of the visible map. */
@@ -38,6 +40,7 @@ const POLL_MS = 120;
 const BUSY_MS = 8000;
 /** A service step: this long without "loading" means the answer is really there. */
 const SETTLE_MS = 160;
+const QUIET_MS = 500;
 /** The side panel's sheet needs this long to go up or down. */
 const SHEET_MS = 520;
 /** No action for this long: the control asks for attention again, at most twice. */
@@ -59,6 +62,8 @@ const hidden = (el: Element, list: Element): boolean => {
   const b = rectOf(list);
   return a.top < b.top - 1 || a.bottom > Math.min(b.bottom, window.innerHeight) + 1;
 };
+/** Everybody types in a text field: that says nothing about how somebody finds their way around. */
+const typing = (e: Event) => e.target instanceof Element && e.target.matches('input:not([type="checkbox"]):not([type="range"]), textarea');
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const find = (selectors: string[]): Element | null => {
   for (const s of selectors) {
@@ -92,7 +97,7 @@ const saveDone = (ids: string[]) => {
  * Apart from showing a gesture once, it never acts for the visitor and never blocks the app: the dimmed layer takes
  * no clicks, every step can be skipped or taken again, and the tutorial can be ended at any time.
  */
-export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, onSheet, onReveal, onDemoWipe, advanceMs }: Props) {
+export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, onSheet, onBare, onReveal, onDemoWipe, advanceMs }: Props) {
   /** null: the chapter picker */
   const [chapter, setChapter] = useState<number | null>(null);
   /** the chapter's opening is playing */
@@ -125,6 +130,8 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
   const [cueFrom, setCueFrom] = useState<number | null>(null);
   /** the camera is on its way to what the step is about: the light waits */
   const flying = useRef(0);
+  /** until then a press on "Skip this step" was meant for the button before it */
+  const quiet = useRef(0);
   const [place, setPlace] = useState<Placement | null>(null);
   const now: TutorialSnapshot = { ...state, globeMoved: moves };
   const latest = useRef(now);
@@ -140,6 +147,8 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
   /** where the card is; it stays there when the step is done */
   const spot = useRef<Placement | null>(null);
   const lastPress = useRef<{ x: number; y: number; t: number } | null>(null);
+  /** the last thing the visitor used was the keyboard */
+  const keyed = useRef(false);
   const wipe = useRef(onDemoWipe);
   wipe.current = onDemoWipe;
   const tidyUp = useRef(onChapter);
@@ -205,7 +214,13 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
     base.current = latest.current;
     setOpening(false);
   }, []);
-  const next = () => chap && go(chap.steps, index + 1);
+  const next = () => {
+    if (!chap) return;
+    if (passed) quiet.current = performance.now() + QUIET_MS;
+    go(chap.steps, index + 1);
+  };
+  // "Skip this step" comes up where Continue was: a press meant for that one, or a double click, must not skip a step
+  const skipStep = () => { if (performance.now() >= quiet.current) next(); };
   const back = () => chap && go(chap.steps, index - 1, -1);
   const canGoBack = !!step && chap!.steps.slice(0, index).some((s) => !s.applies || s.applies(now));
 
@@ -260,6 +275,7 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
       setPassed(true);
       setMissed(!!step.waits && latest.current.failed);
       retried.current = false;
+      setByHand(keyed.current);
       setDid((d) => (d.includes(step.id) ? d : [...d, step.id]));
       if (latest.current.failed) return;
       // the echo comes back from where the visitor acted
@@ -292,7 +308,7 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
     if (!byItself) return;
     const onward = (e: Event) => { if (!(e.target instanceof Element && card.current?.contains(e.target))) setAgain((n) => n + 1); };
     const press = (e: PointerEvent) => { if (e.pointerType !== 'mouse' && e.target instanceof Element && card.current?.contains(e.target)) setByHand(true); else onward(e); };
-    const key = () => setByHand(true);
+    const key = (e: KeyboardEvent) => { if (typing(e)) onward(e); else setByHand(true); };
     window.addEventListener('pointerdown', press, true);
     window.addEventListener('pointerup', onward, true);
     window.addEventListener('wheel', onward, { capture: true, passive: true });
@@ -316,6 +332,11 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
     reveal.current?.(true);
     return () => reveal.current?.(false);
   }, [water]);
+  // ---- phones: the result is on the globe, under the list it was switched on in
+  const bare = passed && !!step?.bare;
+  const strip = useRef(onBare);
+  strip.current = onBare;
+  useEffect(() => { if (bare && matches(PHONE)) strip.current?.(); }, [bare]);
   // ---- phones: while the picture is all that matters the sheet is down
   const wide = !!step?.overPanel && !!state.selectedId;
   const sheet = useRef(onSheet);
@@ -331,7 +352,9 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
   useEffect(() => {
     let from: { x: number; y: number } | null = null;
     const onGlobe = (e: Event) => e.target instanceof Element && !!e.target.closest(ON_GLOBE);
+    const typed = (e: KeyboardEvent) => { if (!typing(e)) keyed.current = true; };
     const down = (e: PointerEvent) => {
+      keyed.current = false;
       lastPress.current = { x: e.clientX, y: e.clientY, t: performance.now() };
       from = watching && onGlobe(e) ? { x: e.clientX, y: e.clientY } : null;
     };
@@ -346,11 +369,13 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
     // the arrow keys on the globe and the + and - buttons turn and zoom it too
     const byKeys = (e: { originalEvent?: unknown }) => { if (watching && (e.originalEvent instanceof KeyboardEvent || (e.originalEvent instanceof MouseEvent && e.originalEvent.type === 'click'))) setMoves((m) => m + 1); };
     if (watching) map?.on('movestart', byKeys);
+    document.addEventListener('keydown', typed, true);
     document.addEventListener('pointerdown', down, true);
     document.addEventListener('pointermove', move, true);
     document.addEventListener('pointerup', up, true);
     document.addEventListener('wheel', wheel, { capture: true, passive: true });
     return () => {
+      document.removeEventListener('keydown', typed, true);
       document.removeEventListener('pointerdown', down, true);
       document.removeEventListener('pointermove', move, true);
       document.removeEventListener('pointerup', up, true);
@@ -414,14 +439,12 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
   useLayoutEffect(() => {
     let marked: Element | null = null;
     let markedAt = 0;
-    let first = true;
     const look = () => {
       const found = step ? cueFor(step, latest.current, base.current, find) : null;
       const el = passed ? null : (found?.el ?? null);
       if (found) {
         setCueIndex(found.index);
-        if (first) setCueFrom(found.index);
-        first = false;
+        setCueFrom((c) => (c === null || found.index < c ? found.index : c));
       }
       if (el !== marked) {
         marked?.classList.remove('tut-target');
@@ -543,6 +566,7 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
                 <p className="tut-text">
                   {step ? say(step.text, now)
                     : !chap ? 'Three short chapters on the live globe. You do each step yourself, and you can skip or stop at any time.'
+                    : !did.length ? 'You skipped these steps. All chapters takes you back to them at any time.'
                     : nextChapter ? 'This is what you know now:'
                     : 'This is what you know now. Two more buttons to try: Predictions and What if?'}
                 </p>
@@ -602,7 +626,7 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
               <>
                 {passed
                   ? <button type="button" className={`btn tut-continue${byItself ? '' : ' tut-primary'}`} onClick={next}>{runs && <i key={again} className="tut-clock" style={{ '--hold': `${hold}ms` } as CSSProperties} aria-hidden="true" />}<span>Continue</span></button>
-                  : <button type="button" className="btn" onClick={next}>Skip this step</button>}
+                  : <button type="button" className="btn" onClick={skipStep}>Skip this step</button>}
                 {!passed && target && <button type="button" className="btn tut-use" onClick={usePlace}>{`Use ${target.label}`}</button>}
                 {canGoBack && <button type="button" className="link tut-back" onClick={back}>Back</button>}
               </>

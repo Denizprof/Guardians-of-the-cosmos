@@ -207,6 +207,18 @@ describe('tutorial card', () => {
     expect(readingTime(words(200))).toBe(12_000);
   });
 
+  it('a double click on Continue does not skip the next step', () => {
+    const { rerender } = render(ui());
+    chapter(1);
+    rerender(ui({ flyNonce: 1 }));
+    press('Continue');
+    skip(); // the second click lands on the button that took its place
+    expect(title()).toBe(step('layers').title);
+    settle(600);
+    skip();
+    expect(title()).toBe(step('probe').title);
+  });
+
   it('does not interrupt a visitor who goes on working in the app, and leaves the pace to the keyboard and to a finger on the card', () => {
     const on = (after: () => void) => {
       const { rerender, unmount } = render(<div><div data-testid="app" />{ui()}</div>);
@@ -221,6 +233,24 @@ describe('tutorial card', () => {
     expect(on(work)).toBe(step('search').title);
     expect(on(() => { work(); settle(); })).toBe(step('layers').title);
     expect(on(() => { fireEvent.keyDown(document.body, { key: 'Tab' }); settle(60_000); })).toBe(step('search').title);
+    // Enter in the search field is typing, not finding the way with the keyboard
+    const search = (s: Partial<TutorialState>) => <div><input aria-label="field" />{ui(s)}</div>;
+    const typed = render(search({}));
+    chapter(1);
+    fireEvent.pointerDown(document.body);
+    fireEvent.keyDown(screen.getByLabelText('field'), { key: 'Enter' });
+    typed.rerender(search({ flyNonce: 1 }));
+    settle();
+    expect(title()).toBe(step('layers').title);
+    typed.unmount();
+    // also when the key press is what completed the step
+    const { rerender, unmount } = render(ui());
+    chapter(1);
+    fireEvent.keyDown(document.body, { key: 'Enter' });
+    rerender(ui({ flyNonce: 1 }));
+    settle(60_000);
+    expect(title()).toBe(step('search').title);
+    unmount();
     expect(on(() => { fireEvent.pointerDown(screen.getByRole('region', { name: 'Interactive tutorial' }), { pointerType: 'touch' }); settle(60_000); })).toBe(step('search').title);
   });
 
@@ -282,6 +312,18 @@ describe('tutorial card', () => {
     expect(onReveal.mock.calls).toEqual([[true]]);
     press('Continue');
     expect(onReveal.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('on a phone clears the lists away when the result is on the globe under them', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('820px'), addEventListener() {}, removeEventListener() {} }));
+    const onBare = vi.fn();
+    const { rerender } = render(ui({}, { onBare }));
+    chapter(1);
+    skip();
+    expect(onBare).not.toHaveBeenCalled();
+    rerender(ui({ layersOn: 1 }, { onBare }));
+    expect(onBare).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
   });
 
   it('puts the sheet down on a phone while the picture is what matters', () => {
@@ -587,7 +629,7 @@ describe('placing the card on a desktop', () => {
 
 describe('Turkish', () => {
   it('every sentence has a Turkish version', () => {
-    const texts = ['Interactive tutorial', 'Skip this step', 'End tutorial', 'Done', 'Continue', 'Watch first', 'skipped', 'What you learned', 'Chapters', 'Back', 'Skip', 'One moment…', 'Back to exploring', 'All chapters', 'Next chapter: Use the tools', 'Next chapter: Go further', 'Step 3 of 4', 'Chapter 1 of 3',
+    const texts = ['Interactive tutorial', 'Skip this step', 'End tutorial', 'Done', 'Continue', 'Watch first', 'skipped', 'What you learned', 'Chapters', 'Back', 'Skip', 'One moment…', 'This is what you know now:', 'This is what you know now. Two more buttons to try: Predictions and What if?', 'Back to exploring', 'All chapters', 'Next chapter: Use the tools', 'Next chapter: Go further', 'Step 3 of 4', 'Chapter 1 of 3',
       ...TUTORIAL_CHAPTERS.flatMap((c) => [c.title, c.about, c.idea]),
       ...TUTORIAL_STEPS.flatMap((s) => [s.title, ...sentences(s), ...s.cues.flatMap((c) => [c.say, forTouch(c.say), ...(c.place ? [`Use ${c.place.label}`] : [])])])];
     render(ui());
