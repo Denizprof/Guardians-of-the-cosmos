@@ -6,12 +6,12 @@ import path from 'node:path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import FrontPage from '../../src/components/FrontPage';
-import Walkthrough, { WALK } from '../../src/tutorial/Walkthrough';
+import Walkthrough, { WALK, walkPicture } from '../../src/tutorial/Walkthrough';
 import { CATALOGS } from '../../src/lib';
-import { translate } from '../../src/i18n';
+import { setLang, translate } from '../../src/i18n';
 import shippedLayers from '../../public/data/layers.json';
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.useRealTimers(); setLang('en'); });
 const setup = () => {
   const onStart = vi.fn();
   const onTutorial = vi.fn();
@@ -74,7 +74,7 @@ describe('front page', () => {
   it('every sentence has a Turkish version (names and marked-as-English text aside)', () => {
     const { container } = setup();
     const keep = new Set(['GLOBAL SAR', 'EN', 'TR', 'Radar']);
-    const texts = WALK.flatMap((w) => [w.name, w.text, w.caption, ...w.steps.map((s) => s.say)]);
+    const texts = WALK.flatMap((w) => [w.name, w.text, w.caption, ...w.steps]);
     const walk = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) if (!n.parentElement!.closest('[data-no-i18n]')) texts.push((n.nodeValue ?? '').trim());
     expect([...new Set(texts)].filter((t) => /[A-Za-z]{2}/.test(t) && !keep.has(t) && translate(t, 'tr') === t)).toEqual([]);
@@ -82,7 +82,7 @@ describe('front page', () => {
 });
 
 describe('the walkthrough of the tools', () => {
-  const stage = () => document.querySelector('.walk-stage img')!.getAttribute('src');
+  const stage = () => document.querySelector('.walk-stage img[data-on="true"]')!.getAttribute('src');
   const now = () => screen.getByRole('list').querySelector('[aria-current="step"]')!.textContent;
 
   it('has the eight tools by the names on their buttons, each with steps on a screenshot that ships', () => {
@@ -91,20 +91,24 @@ describe('the walkthrough of the tools', () => {
     for (const w of WALK) {
       if (w.id !== 'search') expect(app, w.name).toContain(`<span className="tool-label">${w.name}</span>`);
       expect(w.steps.length, w.id).toBeGreaterThanOrEqual(2);
-      const file = path.resolve(__dirname, `../../public/front/${w.id}.webp`);
-      expect(fs.existsSync(file), file).toBe(true);
-      expect(fs.statSync(file).size).toBeLessThan(250_000); // each screenshot stays light
-      for (const s of w.steps) {
-        const [x, y, bw, h] = s.box; // the marked spot lies inside the 1200 x 750 picture
-        expect(x >= 0 && y >= 0 && bw > 20 && h > 20 && x + bw <= 1200 && y + h <= 750, `${w.id}: ${s.say}`).toBe(true);
-      }
+      // every step has its own picture of the app in both languages, and the marked control lies inside it
+      for (const lang of ['en', 'tr'] as const) w.steps.forEach((say, i) => {
+        const at = `${lang} ${w.id}: ${say}`;
+        const p = walkPicture(lang, w.id, i);
+        expect(p, at).toBeTruthy();
+        const file = path.resolve(__dirname, `../../public/front/${lang}/${p.img}.webp`);
+        expect(fs.existsSync(file), file).toBe(true);
+        expect(fs.statSync(file).size, file).toBeLessThan(200_000); // each picture stays light
+        const [x, y, bw, h] = p.box;
+        expect(x >= 0 && y >= 0 && bw > 20 && h > 20 && x + bw <= 1200 && y + h <= 750, at).toBe(true);
+      });
     }
   });
 
   it('states only numbers that are true of the shipped app, and names every kind of catalog it ships', () => {
     const layers = (shippedLayers as { layers: unknown[] }).layers.length;
     expect(WALK.find((w) => w.id === 'layers')!.text).toContain(`Any of ${layers} global datasets`);
-    const line = WALK.find((w) => w.id === 'filters')!.steps.map((s) => s.say).join(' ');
+    const line = WALK.find((w) => w.id === 'filters')!.steps.join(' ');
     for (const [id, word] of [['usgs-earthquakes', 'earthquakes'], ['noaa-tsunamis', 'tsunamis'], ['firms-fires', 'active fires'], ['noaa-volcanoes', 'eruptions'], ['gdacs-floods', 'flood alerts'], ['nasa-glc', 'landslides']] as const) {
       expect(CATALOGS.some((c) => c.id === id), id).toBe(true);
       expect(line).toContain(word);
@@ -113,14 +117,27 @@ describe('the walkthrough of the tools', () => {
 
   it('goes on when the visitor presses the marked spot, and to the next tool after the last step', () => {
     render(<Walkthrough />);
-    expect(stage()).toContain('investigations');
+    expect(stage()).toMatch(/en\/home/);
+    fireEvent.click(screen.getByRole('tab', { name: /Investigations/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+    expect(stage()).toMatch(/en\/investigations/); // the marked button opens what it opens in the app
     fireEvent.click(screen.getByRole('tab', { name: /Search/ }));
-    expect(stage()).toContain('search');
+    expect(stage()).toMatch(/en\/home/);
     expect(now()).toContain('Type a place');
     fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
     expect(now()).toContain('Choose a result');
+    expect(stage()).toMatch(/en\/search/);
     fireEvent.click(screen.getByRole('button', { name: 'Next tool' }));
-    expect(stage()).toContain('whatif');
+    expect(screen.getByRole('tab', { selected: true })).toHaveTextContent('What if?');
+    expect(stage()).toMatch(/en\/drawer/);
+  });
+
+  it('shows the app in the language of the page', () => {
+    setLang('tr');
+    render(<Walkthrough />);
+    expect(stage()).toMatch(/tr\/home/);
+    act(() => setLang('en'));
+    expect(stage()).toMatch(/en\/home/);
   });
 
   it('plays a tool once, then stops; a press on a step takes over', () => {
@@ -133,7 +150,7 @@ describe('the walkthrough of the tools', () => {
     expect(now()).toContain('Choose a result');
     for (let i = 0; i < 5; i++) wait();
     expect(now()).toContain('Choose a result');
-    expect(stage()).toContain('search'); // it does not wander off to the next tool, and never starts over by itself
+    expect(screen.getByRole('tab', { selected: true })).toHaveTextContent('Search'); // it does not wander off to the next tool, and never starts over by itself
     fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
     expect(now()).toContain('Type a place');
     fireEvent.click(screen.getByRole('button', { name: /Type a place/ }));

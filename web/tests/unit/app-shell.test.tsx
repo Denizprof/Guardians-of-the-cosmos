@@ -159,7 +159,7 @@ describe('tutorial step "Ask a question" with an investigation open', () => {
     expect(title()).toBe('Ask a question'); // an open chat is not a question yet
     act(() => { window.dispatchEvent(new CustomEvent('gsar:asked')); });
     fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
-    await waitFor(() => expect(title()).toBe('Tutorial complete'));
+    await waitFor(() => expect(title()).toBe('Measure an earthquake'));
   });
 });
 

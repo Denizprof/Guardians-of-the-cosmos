@@ -46,11 +46,29 @@ export default function FrontPage({ map = null, onStart, onTutorial, onIntro }: 
   useEffect(() => {
     if (!map) return;
     const wide = window.innerWidth > 820;
-    const aside = () => map.setPadding(wide ? { left: Math.round(window.innerWidth * 0.5), top: 0, right: 0, bottom: 0 } : { top: Math.round(window.innerHeight * 0.8), left: 0, right: 0, bottom: 0 });
+    const aside = () => map.setPadding(wide ? { left: Math.round(window.innerWidth * 0.53), top: 0, right: 0, bottom: 0 } : { top: Math.round(window.innerHeight * 0.8), left: 0, right: 0, bottom: 0 });
     aside();
     return () => {
       const zero = { left: 0, top: 0, right: 0, bottom: 0 };
       stopSpin(map).easeTo({ padding: zero, duration: reducedMotion() ? 0 : DUR.scene, easing: easeInOut });
+    };
+  }, [map]);
+  // behind the title the globe is a picture: its names wait until the visitor is on the map
+  useEffect(() => {
+    if (!map?.getStyle || !map.on) return;
+    const hidden = new Set<string>();
+    const hide = () => {
+      for (const l of map.getStyle()?.layers ?? []) {
+        if (l.type !== 'symbol' || hidden.has(l.id) || l.layout?.visibility === 'none') continue;
+        hidden.add(l.id);
+        map.setLayoutProperty(l.id, 'visibility', 'none');
+      }
+    };
+    hide();
+    map.on('styledata', hide);
+    return () => {
+      map.off('styledata', hide);
+      for (const id of hidden) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'visible');
     };
   }, [map]);
   // out of sight, the globe behind the page rests
@@ -102,7 +120,7 @@ export default function FrontPage({ map = null, onStart, onTutorial, onIntro }: 
           ))}
           {onIntro && (
             <div className="fp-try">
-              <p>Want to try it yourself? Send a pulse, move the ground, wipe a flood.</p>
+              <p>Want to go step by step? Send a pulse, move the ground, wipe a flood.</p>
               <button type="button" className="btn" onClick={leave(onIntro)}>How radar sees, in five steps</button>
             </div>
           )}
@@ -117,7 +135,7 @@ export default function FrontPage({ map = null, onStart, onTutorial, onIntro }: 
             <li>Scroll or pinch to zoom.</li>
             <li>Right-drag, or use two fingers, to tilt.</li>
           </ul>
-          <p className="fp-more">More tools also has map tools: measure a distance, draw a route, check the weather, cut a mountain open and explore Türkiye. Every explanation has two levels, Simple and Scientific.</p>
+          <p className="fp-more">More tools also has map tools: measure a distance, draw a route, check the weather, see a mountain from the side and explore Türkiye. Every explanation has two levels, Simple and Scientific.</p>
         </section>
 
         <section className="fp-section fp-two">

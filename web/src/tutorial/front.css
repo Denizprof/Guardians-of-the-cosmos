@@ -79,7 +79,8 @@
 .walk-stage { margin: 0; min-width: 0; }
 .walk-view { position: relative; aspect-ratio: 1200 / 750; container-type: size; overflow: hidden; border-radius: 16px; background: var(--panel); box-shadow: 0 0 0 1px var(--line-2), var(--shadow-3); }
 .walk-cam { position: absolute; inset: 0; transform-origin: 0 0; }
-.walk-cam img { display: block; width: 100%; height: 100%; outline: 0; }
+.walk-cam img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline: 0; opacity: 0; }
+.walk-cam img[data-on='true'] { opacity: 1; z-index: 1; }
 .wc { position: absolute; left: 0; top: 0; width: 20px; height: 20px; pointer-events: none; }
 .wc::before { content: ''; position: absolute; width: 20px; height: 20px; border: 3px solid var(--sar); }
 .wc.tl::before { border-width: 3px 0 0 3px; border-top-left-radius: 9px; }
@@ -104,7 +105,9 @@
   .fp-kicker, .fp-bar { animation: fade var(--dur-4) var(--ease-out); }
   .fp-scene > * { animation: fade var(--dur-4) var(--ease-out); }
   .walk-cam, .wc, .walk-hand { transition: transform var(--dur-4) var(--ease-in-out); }
-  .walk-cam img { animation: fade var(--dur-3) var(--ease-out); }
+  /* the next picture comes in over the one before it, which leaves only once it is covered */
+  .walk-cam img { transition: opacity var(--dur-1) linear var(--dur-4); }
+  .walk-cam img[data-on='true'] { transition: opacity var(--dur-3) var(--ease-out) var(--dur-2); }
   .walk-hand i { animation: tut-ring var(--dur-4) var(--ease-out) var(--dur-4) 2; }
   .walk-say { animation: tut-step var(--dur-3) var(--ease-out); }
   .walk-steps button, .walk-tabs button { transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
@@ -124,6 +127,8 @@
   .fp-bar, .fp-hero-text, .fp-section, .fp-foot { padding-inline: 18px; }
   .fp-bar { padding-block: 12px; }
   .fp-brand .mono { display: none; }
+  /* the same choice stands right below, as a large button */
+  .fp-bar-actions .btn { display: none; }
   .fp-hero-text { justify-content: flex-start; padding-top: 9vh; padding-bottom: 0; }
   .front h1 { font-size: clamp(38px, 11.4vw, 54px); }
   .front .to-sat { top: -84px; }

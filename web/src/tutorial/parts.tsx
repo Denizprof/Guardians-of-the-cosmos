@@ -15,6 +15,9 @@ export const Check = ({ size = 22 }: { size?: number }) => (
   </svg>
 );
 
+/** The step was taken, but the service behind it did not answer. */
+export const Alert = () => <svg className="tut-alert" width="30" height="30" viewBox="0 0 24 24" {...S} strokeWidth="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 7v6M12 16.600v.1" /></svg>;
+
 /** What the hand does: press, drag, type, or click the globe. */
 export function GestureIcon({ kind }: { kind: Gesture }) {
   const inner: Record<Gesture, ReactNode> = {
@@ -141,9 +144,13 @@ export function RadarPass({ children, delay = DUR.step }: { children: ReactNode;
   );
 }
 
-/** The opening of a chapter: a radar pass paints its title. A press or a key skips it; with reduced motion it is not shown. */
+/**
+ * The opening of a chapter: a radar pass paints its title. Skip, a press anywhere or a key ends it, and that press
+ * does nothing else: the app behind waits. With reduced motion it is not shown.
+ */
 export function ChapterOpening({ chapter, n, of, onDone }: { chapter: TutorialChapter; n: number; of: number; onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
+  const skip = useRef<HTMLButtonElement>(null);
   const done = useRef(onDone);
   done.current = onDone;
   useEffect(() => {
@@ -154,7 +161,6 @@ export function ChapterOpening({ chapter, n, of, onDone }: { chapter: TutorialCh
       return;
     }
     const q = (s: string) => el.querySelector(s);
-    play(q('.to-num'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], DUR.step, { delay: DUR.step, easing: EASE_OUT });
     play(q('.to-idea'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], DUR.step, { delay: DUR.scene + DUR.press, easing: EASE_OUT });
     el.querySelectorAll('.to-steps li').forEach((li, i) =>
       play(li, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], DUR.step, { delay: DUR.scene + DUR.panel + i * 70, easing: EASE_OUT }));
@@ -165,7 +171,8 @@ export function ChapterOpening({ chapter, n, of, onDone }: { chapter: TutorialCh
       play(el, [{ opacity: 1 }, { opacity: 0 }], DUR.step, { easing: EASE_OUT });
       out = window.setTimeout(over, DUR.step);
     };
-    const key = (e: KeyboardEvent) => { if (e.key !== 'Tab' && e.key !== 'Shift') leave(); };
+    skip.current?.focus({ preventScroll: true }); // so the keyboard and a screen reader know where they are
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Tab' && e.key !== 'Shift') { e.preventDefault(); leave(); } };
     const stop = () => {
       window.removeEventListener('pointerdown', leave, true);
       window.removeEventListener('keydown', key, true);
@@ -179,24 +186,24 @@ export function ChapterOpening({ chapter, n, of, onDone }: { chapter: TutorialCh
     };
   }, []);
   return (
-    <div ref={root} className="tut-open" aria-hidden="true">
+    <div ref={root} className="tut-open">
       <div className="to-inner">
-        <p className="to-num mono">{`Chapter ${n} of ${of}`}</p>
-        <RadarPass><p className="to-title">{chapter.title}</p></RadarPass>
+        <RadarPass><p className="to-num mono">{`Chapter ${n} of ${of}`}</p><p className="to-title">{chapter.title}</p></RadarPass>
         <p className="to-idea">{chapter.idea}</p>
         <ol className="to-steps">{chapter.steps.map((s, i) => <li key={s.id}><span className="mono" data-no-i18n>{i + 1}</span>{s.title}</li>)}</ol>
       </div>
+      <button ref={skip} type="button" className="btn to-skip" onClick={() => done.current()}>Skip</button>
     </div>
   );
 }
 
-/** One picture per chapter: a real before/after pair, the strips of a radar satellite on the globe, a mountain cut open. */
-export function ChapterArt({ id }: { id: string }) {
+/** One picture per chapter: a real before/after pair (`known`: with the new water, when the chapter is done), the strips of a radar satellite on the globe, a mountain with the line it is measured along. */
+export function ChapterArt({ id, known }: { id: string; known?: boolean }) {
   if (id !== 'change') return <span className="ch-art"><img src={`${BASE}intro/${id === 'tools' ? 'chapter-globe' : 'chapter-mountain'}.webp`} alt="" width={720} height={427} /></span>;
   return (
     <span className="ch-art ch-wipe">
       <img src={`${BASE}intro/flood-before.webp`} alt="" />
-      <span className="ch-after"><img src={`${BASE}intro/flood-after.webp`} alt="" /></span>
+      <span className="ch-after"><img src={`${BASE}intro/flood-after.webp`} alt="" />{known && <img className="ch-water" src={`${BASE}intro/flood-water.webp`} alt="" />}</span>
       <i />
     </span>
   );

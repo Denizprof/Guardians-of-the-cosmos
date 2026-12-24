@@ -195,7 +195,8 @@ describe('the introduction claims only what the app and its data show', () => {
     expect(insar.scientific).toContain('λ/2 ≈ 12 cm'); // one turn of the colours
     expect(EVENT_CONTENT['venezuela-2026'].readSimple.join(' ')).toContain('about 42 cm');
     expect(SLIDES[3].learned).toContain('12 cm');
-    expect(SLIDES[3].learned).toContain('about 42 cm');
+    // the real picture next to it uses wider steps, and says so itself
+    expect(fs.readFileSync(path.resolve(__dirname, '../../src/tutorial/scenes.tsx'), 'utf8')).toContain('In this NASA picture one full turn is about 42 cm.');
   });
   it('the pictures it shows ship, and stay light', () => {
     for (const f of ['flood-before', 'flood-after', 'flood-water', 'flood-browse', 'fringes', 'nisar']) {

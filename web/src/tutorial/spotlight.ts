@@ -1,7 +1,8 @@
 /**
  * The travelling spotlight: a canvas over the app that dims everything except the control to use, frames that
- * control with four amber corners, and glides from one control to the next. It also draws the rings of an echo
- * when a step is done. It redraws only while something moves, then rests.
+ * control with four amber corners, and glides from one control to the next. The globe stays easy to see: only the
+ * panels and bars over it step back clearly. It also draws the rings of an echo when a step is done. It redraws only
+ * while something moves, and then only where it moves.
  */
 import { DUR, easeInOut, easeOut, reducedMotion } from './motion';
 import type { Rect } from '../components/tutorialPlacement';
@@ -10,6 +11,9 @@ const TRAVEL = DUR.sweep;
 const ECHO = DUR.scene;
 const PAD = 9;
 const RADIUS = 12;
+/** How dark the globe gets, and how dark the panels over it. */
+const GLOBE = 0.22;
+const PANELS = 0.5;
 
 interface Echo { x: number; y: number; at: number; big: boolean }
 export interface Aim {
@@ -19,6 +23,8 @@ export interface Aim {
   light?: Element | null;
   /** Dim the rest of the app. */
   dim: boolean;
+  /** Where the app's panels and bars are. */
+  ui?: Rect[];
 }
 
 const rectOf = (el: Element): Rect | null => {
@@ -48,6 +54,8 @@ export class Spotlight {
   private frameNow = 0;
   private last = 0;
   private echoes: Echo[] = [];
+  /** what the last frame drew, to clear only that */
+  private drawn: { dim: number; ui: string; box: Rect | null } = { dim: -1, ui: '', box: null };
   private colors = { sar: '#e9c46a', ok: '#63d297', dim: '6, 9, 14' };
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -71,13 +79,14 @@ export class Spotlight {
       this.canvas.height = h;
     }
     this.ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
+    this.drawn.dim = -1; // a new size starts empty
     this.wake();
   };
 
   /** Point at a control (or at nothing). A new control starts the light travelling from where it is. */
   aim(a: Aim) {
     const moved = a.target !== this.aim_.target;
-    const changed = moved || a.dim !== this.aim_.dim || (a.light ?? null) !== (this.aim_.light ?? null);
+    const changed = moved || a.dim !== this.aim_.dim || (a.light ?? null) !== (this.aim_.light ?? null) || JSON.stringify(a.ui ?? []) !== JSON.stringify(this.aim_.ui ?? []);
     this.aim_ = a;
     if (moved) {
       this.from = this.shown;
@@ -147,10 +156,30 @@ export class Spotlight {
 
     const w = window.innerWidth;
     const h = window.innerHeight;
+    // while only the light travels, the darkness around it stays as it is: redraw just the part that changes
+    const ui = this.aim_.ui ?? [];
+    const key = JSON.stringify(ui);
+    const part = [this.shown, this.lit, this.from && t < 1 ? this.from : null].filter((x): x is Rect => !!x).reduce<Rect | null>((m, x) => (m ? { left: Math.min(m.left, x.left), top: Math.min(m.top, x.top), right: Math.max(m.right, x.right), bottom: Math.max(m.bottom, x.bottom) } : x), null);
+    const box = part && grow(part, 34);
+    const all = this.dimNow !== this.drawn.dim || key !== this.drawn.ui || this.echoes.length > 0 || !box || !this.drawn.box;
+    const old = this.drawn.box;
+    this.drawn = { dim: this.echoes.length ? -1 : this.dimNow, ui: key, box };
+    c.save();
+    if (!all) {
+      const area = { left: Math.min(old!.left, box.left), top: Math.min(old!.top, box.top), right: Math.max(old!.right, box.right), bottom: Math.max(old!.bottom, box.bottom) };
+      c.beginPath();
+      c.rect(area.left, area.top, area.right - area.left, area.bottom - area.top);
+      c.clip();
+    }
     c.clearRect(0, 0, w, h);
     if (this.dimNow > 0.004) {
-      c.fillStyle = `rgba(${this.colors.dim}, ${0.54 * this.dimNow})`;
+      c.fillStyle = `rgba(${this.colors.dim}, ${GLOBE * this.dimNow})`;
       c.fillRect(0, 0, w, h);
+      c.fillStyle = `rgba(${this.colors.dim}, ${PANELS * this.dimNow})`;
+      for (const r of ui) {
+        this.box(c, r, 10);
+        c.fill();
+      }
       if (this.lit) {
         c.globalCompositeOperation = 'destination-out';
         // a soft edge: wide faint strokes first, then the clear centre
@@ -212,6 +241,7 @@ export class Spotlight {
         c.globalAlpha = 1;
       }
     }
+    c.restore();
     if (differs(before, this.shown)) busy = true;
     if (busy) this.raf = requestAnimationFrame(this.draw);
     else if (!goal) {

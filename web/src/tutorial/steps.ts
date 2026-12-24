@@ -1,5 +1,5 @@
 /**
- * The interactive tutorial as data: three chapters of four steps. A step teaches one idea. Its cues are the
+ * The interactive tutorial as data: three chapters of four or five steps. A step teaches one idea. Its cues are the
  * single actions that lead there ("Press More tools", "Press Measure", "Click İstanbul"): the card shows the
  * cue that fits what is on the screen now, and the spotlight or the beacon on the globe shows where.
  */
@@ -32,6 +32,8 @@ export interface TutorialState {
   busy: boolean;
   /** the number a map tool found, ready to show ("349.6 km", "16 °C"), or '' */
   result: string;
+  /** the service behind the tool did not answer: nothing may be claimed about its result */
+  failed: boolean;
 }
 /** The app state plus what the tutorial watches itself: how often the visitor turned or zoomed the globe. */
 export type TutorialSnapshot = TutorialState & { globeMoved: number };
@@ -53,6 +55,8 @@ export interface Cue {
   /** Where on the globe to click. A suggestion: every place counts. */
   place?: Place;
   when?: When;
+  /** The camera moves when this cue comes up (not on the first cue: the step has its own). */
+  camera?: View;
 }
 export interface TutorialStep {
   id: string;
@@ -65,21 +69,29 @@ export interface TutorialStep {
   done: When;
   /** What the visitor has just seen: the success line. */
   learned: string | ((now: TutorialSnapshot) => string);
+  /** The idea to take away, on the last card of the chapter. */
+  keep: string;
+  /** The result comes from a service: the step is done when the answer is there (or did not come). */
+  waits?: true;
   /** Given the state when the step would begin: is there anything left to do? If not, the step is passed over. */
   applies?: (start: TutorialSnapshot) => boolean;
   /** The camera shows what the text is about. */
   camera?: View | ((start: TutorialSnapshot) => View | null);
   /** Show the number the tool found with the success line. */
   result?: true;
-  /** The map is all that matters now: the card moves over the side panel. */
+  /** The map is all that matters now: the card moves over the side panel, and on a phone the sheet goes down. */
   overPanel?: true;
+  /** The globe shows the result next to the open list: the card stays at the far side. */
+  aside?: true;
   /** A place to point out on the globe while the step is on (not to be clicked). */
   mark?: Place;
   /** The gesture is shown once, on the globe or on the handle itself, before it is the visitor's turn. */
   demo?: 'turn' | 'wipe';
-  /** The step before leaves a list or panel open that would be in the way: close it ('narrow': only where they do not
-   *  fit side by side; 'all': the drawer and the map tools too). */
-  tidy?: true | 'narrow' | 'all';
+  /** When the step is done, new water appears in blue on the real flood image. */
+  reveal?: 'water';
+  /** What the step before left behind and must go first. 'lists': an open list or side panel. 'results': also what the
+   *  map tools drew, the coverage list and the layers switched on during the tutorial. 'all': everything. */
+  tidy?: 'lists' | 'results' | 'all';
 }
 export interface TutorialChapter {
   id: string;
@@ -95,13 +107,15 @@ const tut = (id: string) => `[data-tut="${id}"]`;
 const used = (tool: string): When => (n, b) => (n.toolUses[tool] ?? 0) > (b.toolUses[tool] ?? 0);
 const inUse = (tool: string): When => (n) => n.activeTool === tool;
 const isFlood = (n: TutorialSnapshot) => !!n.selectedId?.includes('flood');
+const isQuake = (n: TutorialSnapshot) => !!n.selectedId?.includes('venezuela');
 
 /** Nothing to compare or read until an investigation is open: the way there. */
-const OPEN_ONE: Cue[] = [
+const open = (type: string, name: string): Cue[] => [
   { say: 'Press Investigations', gesture: 'press', targets: [tut('investigations')] },
-  { say: 'Choose Flood', gesture: 'pick', targets: [tut('type-flood')], light: '.inv-menu' },
+  { say: `Choose ${name}`, gesture: 'pick', targets: [tut(`type-${type}`)], light: '.inv-menu' },
   { say: 'Press NISAR radar investigation', gesture: 'press', targets: [tut('open-radar')] },
 ];
+const OPEN_ONE = open('flood', 'Flood');
 const MORE: Cue = { say: 'Press More tools', gesture: 'press', targets: [tut('more')] };
 /** The control sits in the More tools drawer: first the button that opens it, then the control itself. */
 const inDrawer = (id: string, name: string, on: When): Cue[] => [
@@ -112,7 +126,9 @@ const inDrawer = (id: string, name: string, on: When): Cue[] => [
 export const LIMPOPO: Place = { at: [33.05, -24.55], label: 'Limpopo River' };
 const ISTANBUL: Place = { at: [28.98, 41.01], label: 'İstanbul' };
 const ANKARA: Place = { at: [32.86, 39.93], label: 'Ankara' };
+const ETNA: Place = { at: [14.99, 37.75], label: 'Mount Etna' };
 const IZMIR: Place = { at: [27.14, 38.42], label: 'İzmir' };
+const VENEZUELA: Place = { at: [-67.96, 10.45], label: 'Venezuela' };
 const AGRI: Place = { at: [44.298, 39.702], label: 'Mount Ağrı' };
 
 export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
@@ -130,6 +146,7 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
         demo: 'turn',
         done: (n, b) => n.globeMoved > b.globeMoved,
         learned: 'You can also scroll or pinch to move closer.',
+        keep: 'Drag to turn, scroll or pinch to move closer.',
       },
       {
         id: 'investigation', title: 'Open a real flood',
@@ -140,6 +157,7 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
         done: (n) => !!n.selectedId,
         applies: (s) => !s.selectedId,
         learned: (n) => (isFlood(n) ? 'Two radar images of the same place: 5 January and 17 January.' : 'Radar images of the same place, from different dates.'),
+        keep: 'Every investigation compares radar images from before and after.',
       },
       {
         id: 'wipe', title: 'Wipe from before to after',
@@ -147,10 +165,12 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
         cues: [...OPEN_ONE, { say: 'Drag the handle left and right', gesture: 'drag', targets: ['.swipe-handle .grip'], when: (n) => !!n.selectedId }],
         demo: 'wipe',
         // the investigation opens on everything NISAR recorded around it; the flood itself is close up
-        camera: (s) => (isFlood(s) ? { center: [33.05, -24.6], zoom: 9.5, time: 2400 } : null),
+        camera: (s) => (isFlood(s) ? { center: [33.05, -24.6], zoom: 9.5, fit: [32.749, -24.85, 33.351, -24.35], time: 2400 } : null),
         overPanel: true,
         done: (n, b) => !!n.selectedId && n.swipes > b.swipes,
-        learned: (n) => (isFlood(n) ? 'Calm water sends the radar pulse away, so it looks dark. Most of the new dark area is flood water.' : 'What differs between the two sides changed between the two dates.'),
+        reveal: 'water',
+        learned: (n) => (isFlood(n) ? 'Calm water sends the radar pulse away, so it looks dark. Bright blue marks the new water our team counted.' : 'What differs between the two sides changed between the two dates.'),
+        keep: 'Calm water looks dark. New dark areas can mean a flood.',
       },
       {
         id: 'level', title: 'Choose how deep to go',
@@ -158,7 +178,8 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
         cues: [...OPEN_ONE, { say: 'Press Scientific', gesture: 'press', targets: [tut('level')], when: (n) => !!n.selectedId }],
         done: (n) => !!n.selectedId && n.level === 'scientific',
         applies: (s) => s.level !== 'scientific',
-        learned: 'Press Simple whenever you want the plain words back.',
+        learned: 'Same image, two explanations. Scientific adds the numbers, the method and its limits.',
+        keep: 'Simple gives you the story, Scientific the method and its limits.',
       },
     ],
   },
@@ -177,7 +198,8 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
           { say: 'Choose a result', gesture: 'pick', targets: ['.search-results button'], light: '.search-results' },
         ],
         done: (n, b) => n.flyNonce !== b.flyNonce,
-        learned: 'Coordinates work too, for example 41.0, 29.0.',
+        learned: 'You are there. The side panel lists what NISAR recorded at this place.',
+        keep: 'Search takes place names and coordinates such as 41.0, 29.0.',
       },
       {
         id: 'layers', title: 'Add satellite data',
@@ -187,19 +209,23 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
           { say: 'Press Satellite layers', gesture: 'press', targets: [tut('layers')] },
           { say: 'Tick Vegetation greenness', gesture: 'pick', targets: [tut('layer-greenness')], light: '.layers-panel' },
         ],
-        camera: { center: [18, 22], zoom: 2.1 },
-        tidy: true,
+        camera: { center: [18, 14], zoom: 2.35, shift: 0.08 },
+        tidy: 'lists',
+        aside: true,
         done: (n, b) => n.layersOn > b.layersOn,
-        learned: 'The legend says what each colour means. The i button names the limits.',
+        learned: 'Green means plants, pale means bare ground. The legend says what each colour means.',
+        keep: 'A layer is one kind of measurement. Its legend explains the colours.',
       },
       {
         id: 'probe', title: 'Ask what NISAR recorded',
         text: 'NISAR returns to the same place every 12 days. The probe lists the images taken at one point.',
-        cues: [...inDrawer('probe', 'Coverage probe', (n) => n.probing), { say: 'Click Ankara, or any place on land', gesture: 'map', place: ANKARA, when: (n) => n.probing }],
-        camera: { center: [33.6, 39.1], zoom: 4.9 },
-        tidy: true,
+        cues: [...inDrawer('probe', 'Coverage probe', (n) => n.probing), { say: 'Click Mount Etna, or any place on land', gesture: 'map', place: ETNA, when: (n) => n.probing }],
+        camera: { center: [16.4, 38.4], zoom: 5.1 },
+        tidy: 'results',
+        waits: true,
         done: (n, b) => n.probing && !!n.probeKey && n.probeKey !== b.probeKey,
-        learned: 'Each entry is one real satellite pass, with its date.',
+        learned: (n) => (n.failed ? 'The data archive does not answer right now. Try the probe again later.' : 'Each entry comes from a real satellite pass over this point, with its date.'),
+        keep: 'NISAR comes back every 12 days. The probe shows when.',
       },
       {
         id: 'measure', title: 'Measure a distance',
@@ -210,18 +236,19 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
           { say: 'Now click Ankara', gesture: 'map', place: ANKARA, when: (n) => n.activeTool === 'measure' && n.toolPoints === 1 },
         ],
         camera: { center: [31.2, 40.2], zoom: 5.7 },
-        tidy: true,
+        tidy: 'results',
         done: used('measure'),
         result: true,
         learned: 'That is the shortest way, along the curve of the Earth.',
+        keep: 'Two clicks give the distance along the curve of the Earth.',
       },
     ],
   },
   {
     id: 'further',
     title: 'Go further',
-    about: 'Weather, a mountain from the side, Türkiye, the assistant',
-    idea: 'Look at the sky, inside a mountain, and under the ground.',
+    about: 'Weather, a mountain from the side, Türkiye, and ground that moved',
+    idea: 'The sky, a mountain from the side, and ground that moved.',
     opening: { center: [36, 38.6], zoom: 3.9, pitch: 20, time: 2600 },
     steps: [
       {
@@ -229,32 +256,40 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
         text: 'What is the sky doing in İzmir right now?',
         cues: [...inDrawer('tool-weather', 'Weather', inUse('weather')), { say: 'Click İzmir, or any other place', gesture: 'map', place: IZMIR, when: inUse('weather') }],
         camera: { center: [29.2, 38.9], zoom: 5.4 },
+        waits: true,
         done: used('weather'),
         result: true,
-        learned: 'These are the conditions now, from the Open-Meteo weather service.',
+        learned: (n) => (n.failed ? 'The weather service does not answer right now. Try again later.' : 'These are the conditions now, from the Open-Meteo weather service.'),
+        keep: 'Weather shows the conditions now at any place you click.',
       },
       {
-        id: 'mountain', title: 'Cut a mountain open',
-        text: 'Mount Ağrı is the highest mountain in Türkiye. See it from the side.',
+        id: 'mountain', title: 'See a mountain from the side',
+        text: 'Mount Ağrı is the highest mountain in Türkiye. The tool draws its outline.',
         cues: [...inDrawer('tool-mountain', 'Mountain cut', inUse('mountain')), { say: 'Click the mountain', gesture: 'map', place: AGRI, when: inUse('mountain') }],
         camera: { center: [44.298, 39.62], zoom: 9.3, pitch: 58, bearing: -12, time: 3200 },
+        tidy: 'results',
+        waits: true,
         done: used('mountain'),
-        learned: 'The heights along a 30 km line. The colours show typical zones for each height.',
+        learned: (n) => (n.failed ? 'The height service does not answer right now. Try again later.' : 'The ground heights along a 30 km line. The colours along the surface show what usually grows at each height.'),
+        keep: 'Higher is colder, so plants give way to rock and snow.',
       },
       {
-        id: 'turkey', title: 'Look under Türkiye',
+        id: 'turkey', title: 'Find what Türkiye mines',
         text: 'Boron, chromium, marble: the map can show where they are mined.',
         cues: [
           ...inDrawer('turkey', 'Türkiye', inUse('turkey')),
           { say: 'Choose Boron', gesture: 'pick', targets: [tut('mineral-boron')], light: '.trpanel', when: inUse('turkey') },
         ],
         camera: { center: [35.2, 38.9], zoom: 4.9 },
+        tidy: 'results',
+        aside: true,
         done: used('turkey'),
         learned: 'The places are approximate, to the nearest town.',
+        keep: 'The Türkiye panel maps its mines, to the nearest town.',
       },
       {
         id: 'ask', title: 'Ask a question',
-        text: 'The assistant answers from its own collection of sources and names them.',
+        text: 'The assistant looks for the answer in its own collection of sources and names them.',
         cues: [
           { say: 'Press Ask', gesture: 'press', targets: [tut('ask')] },
           { say: 'Pick an example, or type your own question', gesture: 'pick', targets: ['.asst-suggest', '.asst-form'], light: '.panel' },
@@ -262,7 +297,23 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
         camera: { center: [32, 22], zoom: 2 },
         tidy: 'all',
         done: (n, b) => n.asked > b.asked,
-        learned: 'When it has no source, it says so and does not guess.',
+        learned: 'Look under the answer: the assistant lists its sources there.',
+        keep: 'Ask anything about radar or the app, then check its sources.',
+      },
+      {
+        id: 'motion', title: 'Measure an earthquake',
+        text: (n) => (isQuake(n) ? 'Left: 12 quiet days. Right: 12 days with the earthquakes. Blue ground moved away from the satellite.' : 'On 24 June 2026 two strong earthquakes hit Venezuela. NISAR passed over 12 hours later.'),
+        cues: [
+          ...open('earthquake', 'Earthquake'),
+          { say: 'Drag the handle left and right', gesture: 'drag', targets: ['.swipe-handle .grip'], when: (n) => !!n.selectedId, camera: { center: [-67.96, 10.3], zoom: 8.35, fit: [-69.2, 9.742, -66.718, 10.859], time: 2600 } },
+        ],
+        camera: { center: [-50, 14], zoom: 2.2, time: 2600 },
+        mark: VENEZUELA,
+        tidy: 'all',
+        overPanel: true,
+        done: (n, b) => !!n.selectedId && n.swipes > b.swipes,
+        learned: (n) => (isQuake(n) ? 'The deepest blue moved up to about 45 cm. Radar measured that from space, to within a few centimetres.' : 'What differs between the two sides changed between the two dates.'),
+        keep: 'Radar can measure ground motion from space, to within a few centimetres.',
       },
     ],
   },
@@ -270,6 +321,9 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
 export const TUTORIAL_STEPS: TutorialStep[] = TUTORIAL_CHAPTERS.flatMap((c) => c.steps);
 
 export const say = (t: string | ((n: TutorialSnapshot) => string), now: TutorialSnapshot): string => (typeof t === 'string' ? t : t(now));
+
+/** On a touch screen a finger taps: "Click İzmir" becomes "Tap İzmir". */
+export const forTouch = (cue: string): string => cue.replace(/^Click /, 'Tap ').replace(/^Now click /, 'Now tap ');
 
 /** The cue for what is on the screen now: the last one whose moment has come and whose control is there. */
 export function cueFor(step: TutorialStep, now: TutorialSnapshot, base: TutorialSnapshot, find: (selectors: string[]) => Element | null): { cue: Cue; index: number; el: Element | null } {
@@ -283,3 +337,6 @@ export function cueFor(step: TutorialStep, now: TutorialSnapshot, base: Tutorial
   const cue = step.cues[0];
   return { cue, index: 0, el: cue.targets ? find(cue.targets) : null };
 }
+
+/** Time to read a success line and to look at what it talks about, ms. */
+export const readingTime = (text: string): number => Math.max(5000, Math.min(12_000, 3000 + 340 * text.trim().split(/\s+/).length));

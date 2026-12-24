@@ -1,6 +1,6 @@
 import { ZONES } from '../map/placeData';
 
-/** A 2D side view of the ground along a line, coloured in layers by height (life zones). */
+/** A 2D side view of the ground along a line. The surface is coloured by height (life zones); the inside is plain, because the heights say nothing about the rock. */
 export default function MountainProfile({ heights, widthKm, onClose }: { heights: number[]; widthKm: number; onClose: () => void }) {
   const W = 340, H = 170, top = 12, bottom = 22;
   const max = Math.max(...heights), min = Math.min(0, ...heights);
@@ -16,18 +16,20 @@ export default function MountainProfile({ heights, widthKm, onClose }: { heights
         <strong>Mountain side view</strong>
         <button type="button" className="maptool-undo" onClick={onClose}>Close</button>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Side view of the ground, coloured by height">
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Side view of the ground; its surface is coloured by height">
         <defs>
           <clipPath id="mp-clip"><polygon points={shape} /></clipPath>
+          <mask id="mp-skin" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}><polyline points={ground} fill="none" stroke="#fff" strokeWidth="18" strokeLinejoin="round" /></mask>
         </defs>
         <rect x="0" y="0" width={W} height={H} fill="#0b1626" />
-        <g clipPath="url(#mp-clip)">
+        <polygon points={shape} fill="#2a3040" />
+        <g clipPath="url(#mp-clip)"><g mask="url(#mp-skin)">
           {ZONES.map((z, i) => {
             const y1 = yOf(Math.min(max, ZONES[i + 1]?.from ?? max + 1));
             const y2 = yOf(Math.max(min, z.from));
             return y2 > y1 ? <rect key={z.name} x="0" y={y1} width={W} height={y2 - y1} fill={z.color} /> : null;
           })}
-        </g>
+        </g></g>
         <polyline points={ground} fill="none" stroke="#fff" strokeWidth="1.2" />
         <circle cx={xOf(peak)} cy={yOf(max)} r="3" fill="#ffd23f" />
         <text x={Math.min(W - 70, Math.max(4, xOf(peak) - 30))} y={Math.max(10, yOf(max) - 5)} fill="#ffd23f" fontSize="11">▲ {Math.round(max)} m</text>
@@ -40,7 +42,7 @@ export default function MountainProfile({ heights, widthKm, onClose }: { heights
           <li key={z.name}><span style={{ background: z.color }} aria-hidden="true" /><b>{z.name}</b> <span>{z.note}</span></li>
         ))}
       </ul>
-      <p className="mprofile-tip">Higher means colder: about 6 °C cooler every 1000 m. That is why the layers change as you go up.</p>
+      <p className="mprofile-tip">Higher means colder: about 6 °C cooler every 1000 m. That is why the zones change as you go up.</p>
     </div>
   );
 }

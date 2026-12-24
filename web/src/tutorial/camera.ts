@@ -10,6 +10,10 @@ export interface View {
   bearing?: number;
   /** ms */
   time?: number;
+  /** Show this area (west, south, east, north) as large as the free part of the window allows, instead of `zoom`. */
+  fit?: [number, number, number, number];
+  /** Move the globe to the right by this share of the window, away from an open list (not on phones). */
+  shift?: number;
   /** Move the globe up by this share of the window, to clear a wide card at the bottom. */
   lift?: number;
   /** Nothing covers the globe now: drop what is left of the room kept for a panel or the front page. */
@@ -19,9 +23,25 @@ export interface View {
 /** Fly to a view. The globe is on phones too: there the camera stays a little farther out. */
 export function flyTo(map: MlMap | null, v: View): void {
   if (!map) return;
-  const zoom = v.zoom - (window.innerWidth <= 820 ? 0.7 : 0);
-  const to = { center: v.center, zoom, pitch: v.pitch ?? 0, bearing: v.bearing ?? 0 };
-  const offset: [number, number] = [0, -Math.round(window.innerHeight * (v.lift ?? 0))];
+  const phone = window.innerWidth <= 820;
+  if (v.fit && phone) {
+    // the map still keeps the room of the open sheet, which is down now: only the bars and the card count
+    // (`lift` is half of what the card covers)
+    const [w, s, e, n] = v.fit;
+    const y = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
+    const top = 148;
+    const bottom = window.innerHeight * (1 - 2 * (v.lift ?? 0)) - 36;
+    const zoom = Math.log2(Math.min((window.innerWidth - 20) / ((e - w) / 360), Math.max(120, bottom - top) / (y(n) - y(s))) / 512);
+    // an offset, not a new margin: the map with the after image follows the centre of this one, not its margins
+    const p = map.getPadding();
+    const offset: [number, number] = [0, Math.round((top + bottom - window.innerHeight - (p.top ?? 0) + (p.bottom ?? 0)) / 2)];
+    stopSpin(map);
+    map.flyTo({ center: [(w + e) / 2, (s + n) / 2], zoom, pitch: 0, bearing: 0, offset, duration: reducedMotion() ? 0 : (v.time ?? 2200), curve: 1.3, easing: easeInOut });
+    return;
+  }
+  const best = v.fit && map.cameraForBounds?.([[v.fit[0], v.fit[1]], [v.fit[2], v.fit[3]]], { padding: { top: 96, bottom: 136, left: 24, right: 24 } });
+  const to = { center: best?.center ?? v.center, zoom: best?.zoom ?? v.zoom - (phone ? 0.7 : 0), pitch: v.pitch ?? 0, bearing: v.bearing ?? 0 };
+  const offset: [number, number] = best ? [0, 0] : [phone ? 0 : Math.round(window.innerWidth * (v.shift ?? 0)), -Math.round(window.innerHeight * (v.lift ?? 0))];
   stopSpin(map);
   map.flyTo({ ...to, offset, ...(v.clear ? { padding: { left: 0, top: 0, right: 0, bottom: 0 } } : {}), duration: reducedMotion() ? 0 : (v.time ?? 2200), curve: 1.3, easing: easeInOut });
 }

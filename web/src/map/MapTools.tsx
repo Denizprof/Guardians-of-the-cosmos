@@ -47,7 +47,7 @@ export function onGlobe(map: Pick<MlMap, 'project' | 'getTerrain'>, e: Pick<MapM
 const SRC = 'tools-src';
 const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map: MlMap | null; /** each change switches the tool in use off; drawings stay */ offKey?: number; /** the tool switched on ('' = none); `clicks`: it takes the clicks on the map */ onActive?: (tool: string, clicks: boolean) => void; /** the tool really did something: a distance measured, a place clicked, a mineral chosen */ onUse?: (tool: string) => void; /** points set so far, and whether an answer is still on its way (the tutorial waits for it) */ onProgress?: (points: number, loading: boolean, result: string) => void }) {
+export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map: MlMap | null; /** each change switches the tool in use off; drawings stay */ offKey?: number; /** the tool switched on ('' = none); `clicks`: it takes the clicks on the map */ onActive?: (tool: string, clicks: boolean) => void; /** the tool really did something: a distance measured, a place clicked, a mineral chosen */ onUse?: (tool: string) => void; /** points set so far, and whether an answer is still on its way (the tutorial waits for it) */ onProgress?: (points: number, loading: boolean, result: string, failed: boolean) => void }) {
   const [tool, setTool] = useState<Tool>('none');
   const [pts, setPts] = useState<Pt[]>([]);
   const [strokes, setStrokes] = useState<Pt[][]>([]);
@@ -67,8 +67,9 @@ export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map
   const measured = tool === 'measure' && pts.length === 2;
   useEffect(() => { if (measured) onUse?.('measure'); }, [measured, onUse]);
   const loading = msg.endsWith('…');
+  const failed = msg.includes('could not be loaded');
   const result = measured ? fmtDistance(pathLength(pts)) : tool === 'weather' && wx ? `${Math.round(wx.w.temp)} °C` : '';
-  useEffect(() => { onProgress?.(pts.length, loading, result); }, [pts.length, loading, result, onProgress]);
+  useEffect(() => { onProgress?.(pts.length, loading, result, failed); }, [pts.length, loading, result, failed, onProgress]);
 
   // ---- layers
   useEffect(() => {
@@ -244,7 +245,7 @@ export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map
           <span className="wx-row"><span>Humidity</span> {wx.w.humidity}%</span>
         </div>
       )}
-      {tool === 'mountain' && !profile && !msg && <div className="maptools-info" role="status"><GestureIcon kind="map" />Click on a mountain to cut it open and see it from the side</div>}
+      {tool === 'mountain' && !profile && !msg && <div className="maptools-info" role="status"><GestureIcon kind="map" />Click on a mountain to see it from the side</div>}
       {tool === 'mountain' && profile && <MountainProfile heights={profile} widthKm={PROFILE_HALF_KM * 2} onClose={() => { setProfile(null); setPts([]); }} />}
       {turkey && <TurkeyPanel map={map} onClose={() => setTurkey(false)} onMineral={() => onUse?.('turkey')} />}
       {msg && <div className="maptools-info" role="status">{msg}</div>}

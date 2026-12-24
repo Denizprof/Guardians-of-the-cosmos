@@ -76,8 +76,8 @@ export default function App() {
   const [activeTool, setActiveTool] = useState('');
   const [toolUses, setToolUses] = useState<Record<string, number>>({});
   const onToolUse = useCallback((t: string) => setToolUses((s) => ({ ...s, [t]: (s[t] ?? 0) + 1 })), []);
-  const [toolProgress, setToolProgress] = useState({ points: 0, loading: false, result: '' });
-  const onToolProgress = useCallback((points: number, loading: boolean, result: string) => setToolProgress({ points, loading, result }), []);
+  const [toolProgress, setToolProgress] = useState({ points: 0, loading: false, result: '', failed: false });
+  const onToolProgress = useCallback((points: number, loading: boolean, result: string, failed: boolean) => setToolProgress({ points, loading, result, failed }), []);
   /** Questions sent to the assistant during this visit (the tutorial's last step waits for one). */
   const [asked, setAsked] = useState(0);
   useEffect(() => {
@@ -148,6 +148,8 @@ export default function App() {
   const [probe, setProbe] = useState<{ lon: number; lat: number; date: string | null; precision?: string | null } | null>(null);
   const [catalogLayers, setCatalogLayers] = useState<CatalogLayer[]>([]);
   const [layerState, setLayerState] = useState<Record<string, LayerState>>({});
+  const layersNow = useRef(layerState);
+  layersNow.current = layerState;
   const [lensOn, setLensOn] = useState(false);
   // ---- Planetary Simulation Lab
   const sims = useSyncExternalStore(simStore.subscribe, simStore.get);
@@ -686,9 +688,16 @@ export default function App() {
     }
     if (tool && isMobile) setAdvanced(false);
   }, [isMobile]);
+  /** The satellite layers the visitor had on before the tutorial. What its steps switch on goes off again. */
+  const layersBefore = useRef<Record<string, LayerState>>({});
+  const dropTutorialLayers = useCallback(() => setLayerState((m) => {
+    const extra = Object.keys(m).filter((id) => m[id].on && !layersBefore.current[id]?.on);
+    return extra.length ? { ...m, ...Object.fromEntries(extra.map((id) => [id, { ...m[id], on: false }])) } : m;
+  }), []);
   /** Every tutorial chapter begins on a clean tool: nothing open, nothing left over from an earlier visit. */
   const cleanForTutorial = useCallback(() => {
     keepFocus.current = true;
+    dropTutorialLayers();
     setAdvanced(false); // the tutorial shows where More tools is
     setActiveCat(null);
     setCategoryId(null);
@@ -705,8 +714,9 @@ export default function App() {
     setCoverageMode(false);
     setMode('swipe');
     setLevel('simple');
-  }, [selectEvent, closePanel, closeLens, clearCoverage]);
+  }, [selectEvent, closePanel, closeLens, clearCoverage, dropTutorialLayers]);
   const startTutorial = useCallback(() => {
+    layersBefore.current = layersNow.current;
     cleanForTutorial();
     markIntroSeen();
     setIntroOpen(false);
@@ -714,19 +724,30 @@ export default function App() {
     setTutorialRun((n) => n + 1);
     setTutorialOn(true);
   }, [cleanForTutorial]);
-  const tidyForTutorial = useCallback(() => {
+  /** Between two steps: the open list and panel go; with `results` also what the tools left on the globe. */
+  const tidyForTutorial = useCallback((results: boolean) => {
     keepFocus.current = true;
     closePanel();
     setPopover(null);
-  }, [closePanel]);
-  const endTutorial = useCallback(() => setTutorialOn(false), []);
+    if (!results) return;
+    clearCoverage();
+    setCoverageMode(false);
+    setToolsKey((k) => k + 1);
+    dropTutorialLayers();
+  }, [closePanel, clearCoverage, dropTutorialLayers]);
+  const endTutorial = useCallback(() => {
+    setTutorialOn(false);
+    dropTutorialLayers();
+  }, [dropTutorialLayers]);
+  /** The flood step of the tutorial shows the water the team counted, on top of the image after the flood. */
+  const [revealWater, setRevealWater] = useState(false);
   const probeKey = probe ? `${probe.lon},${probe.lat}` : null;
   const flyNonce = flyTo?.nonce ?? 0;
   /** Layers the visitor switched on (the history picture is not one of them). */
   const layerCount = tileOverlays.filter((o) => o.id !== 'history-truecolor' && !o.id.startsWith('radar-view-')).length;
   const layersOn = layerCount;
   const tutorialState = useMemo<TutorialState>(
-    () => ({ selectedId, mode, level, layersOn, probing: coverageMode, probeKey, flyNonce, swipes, asked, activeTool, toolPoints: toolProgress.points, toolUses, busy: coverageState === 'loading' || toolProgress.loading, result: toolProgress.result }),
+    () => ({ selectedId, mode, level, layersOn, probing: coverageMode, probeKey, flyNonce, swipes, asked, activeTool, toolPoints: toolProgress.points, toolUses, busy: coverageState === 'loading' || toolProgress.loading, result: toolProgress.result, failed: coverageState === 'error' || toolProgress.failed }),
     [selectedId, mode, level, layersOn, coverageMode, probeKey, flyNonce, swipes, asked, activeTool, toolUses, toolProgress, coverageState],
   );
   const introCredits = useCallback(() => {
@@ -944,6 +965,7 @@ export default function App() {
         selected={selected}
         before={before}
         after={after}
+        reveal={revealWater ? selected?.layers.find((l) => l.kind === 'water') ?? null : null}
         mode={mode}
         overlayOpacity={overlayOpacity}
         coverage={selected ? null : coverage}
@@ -1203,6 +1225,8 @@ export default function App() {
           onEnd={endTutorial}
           onChapter={cleanForTutorial}
           onTidy={tidyForTutorial}
+          onSheet={setPanelCollapsed}
+          onReveal={setRevealWater}
           onDemoWipe={(at) => demoSwipe(freeWidth() * at)}
         />
       )}

@@ -33,7 +33,7 @@ export const SLIDES: Slide[] = [
     title: 'Radar works in the dark',
     text: 'A camera needs daylight and a clear sky. A radar satellite sends its own signal and records the echo.',
     ask: 'Make it night, or bring in clouds',
-    learned: 'The camera sees nothing now. The radar image has not changed.',
+    learned: 'Night and clouds blind the camera. The radar image has not changed.',
   },
   {
     id: 'echo', Scene: EchoScene, gesture: 'press',
@@ -52,9 +52,9 @@ export const SLIDES: Slide[] = [
   {
     id: 'motion', Scene: MotionScene, gesture: 'drag',
     title: 'Radar measures centimetres',
-    text: 'When the ground moves away, the second echo arrives a little later. Colours show the delay.',
+    text: 'When the ground sinks away, the second echo arrives a little later. Colours show the delay.',
     ask: 'Move the ground by 12 cm',
-    learned: 'One full turn of the colours is 12 cm of motion. In NASA’s picture of the Venezuela earthquakes the steps are wider: about 42 cm.',
+    learned: 'One full turn of the colours means the ground moved 12 cm. Count the rings to measure the motion.',
   },
   {
     id: 'trust', Scene: TrustScene, gesture: 'press',
@@ -165,7 +165,7 @@ export default function Welcome({ onClose, onCredits, onTutorial }: Props) {
             <p className="sr-only" aria-live="polite">{`Step ${step + 1} of ${SLIDES.length}`}</p>
             <Heading id="welcome-title" ref={heading} tabIndex={-1}>{s.title}</Heading>
             <p className="tour-text">{s.text}</p>
-            <div aria-live="polite">
+            <div aria-live="polite" className="tour-do">
               {done ? (
                 <div className="tut-won"><span className="tut-done"><Check /><span className="sr-only">Done</span></span><p>{s.learned}</p></div>
               ) : (
