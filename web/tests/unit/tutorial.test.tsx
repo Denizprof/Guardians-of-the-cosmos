@@ -1,98 +1,138 @@
-// The interactive tutorial (components/Tutorial.tsx): three chapters of four steps. The card asks the visitor to
-// use a tool, marks the control to press and moves on when the app's state shows they did it.
+// The interactive tutorial (components/Tutorial.tsx, tutorial/steps.ts): three chapters of four steps on the live
+// globe. A step shows one action at a time, marks its control and moves on when the app's state shows it was done.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
 import Tutorial, { TUTORIAL_CHAPTERS, TUTORIAL_STEPS, type TutorialState } from '../../src/components/Tutorial';
 import { placeCard } from '../../src/components/tutorialPlacement';
+import { cueFor, say } from '../../src/tutorial/steps';
+import { EVENT_CONTENT } from '../../src/content/explain';
 import { translate } from '../../src/i18n';
+import events from '../../public/data/events.json';
+import layers from '../../public/data/layers.json';
 
-const idle: TutorialState = { selectedId: null, mode: 'swipe', level: 'simple', layersOn: 0, probing: false, probeKey: null, flyNonce: 0, assistantOpen: false, activeTool: '', toolUses: {} };
+const idle: TutorialState = { selectedId: null, mode: 'swipe', level: 'simple', layersOn: 0, probing: false, probeKey: null, flyNonce: 0, swipes: 0, asked: 0, activeTool: '', toolPoints: 0, toolUses: {}, busy: false, result: '' };
+const FLOOD = 'mozambique-floods-2026';
 const step = (id: string) => TUTORIAL_STEPS.find((s) => s.id === id)!;
-const withMoves = (s: TutorialState, globeMoved = 0) => ({ ...s, globeMoved });
+const snap = (s: Partial<TutorialState> = {}, globeMoved = 0) => ({ ...idle, ...s, globeMoved });
+/** Every sentence a step can show, whichever investigation is open. */
+const sentences = (s: (typeof TUTORIAL_STEPS)[number]) => [idle.selectedId, FLOOD, 'venezuela-2026'].flatMap((selectedId) => [say(s.text, snap({ selectedId })), say(s.learned, snap({ selectedId }))]);
 
-beforeEach(() => vi.useFakeTimers());
+beforeEach(() => {
+  localStorage.clear();
+  vi.useFakeTimers();
+});
 afterEach(() => vi.useRealTimers());
 
 const title = () => screen.getByRole('heading', { level: 2 }).textContent;
+const cueText = () => document.querySelector('.tut-cue > span')?.textContent;
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const skip = () => press('Skip this step');
-const settle = (ms = 1000) => act(() => { vi.advanceTimersByTime(ms); });
+const settle = (ms = 3300) => act(() => { vi.advanceTimersByTime(ms); });
 const chapter = (n: number) => fireEvent.click(within(screen.getByRole('list', { name: 'Chapters' })).getAllByRole('button')[n]);
 const ui = (state: Partial<TutorialState> = {}, props: Partial<Parameters<typeof Tutorial>[0]> = {}) => <Tutorial state={{ ...idle, ...state }} onEnd={() => {}} {...props} />;
 
 describe('tutorial chapters and steps', () => {
   it('are three chapters of four steps', () => {
     expect(TUTORIAL_CHAPTERS.map((c) => [c.title, ...c.steps.map((s) => s.id)])).toEqual([
-      ['Basics', 'globe', 'investigation', 'compare', 'level'],
-      ['Tools', 'search', 'layers', 'probe', 'measure'],
-      ['Extras', 'weather', 'mountain', 'turkey', 'ask'],
+      ['See a change', 'globe', 'investigation', 'wipe', 'level'],
+      ['Use the tools', 'search', 'layers', 'probe', 'measure'],
+      ['Go further', 'weather', 'mountain', 'turkey', 'ask'],
     ]);
   });
 
-  it('keep every text under 140 characters, in English and in Turkish', () => {
+  it('keep every sentence short, in English and in Turkish', () => {
     for (const s of TUTORIAL_STEPS) {
-      expect(s.text.length, s.id).toBeLessThan(140);
-      expect(translate(s.text, 'tr').length, `${s.id} (tr)`).toBeLessThan(140);
+      for (const t of sentences(s)) for (const l of [t, translate(t, 'tr')]) expect(l.length, `${s.id}: ${l}`).toBeLessThan(140);
+      for (const c of s.cues) for (const l of [c.say, translate(c.say, 'tr')]) expect(l.length, `${s.id}: ${l}`).toBeLessThan(50);
     }
   });
 
   it('name each button exactly as it appears on screen, in both languages', () => {
     const names: [string, string[]][] = [
-      ['investigation', ['Investigations']], ['compare', ['Side by side']], ['level', ['Scientific', 'Simple']], ['layers', ['Satellite layers']], ['probe', ['Coverage probe']],
+      ['investigation', ['Investigations', 'Flood']], ['level', ['Scientific']], ['layers', ['More tools', 'Satellite layers']], ['probe', ['Coverage probe']],
       ['measure', ['Measure']], ['weather', ['Weather']], ['mountain', ['Mountain cut']], ['turkey', ['Türkiye', 'Boron']], ['ask', ['Ask']],
     ];
     for (const [id, labels] of names) for (const l of labels) {
-      expect(step(id).text, id).toContain(l);
-      expect(translate(step(id).text, 'tr'), `${id} (tr)`).toContain(translate(l, 'tr'));
+      const cues = step(id).cues.map((c) => c.say);
+      expect(cues.join(' | '), id).toContain(l);
+      expect(cues.map((c) => translate(c, 'tr')).join(' | '), `${id} (tr)`).toContain(translate(l, 'tr'));
     }
     // the card in the activity panel writes its own Turkish (CategoryExplorer)
     const panel = fs.readFileSync(path.resolve(__dirname, '../../src/components/CategoryExplorer.tsx'), 'utf8');
     expect(panel).toContain("tr ? 'NISAR radar incelemesi' : 'NISAR radar investigation'");
-    expect(step('investigation').text).toContain('NISAR radar investigation');
-    expect(translate(step('investigation').text, 'tr')).toContain('NISAR radar incelemesi');
+    expect(translate('Press NISAR radar investigation', 'tr')).toContain('NISAR radar incelemesi');
+    // the layer to tick is one the app ships, under that name
+    const layer = (layers as { layers: { id: string; title: string }[] }).layers.find((l) => l.id === 'gibs-modis-terra-ndvi-16day')!;
+    expect(layer.title).toContain('Vegetation greenness');
+    expect(translate(layer.title, 'tr')).toContain('Bitki örtüsü yeşilliği');
   });
 
   it('address the visitor as "siz" in Turkish', () => {
-    const all = TUTORIAL_STEPS.flatMap((s) => [s.title, s.text]).map((t) => translate(t, 'tr')).join(' ');
-    expect(all).not.toMatch(/(^|[\s(])(bas|seç|yaz|tıkla|sürükle|görürsün|bak|dön|keşfet|ölç|ekle)([\s.,:)]|$)/);
+    const all = TUTORIAL_CHAPTERS.flatMap((c) => [c.title, c.about, c.idea, ...c.steps.flatMap((s) => [s.title, ...sentences(s), ...s.cues.map((x) => x.say)])]).map((t) => translate(t, 'tr')).join(' ');
+    expect(all).not.toMatch(/(^|[\s(])(bas|seç|yaz|tıkla|sürükle|görürsün|bak|dön|keşfet|ekle|izle|aç|işaretle|basın mı)([\s.,:)]|$)/i);
     expect(all).not.toMatch(/Aferin/);
   });
 
+  it('say about the flood only what the investigation says', () => {
+    const flood = (events as unknown as { events: { id: string; layers: { id: string; acquisition: { start?: string } }[] }[] }).events.find((e) => e.id === FLOOD)!;
+    const day = (id: string) => flood.layers.find((l) => l.id === id)!.acquisition.start!.slice(0, 10);
+    expect([day('hh_db_before'), day('hh_db_after')]).toEqual(['2026-01-05', '2026-01-17']); // 12 days apart
+    expect(say(step('wipe').text, snap({ selectedId: FLOOD }))).toMatch(/5 January.*17 January/);
+    expect(TUTORIAL_CHAPTERS[0].idea).toContain('12 days apart');
+    expect(EVENT_CONTENT[FLOOD].readSimple[0]).toMatch(/5 and 17 January.*calm water/);
+    // for any other investigation the texts name no date and no water
+    for (const id of ['wipe', 'investigation']) expect(say(step(id).learned, snap({ selectedId: 'venezuela-2026' }))).not.toMatch(/water|January/);
+  });
+
   it('nothing counts as done before the visitor has acted', () => {
-    const s = withMoves(idle);
-    for (const st of TUTORIAL_STEPS) expect(st.done(s, s), st.id).toBe(false);
+    for (const st of TUTORIAL_STEPS) expect(st.done(snap(), snap()), st.id).toBe(false);
   });
 
   it('each step is done exactly when the visitor did the thing it asks for', () => {
-    const base = withMoves(idle);
-    const done = (id: string, s: Partial<TutorialState>, moved = 0) => step(id).done(withMoves({ ...idle, ...s }, moved), base);
+    const done = (id: string, s: Partial<TutorialState>, moved = 0) => step(id).done(snap(s, moved), snap());
     expect(done('globe', {}, 1)).toBe(true);
     expect(done('investigation', { selectedId: 'venezuela-2026' })).toBe(true);
-    expect(done('compare', { selectedId: 'x', mode: 'side' })).toBe(true);
-    expect(done('compare', { selectedId: 'x', mode: 'overlay' })).toBe(false);
+    expect(done('wipe', { selectedId: 'x', swipes: 1 })).toBe(true);
+    expect(done('wipe', { selectedId: 'x', mode: 'side' })).toBe(false);
     expect(done('level', { selectedId: 'x', level: 'scientific' })).toBe(true);
     expect(done('layers', { layersOn: 1 })).toBe(true);
-    expect(done('ask', { assistantOpen: true })).toBe(true);
-    for (const t of ['measure', 'weather', 'mountain', 'turkey']) {
-      expect(done(t, { activeTool: t }), `${t}: switched on is not used yet`).toBe(false);
-      expect(done(t, { activeTool: t, toolUses: { [t]: 1 } }), t).toBe(true);
+    expect(done('ask', { asked: 1 })).toBe(true);
+    for (const [id, t] of [['measure', 'measure'], ['weather', 'weather'], ['mountain', 'mountain'], ['turkey', 'turkey']]) {
+      expect(done(id, { activeTool: t }), `${t}: switched on is not used yet`).toBe(false);
+      expect(done(id, { activeTool: t, toolUses: { [t]: 1 } }), t).toBe(true);
     }
   });
 
   it('only what happens during the step counts', () => {
-    const later = (id: string, before: Partial<TutorialState>, after: Partial<TutorialState>) => step(id).done(withMoves({ ...idle, ...after }), withMoves({ ...idle, ...before }));
+    const later = (id: string, before: Partial<TutorialState>, after: Partial<TutorialState>) => step(id).done(snap(after), snap(before));
     expect(later('search', { flyNonce: 5 }, { flyNonce: 5 })).toBe(false);
     expect(later('search', { flyNonce: 5 }, { flyNonce: 6 })).toBe(true);
     expect(later('layers', { layersOn: 1 }, { layersOn: 1 })).toBe(false);
-    expect(later('layers', { layersOn: 1 }, { layersOn: 2 })).toBe(true);
     expect(later('weather', { toolUses: { weather: 2 } }, { toolUses: { weather: 2 } })).toBe(false);
     expect(later('weather', { toolUses: { weather: 2 } }, { toolUses: { weather: 3 } })).toBe(true);
+    expect(later('ask', { asked: 2 }, { asked: 2 })).toBe(false);
     // a place search also lists the coverage there: that is not a click with the probe
     expect(later('probe', { probeKey: '32,39' }, { probeKey: '32,39', probing: true })).toBe(false);
     expect(later('probe', {}, { probeKey: '32,39' })).toBe(false);
     expect(later('probe', { probeKey: '32,39' }, { probeKey: '10,10', probing: true })).toBe(true);
+  });
+
+  it('the cue follows what is on the screen, forwards and backwards', () => {
+    const on = (...present: string[]) => (sel: string[]) => (sel.some((s) => present.includes(s)) ? document.body : null);
+    const cue = (id: string, s: Partial<TutorialState>, ...present: string[]) => cueFor(step(id), snap(s), snap(), on(...present)).cue.say;
+    const tut = (id: string) => `[data-tut="${id}"]`;
+    expect(cue('investigation', {}, tut('investigations'))).toBe('Press Investigations');
+    expect(cue('investigation', {}, tut('investigations'), tut('type-flood'))).toBe('Choose Flood');
+    expect(cue('investigation', {}, tut('investigations'), tut('open-radar'))).toBe('Press NISAR radar investigation');
+    expect(cue('measure', {}, tut('more'))).toBe('Press More tools');
+    expect(cue('measure', {}, tut('more'), tut('tool-measure'))).toBe('Press Measure');
+    expect(cue('measure', { activeTool: 'measure' }, tut('more'), tut('tool-measure'))).toBe('Click İstanbul');
+    expect(cue('measure', { activeTool: 'measure', toolPoints: 1 }, tut('more'))).toBe('Now click Ankara');
+    expect(cue('measure', {}, tut('more'))).toBe('Press More tools'); // the drawer was closed again
+    expect(cue('wipe', {}, tut('investigations'), '.swipe-handle .grip')).toBe('Press Investigations'); // the panel was closed
+    expect(cue('wipe', { selectedId: FLOOD }, tut('investigations'), '.swipe-handle .grip')).toBe('Drag the handle left and right');
   });
 });
 
@@ -120,50 +160,99 @@ describe('tutorial card', () => {
     chapter(2);
     expect(onChapter).toHaveBeenCalledTimes(2);
     expect(title()).toBe(step('weather').title);
-    expect(screen.getByText('Extras')).toBeInTheDocument();
+    expect(screen.getByText('Go further')).toBeInTheDocument();
   });
 
   it('does not move on by itself: the visitor has to do the step', () => {
     render(ui());
     chapter(0);
-    settle(5000);
+    settle(60_000);
     expect(title()).toBe(step('globe').title);
   });
 
-  it('shows a check mark when the app shows the step was done, then goes on', () => {
+  it('says what the visitor has just seen when a step is done, then goes on', () => {
     const { rerender, container } = render(ui());
     chapter(0);
     skip();
     expect(title()).toBe(step('investigation').title);
-    rerender(ui({ selectedId: 'venezuela-2026' }));
+    expect(cueText()).toBe('Press Investigations');
+    rerender(ui({ selectedId: FLOOD }));
     expect(screen.getByRole('status')).toHaveTextContent('Done');
     expect(container.querySelector('.tut-done .tut-check')).toBeTruthy();
+    expect(screen.getByText('Two radar images of the same place: 5 January and 17 January.')).toBeInTheDocument();
     expect(title()).toBe(step('investigation').title); // still shown for a moment
     settle();
-    expect(title()).toBe(step('compare').title);
+    expect(title()).toBe(step('wipe').title);
     expect(screen.getByText('Step 3 of 4')).toBeInTheDocument();
+  });
+
+  it('Continue goes on at once; the mouse on the card, or a result that still loads, holds the clock', () => {
+    const { rerender } = render(ui());
+    chapter(1);
+    rerender(ui({ flyNonce: 1 }));
+    press('Continue');
+    expect(title()).toBe(step('layers').title);
+    rerender(ui({ flyNonce: 1, layersOn: 1 }));
+    const card = screen.getByRole('region', { name: 'Interactive tutorial' });
+    fireEvent.pointerEnter(card, { pointerType: 'mouse', clientX: 50, clientY: 50 });
+    fireEvent.pointerMove(card, { pointerType: 'mouse', clientX: 90, clientY: 60 });
+    settle(60_000);
+    expect(title()).toBe(step('layers').title);
+    fireEvent.pointerLeave(card);
+    settle();
+    expect(title()).toBe(step('probe').title);
+    rerender(ui({ flyNonce: 1, layersOn: 1, probing: true, probeKey: '1,1', busy: true }));
+    settle(5000);
+    expect(title()).toBe(step('probe').title);
+    rerender(ui({ flyNonce: 1, layersOn: 1, probing: true, probeKey: '1,1' }));
+    settle();
+    expect(title()).toBe(step('measure').title);
+  });
+
+  it('a card that slides under a mouse lying still does not wait for it', () => {
+    const { rerender } = render(ui());
+    chapter(1);
+    rerender(ui({ flyNonce: 1 }));
+    const card = screen.getByRole('region', { name: 'Interactive tutorial' });
+    fireEvent.pointerEnter(card, { pointerType: 'mouse', clientX: 50, clientY: 50 });
+    settle();
+    expect(title()).toBe(step('layers').title);
+  });
+
+  it('shows the number a tool found with the success line', () => {
+    const { rerender } = render(ui());
+    chapter(1);
+    for (let i = 0; i < 3; i++) skip();
+    rerender(ui({ activeTool: 'measure', toolPoints: 2, toolUses: { measure: 1 }, result: '349.6 km' }));
+    expect(screen.getByText('349.6 km')).toBeInTheDocument();
   });
 
   it('turning or zooming the globe completes the first step', () => {
     const { container } = render(<div><div className="maplibregl-canvas-container"><canvas className="maplibregl-canvas" /></div>{ui()}</div>);
     chapter(0);
-    fireEvent.wheel(container.querySelector('canvas')!, { deltaY: -100 });
+    fireEvent.wheel(container.querySelector('.maplibregl-canvas')!, { deltaY: -100 });
     expect(screen.getByRole('status')).toHaveTextContent('Done');
     settle();
     expect(title()).toBe(step('investigation').title);
   });
 
-  it('at the end of a chapter offers the next one or Back to exploring; the last one ends the tutorial', () => {
+  it('at the end of a chapter shows what was done and what was skipped, and offers the next one', () => {
     const onEnd = vi.fn();
-    render(ui({}, { onEnd }));
+    const { rerender } = render(ui({}, { onEnd }));
     chapter(0);
-    for (let i = 0; i < 4; i++) skip();
+    skip();
+    rerender(ui({ selectedId: FLOOD }, { onEnd }));
+    settle();
+    skip();
+    skip();
     expect(title()).toBe('Chapter complete');
+    const recap = within(screen.getByRole('list', { name: 'What you did' })).getAllByRole('listitem').map((li) => li.textContent);
+    expect(recap).toEqual(['Turn the Earthskipped', 'Open a real flood', 'Wipe from before to afterskipped', 'Choose how deep to goskipped']);
     expect(screen.queryByRole('button', { name: 'Skip this step' })).toBeNull();
-    press('Next chapter: Tools');
+    press('Next chapter: Use the tools');
     expect(title()).toBe(step('search').title);
     for (let i = 0; i < 4; i++) skip();
-    press('Next chapter: Extras');
+    press('Next chapter: Go further');
     for (let i = 0; i < 4; i++) skip();
     expect(title()).toBe('Tutorial complete');
     expect(screen.queryByRole('button', { name: /Next chapter/ })).toBeNull();
@@ -175,16 +264,34 @@ describe('tutorial card', () => {
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
+  it('remembers finished chapters for the next visit, and works when storage is blocked', () => {
+    const { unmount } = render(ui());
+    chapter(1);
+    for (let i = 0; i < 4; i++) skip();
+    unmount();
+    render(ui()).unmount();
+    const again = render(ui());
+    expect(within(screen.getByRole('list', { name: 'Chapters' })).getAllByRole('button')[1]).toHaveTextContent('Done');
+    again.unmount();
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    render(ui());
+    chapter(1);
+    for (let i = 0; i < 4; i++) skip();
+    expect(title()).toBe('Chapter complete');
+  });
+
   it('closes what the step before left open, where it would be in the way', () => {
     const onTidy = vi.fn();
-    render(ui({}, { onTidy }));
+    const onChapter = vi.fn();
+    render(ui({}, { onTidy, onChapter }));
     chapter(1);
     expect(onTidy).not.toHaveBeenCalled();
-    skip(); // the search opened a coverage panel
-    skip(); // the list of layers
-    expect(onTidy).toHaveBeenCalledTimes(2);
-    skip(); // the coverage list may stay beside the map on a desktop
-    expect(onTidy).toHaveBeenCalledTimes(2);
+    for (let i = 0; i < 3; i++) skip(); // the search opened a coverage panel, the layers a list, the probe a panel
+    expect(onTidy).toHaveBeenCalledTimes(3);
+    expect(onChapter).toHaveBeenCalledTimes(1);
+    skip();
+    expect(onChapter).toHaveBeenCalledTimes(2); // the end pulls back to a clean globe
   });
 
   it('can be ended from any step', () => {
@@ -196,11 +303,11 @@ describe('tutorial card', () => {
     expect(onEnd).toHaveBeenCalledTimes(2);
   });
 
-  it('passes over a step that leaves nothing to do: the assistant is already open', () => {
-    render(ui({ assistantOpen: true }));
-    chapter(2);
+  it('passes over a step that leaves nothing to do: the scientific level is already on', () => {
+    render(ui({ level: 'scientific' }));
+    chapter(0);
     for (let i = 0; i < 3; i++) skip();
-    expect(title()).toBe('Tutorial complete');
+    expect(title()).toBe('Chapter complete');
   });
 
   it('keeps focus where the visitor is working when a step changes, and takes it back when it would be lost', () => {
@@ -218,8 +325,54 @@ describe('tutorial card', () => {
   });
 });
 
+describe('the globe takes part', () => {
+  const globe = () => ({
+    fire: vi.fn(), flyTo: vi.fn(), easeTo: vi.fn(), on: vi.fn(), off: vi.fn(),
+    getTerrain: () => null, getContainer: () => document.body,
+    project: ([lng, lat]: [number, number]) => ({ x: lng * 10, y: 500 - lat * 5 }),
+    unproject: ({ x, y }: { x: number; y: number }) => ({ lng: x / 10, lat: (500 - y) / 5 }),
+  });
+
+  it('the camera opens each chapter, shows the place of a step and pulls back at the end', () => {
+    const map = globe();
+    const { rerender } = render(ui({}, { map: map as never }));
+    settle(100);
+    const last = () => map.flyTo.mock.calls.at(-1)![0] as { center: [number, number]; zoom: number };
+    chapter(0);
+    skip();
+    settle(100);
+    expect(last().center[0]).toBeCloseTo(30, 0); // towards southern Africa
+    rerender(ui({ selectedId: FLOOD }, { map: map as never }));
+    settle();
+    settle(100);
+    expect(last().zoom).toBeGreaterThan(8); // down to the flood itself
+    skip();
+    skip();
+    settle(100);
+    expect(last().zoom).toBeLessThan(2.1);
+  });
+
+  it('a beacon stands on the place to click, and is gone when the step is done', () => {
+    const map = globe();
+    const box = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, right: 1000, bottom: 800, width: 1000, height: 800, x: 0, y: 0, toJSON: () => ({}) });
+    const { rerender } = render(ui({}, { map: map as never }));
+    chapter(2);
+    expect(document.querySelector('.tut-beacon')).toBeNull();
+    rerender(ui({ activeTool: 'weather' }, { map: map as never }));
+    settle(300);
+    const beacon = document.querySelector<HTMLElement>('.tut-beacon.click')!;
+    expect(beacon).toHaveTextContent('İzmir');
+    expect(beacon.style.visibility).toBe('visible');
+    expect(beacon).toHaveAttribute('aria-hidden', 'true');
+    rerender(ui({ activeTool: 'weather', toolUses: { weather: 1 }, result: '16 °C' }, { map: map as never }));
+    expect(document.querySelector('.tut-beacon')).toBeNull();
+    box.mockRestore();
+  });
+});
+
 describe('the control to press', () => {
   const marked = () => [...document.querySelectorAll('.tut-target')].map((e) => e.getAttribute('data-tut'));
+  const veil = () => document.querySelector<HTMLCanvasElement>('.tut-veil')!.dataset;
 
   it('is marked, stays marked when the app rewrites its classes, and is unmarked on the next step', () => {
     render(<div><button data-tut="investigations">Investigations</button>{ui()}</div>);
@@ -236,18 +389,7 @@ describe('the control to press', () => {
     expect(marked()).toEqual([]);
   });
 
-  it('moves into the activity panel once an event type is chosen', () => {
-    const app = (open: boolean) => <div><button data-tut="investigations">Investigations</button>{open && <button data-tut="open-radar">card</button>}{ui()}</div>;
-    const { rerender } = render(app(false));
-    chapter(0);
-    skip();
-    expect(marked()).toEqual(['investigations']);
-    rerender(app(true));
-    settle(300);
-    expect(marked()).toEqual(['open-radar']);
-  });
-
-  it('is the More tools button, with a hint, while the drawer that holds the control is closed', () => {
+  it('is the More tools button while the drawer that holds the control is closed, then the control, then the globe', () => {
     const app = (open: boolean, s: Partial<TutorialState> = {}) => (
       <div>
         <button data-tut="more">More tools</button>
@@ -257,36 +399,24 @@ describe('the control to press', () => {
     );
     const { rerender } = render(app(false));
     chapter(2);
-    expect(marked()).toEqual(['more']);
-    expect(screen.getByText('Open More tools first')).toBeInTheDocument();
+    expect([marked(), cueText()]).toEqual([['more'], 'Press More tools']);
     rerender(app(true));
     settle(300);
-    expect(marked()).toEqual(['tool-weather']);
-    expect(screen.queryByText('Open More tools first')).toBeNull();
-    // on a phone the drawer closes once the tool is on: the visitor works on the map now, nothing to open
-    rerender(app(false, { activeTool: 'weather' }));
+    expect([marked(), cueText()]).toEqual([['tool-weather'], 'Press Weather']);
+    rerender(app(false, { activeTool: 'weather' })); // on a phone the drawer closes once the tool is on
     settle(300);
-    expect(marked()).toEqual([]);
-    expect(screen.queryByText('Open More tools first')).toBeNull();
+    expect([marked(), cueText()]).toEqual([[], 'Click İzmir, or any other place']);
   });
 
-  it('is lit by a dimmed layer that takes no clicks, only until it has been pressed', () => {
-    const box = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 100, top: 20, right: 200, bottom: 56, width: 100, height: 36, x: 100, y: 20, toJSON: () => ({}) });
-    const app = (expanded: boolean) => <div><button data-tut="investigations" aria-expanded={expanded}>Investigations</button>{ui()}</div>;
-    const { rerender } = render(app(false));
+  it('is lit by a dimmed layer that takes no clicks; on the globe itself nothing is dimmed', () => {
+    render(<div><button data-tut="investigations">Investigations</button>{ui()}</div>);
     chapter(0);
-    expect(document.querySelector('.tut-spot')).toBeNull(); // the first step is on the globe itself
+    expect(veil().on).toBe('false');
     skip();
-    const spot = document.querySelector<HTMLElement>('.tut-spot')!;
-    expect(spot.style.left).toBe('90px');
-    expect(spot.style.width).toBe('120px');
-    expect(spot).toHaveAttribute('aria-hidden', 'true');
-    rerender(app(true));
-    settle(300);
-    expect(document.querySelector('.tut-spot')).toBeNull();
-    box.mockRestore();
-    const css = fs.readFileSync(path.resolve(__dirname, '../../src/styles.css'), 'utf8');
-    expect(/\.tut-spot \{[^}]*\}/.exec(css)![0]).toContain('pointer-events: none');
+    expect(veil()).toMatchObject({ on: 'true', target: 'investigations' });
+    expect(document.querySelector('.tut-veil')).toHaveAttribute('aria-hidden', 'true');
+    const css = fs.readFileSync(path.resolve(__dirname, '../../src/tutorial/tutorial.css'), 'utf8');
+    for (const c of ['tut-veil', 'tut-beacon', 'tut-hand', 'tut-open']) expect(new RegExp(`\\.${c} \\{[^}]*\\}`).exec(css)![0], c).toContain('pointer-events: none');
   });
 });
 
@@ -319,6 +449,13 @@ describe('placing the card on a desktop', () => {
     const p = place({ target: box, keepBelow: 300 });
     expect(p.left >= box.right || p.left + card.width <= box.left).toBe(true);
   });
+  it('uses a side of the window while the visitor works on the globe itself, and stays put while it is in no one\'s way', () => {
+    const p = place({ aside: true });
+    expect(p.left).toBeGreaterThan(view.width * 0.6);
+    const kept = { left: 40, top: 300, side: 'none' as const, arrow: 0 };
+    expect(place({ keep: kept })).toMatchObject({ left: 40, top: 300 });
+    expect(place({ keep: kept, obstacles: [at(30, 280, 400, 300)] })).not.toMatchObject({ left: 40, top: 300 });
+  });
   it('without a control it sits at the bottom centre; it never leaves the window', () => {
     expect(place({})).toMatchObject({ left: 450, side: 'none' });
     for (const target of [at(0, 0), at(1200, 0), at(1200, 760), at(0, 760)]) {
@@ -332,18 +469,19 @@ describe('placing the card on a desktop', () => {
 
 describe('Turkish', () => {
   it('every sentence has a Turkish version', () => {
-    const fixed = ['Interactive tutorial', 'Skip this step', 'End tutorial', 'Done', 'Learn by doing', 'Chapters', 'Start from the beginning', 'Chapter complete', 'Tutorial complete', 'Back to exploring', 'All chapters', 'Open More tools first', 'Next chapter: Tools', 'Next chapter: Extras', 'Step 3 of 4'];
-    const texts = [...fixed, ...TUTORIAL_CHAPTERS.flatMap((c) => [c.title, c.about]), ...TUTORIAL_STEPS.flatMap((s) => [s.title, s.text])];
+    const texts = ['Interactive tutorial', 'Skip this step', 'End tutorial', 'Done', 'Continue', 'Watch first', 'skipped', 'What you did', 'Chapters', 'Back to exploring', 'All chapters', 'Next chapter: Use the tools', 'Next chapter: Go further', 'Step 3 of 4', 'Chapter 1 of 3',
+      ...TUTORIAL_CHAPTERS.flatMap((c) => [c.title, c.about, c.idea]),
+      ...TUTORIAL_STEPS.flatMap((s) => [s.title, ...sentences(s), ...s.cues.map((c) => c.say), ...(s.mark ? [s.mark.label] : [])])];
     render(ui());
-    const text = () => texts.push(document.querySelector('.tut-text')!.textContent!);
-    text();
+    const seen = () => texts.push(title()!, document.querySelector('.tut-text')!.textContent!);
+    seen();
     chapter(1);
     for (let i = 0; i < 4; i++) skip();
-    text();
+    seen();
     press(/Next chapter/);
     for (let i = 0; i < 4; i++) skip();
-    text();
-    expect(texts.filter((t) => translate(t, 'tr') === t)).toEqual([]);
-    expect(translate('Next chapter: Tools', 'tr')).toBe('Sonraki bölüm: Araçlar');
+    seen();
+    expect([...new Set(texts)].filter((t) => translate(t, 'tr') === t)).toEqual([]);
+    expect(translate('Next chapter: Use the tools', 'tr')).toBe('Sonraki bölüm: Araçları kullanın');
   });
 });

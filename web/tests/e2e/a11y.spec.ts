@@ -66,10 +66,28 @@ test.describe('accessibility (axe-core)', () => {
     await expect(card.getByRole('heading', { level: 2 })).toBeFocused();
     await page.waitForTimeout(1000);
     await audit(page, 'tutorial-picker');
-    await card.getByRole('button', { name: /Extras/ }).click();
-    await expect(page.locator('.tut-spot')).toBeVisible();
+    await card.getByRole('button', { name: /Go further/ }).click();
+    await expect(page.locator('.tutorial[data-kind="step"]')).toBeVisible();
+    await expect(page.locator('.tut-veil')).toHaveAttribute('data-on', 'true');
     await page.waitForTimeout(1000);
     await audit(page, 'tutorial-step');
+  });
+
+  test('introduction and front page: no critical violations', async ({ page }) => {
+    await appReady(page);
+    await page.getByRole('button', { name: 'About Global SAR' }).click();
+    await page.getByRole('button', { name: 'Show the introduction again' }).click();
+    const intro = page.getByRole('dialog', { name: /Global SAR/ });
+    for (let i = 0; i < 5; i++) {
+      await page.waitForTimeout(900);
+      await audit(page, `intro-${i + 1}`);
+      if (i < 4) await intro.getByRole('button', { name: 'Next' }).click();
+    }
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'About Global SAR' }).click();
+    await page.getByRole('button', { name: 'Back to the front page' }).click();
+    await page.waitForTimeout(2500);
+    await audit(page, 'front-page');
   });
 
   test('keyboard: Tab reaches the search box and the investigation list', async ({ page }) => {

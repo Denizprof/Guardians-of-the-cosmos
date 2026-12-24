@@ -53,7 +53,7 @@ function LayersPanel({ layers, state, level, onChange, onClose, error }: Props) 
               const s = get(l);
               return (
                 <div key={l.id} className="layer-item">
-                  <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+                  <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }} data-tut={l.id === 'gibs-modis-terra-ndvi-16day' ? 'layer-greenness' : undefined}>
                     <label style={{ flex: 1 }}>
                       <input type="checkbox" checked={s.on} onChange={() => onChange(l.id, { ...s, on: !s.on })} />
                       {l.title}

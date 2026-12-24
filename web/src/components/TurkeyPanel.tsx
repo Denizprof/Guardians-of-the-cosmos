@@ -74,7 +74,7 @@ export default function TurkeyPanel({ map, onClose, onMineral }: { map: MlMap | 
       <p className="trpanel-small">Choose one: the map glows where there is a lot of it.</p>
       <div className="trpanel-chips">
         {MINERALS.map((x) => (
-          <button key={x.id} type="button" className={`maptool-btn${mineral === x.id ? ' on' : ''}`} aria-pressed={mineral === x.id} onClick={() => { setMineral(mineral === x.id ? null : x.id); if (mineral !== x.id) onMineral?.(); }}>
+          <button key={x.id} type="button" data-tut={`mineral-${x.id}`} className={`maptool-btn${mineral === x.id ? ' on' : ''}`} aria-pressed={mineral === x.id} onClick={() => { setMineral(mineral === x.id ? null : x.id); if (mineral !== x.id) onMineral?.(); }}>
             {x.name}
           </button>
         ))}

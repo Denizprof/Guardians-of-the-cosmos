@@ -4,6 +4,7 @@ import type { Map as MlMap, MapMouseEvent } from 'maplibre-gl';
 import { stopSpin, crossLine, fetchHeights, fetchWeather, weatherWords, type Weather } from './placeData';
 import MountainProfile from '../components/MountainProfile';
 import TurkeyPanel from '../components/TurkeyPanel';
+import { GestureIcon } from '../tutorial/parts';
 
 type Tool = 'none' | 'measure' | 'route' | 'pen' | 'mark' | 'weather' | 'mountain';
 type Pt = [number, number];
@@ -46,7 +47,7 @@ export function onGlobe(map: Pick<MlMap, 'project' | 'getTerrain'>, e: Pick<MapM
 const SRC = 'tools-src';
 const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-export function MapTools({ map, offKey = 0, onActive, onUse }: { map: MlMap | null; /** each change switches the tool in use off; drawings stay */ offKey?: number; /** the tool switched on ('' = none); `clicks`: it takes the clicks on the map */ onActive?: (tool: string, clicks: boolean) => void; /** the tool really did something: a distance measured, a place clicked, a mineral chosen */ onUse?: (tool: string) => void }) {
+export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map: MlMap | null; /** each change switches the tool in use off; drawings stay */ offKey?: number; /** the tool switched on ('' = none); `clicks`: it takes the clicks on the map */ onActive?: (tool: string, clicks: boolean) => void; /** the tool really did something: a distance measured, a place clicked, a mineral chosen */ onUse?: (tool: string) => void; /** points set so far, and whether an answer is still on its way (the tutorial waits for it) */ onProgress?: (points: number, loading: boolean, result: string) => void }) {
   const [tool, setTool] = useState<Tool>('none');
   const [pts, setPts] = useState<Pt[]>([]);
   const [strokes, setStrokes] = useState<Pt[][]>([]);
@@ -65,6 +66,9 @@ export function MapTools({ map, offKey = 0, onActive, onUse }: { map: MlMap | nu
   useEffect(() => { if (offKey) setTool('none'); }, [offKey]);
   const measured = tool === 'measure' && pts.length === 2;
   useEffect(() => { if (measured) onUse?.('measure'); }, [measured, onUse]);
+  const loading = msg.endsWith('…');
+  const result = measured ? fmtDistance(pathLength(pts)) : tool === 'weather' && wx ? `${Math.round(wx.w.temp)} °C` : '';
+  useEffect(() => { onProgress?.(pts.length, loading, result); }, [pts.length, loading, result, onProgress]);
 
   // ---- layers
   useEffect(() => {
@@ -217,17 +221,19 @@ export function MapTools({ map, offKey = 0, onActive, onUse }: { map: MlMap | nu
     <div className="maptools">
       {(tool === 'measure' || tool === 'route') && (
         <div className="maptools-info" role="status">
+          {pts.length < 2 && <GestureIcon kind="map" />}
           {pts.length < 2 ? 'Click on the map to add points' : `Distance: ${fmtDistance(total)}${pts.length > 2 ? ` (${pts.length - 1} legs)` : ''}`}
           {pts.length > 0 && <button type="button" className="maptool-undo" onClick={() => setPts((s) => s.slice(0, -1))}>Undo</button>}
         </div>
       )}
-      {tool === 'pen' && <div className="maptools-info" role="status">Hold the mouse and drag to draw</div>}
+      {tool === 'pen' && <div className="maptools-info" role="status"><GestureIcon kind="drag" />Hold the mouse and drag to draw</div>}
       {tool === 'mark' && (
         <div className="maptools-info" role="status">
+          {!marks.length && <GestureIcon kind="map" />}
           {marks.length ? fmtCoord(marks[marks.length - 1]) : 'Click to mark a place and see its coordinates'}
         </div>
       )}
-      {tool === 'weather' && !wx && !msg && <div className="maptools-info" role="status">Click any place to see its weather right now</div>}
+      {tool === 'weather' && !wx && !msg && <div className="maptools-info" role="status"><GestureIcon kind="map" />Click any place to see its weather right now</div>}
       {tool === 'weather' && wx && (
         <div className="maptools-info wx" role="status">
           <span className="wx-icon" aria-hidden="true">{weatherWords(wx.w.code)[0]}</span>
@@ -238,7 +244,7 @@ export function MapTools({ map, offKey = 0, onActive, onUse }: { map: MlMap | nu
           <span className="wx-row"><span>Humidity</span> {wx.w.humidity}%</span>
         </div>
       )}
-      {tool === 'mountain' && !profile && !msg && <div className="maptools-info" role="status">Click on a mountain to cut it open and see it from the side</div>}
+      {tool === 'mountain' && !profile && !msg && <div className="maptools-info" role="status"><GestureIcon kind="map" />Click on a mountain to cut it open and see it from the side</div>}
       {tool === 'mountain' && profile && <MountainProfile heights={profile} widthKm={PROFILE_HALF_KM * 2} onClose={() => { setProfile(null); setPts([]); }} />}
       {turkey && <TurkeyPanel map={map} onClose={() => setTurkey(false)} onMineral={() => onUse?.('turkey')} />}
       {msg && <div className="maptools-info" role="status">{msg}</div>}

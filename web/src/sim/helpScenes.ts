@@ -1,10 +1,10 @@
-// Timelines of the guide animations: each scene is a short story (steps start at `t` seconds) that loops.
+// Timelines of the guide animations: each scene is a short story (steps start at `t` seconds) told once.
 // The steps are the captions under the animation and also chapter buttons; the drawing is in HelpScenes.tsx.
 import type { Dual, SceneId } from './helpContent';
 
 export interface SceneStep { t: number; text: Dual }
 export interface SceneSpec {
-  /** Loop length in seconds, including a short hold on the last frame. */
+  /** Length in seconds, including a short hold on the last frame. */
   duration: number;
   /** Time shown when the viewer prefers reduced motion (the finished picture). */
   still: number;

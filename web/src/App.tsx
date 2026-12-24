@@ -31,6 +31,7 @@ import { zoneRadiusAt } from './sim/time';
 import { depthToDataUrl, frameAt } from './sim/floodRender';
 import { cinemaFor } from './map/cinema';
 import type { SimOverlay } from './map/MapView';
+import Hint from './components/Hint';
 import { InvestigationsMenu } from './components/Investigations';
 import { readHash } from './app/readHash';
 import { markIntroSeen, shouldShowIntro } from './app/introSeen';
@@ -75,6 +76,15 @@ export default function App() {
   const [activeTool, setActiveTool] = useState('');
   const [toolUses, setToolUses] = useState<Record<string, number>>({});
   const onToolUse = useCallback((t: string) => setToolUses((s) => ({ ...s, [t]: (s[t] ?? 0) + 1 })), []);
+  const [toolProgress, setToolProgress] = useState({ points: 0, loading: false, result: '' });
+  const onToolProgress = useCallback((points: number, loading: boolean, result: string) => setToolProgress({ points, loading, result }), []);
+  /** Questions sent to the assistant during this visit (the tutorial's last step waits for one). */
+  const [asked, setAsked] = useState(0);
+  useEffect(() => {
+    const count = () => setAsked((n) => n + 1);
+    window.addEventListener('gsar:asked', count);
+    return () => window.removeEventListener('gsar:asked', count);
+  }, []);
   const [mapView, setMapView] = useState<{ center: [number, number]; zoom: number; bbox: [number, number, number, number] } | null>(null);
   const [contextError, setContextError] = useState<string | null>(null);
   const [layersError, setLayersError] = useState<string | null>(null);
@@ -116,8 +126,6 @@ export default function App() {
   const [visible, setVisible] = useState<Set<Category>>(new Set(ALL_CATS));
   const [showContext, setShowContext] = useState(true);
   const [panelView, setPanelView] = useState<PanelView>('none');
-  /** The chat inside the open investigation's panel was opened with Ask or the satellite (the tutorial watches this). */
-  const [panelAskOpen, setPanelAskOpen] = useState(false);
   /** A link named an investigation that is not in the data: said on screen, never a silent blank globe. */
   const [missingId, setMissingId] = useState<string | null>(null);
   const [ctxSel, setCtxSel] = useState<ContextEvent | null>(null);
@@ -283,8 +291,6 @@ export default function App() {
   const selected = useMemo(() => events.find((e) => e.id === selectedId) ?? null, [events, selectedId]);
   const before = selected?.layers.find((l) => l.id === beforeId) ?? null;
   const after = selected?.layers.find((l) => l.id === afterId) ?? null;
-  const openId = selected?.id ?? null;
-  useEffect(() => setPanelAskOpen(false), [openId]); // another investigation, or none: its chat is not open yet
 
   // A link to an investigation that does not exist (old or mistyped): say so and go to the landing view.
   // Declared before the URL-write effect, so the dead link is replaced and does not stay as a Back entry.
@@ -550,7 +556,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [closePanel]);
 
-  const { freeWidth, swipeX, handleRef, swipePct, moveSwipe, onSwipeDown, onSwipeMove, onSwipeUp } = useSwipe(appRef, isMobile, selectedId);
+  const { demoSwipe, freeWidth, swipeX, handleRef, swipePct, swipes, onSwipeKey, onSwipeDown, onSwipeMove, onSwipeUp } = useSwipe(appRef, isMobile, selectedId);
 
   const pins = (selected && EVENT_CONTENT[selected.id]?.pins) || NO_PINS;
   const sheet = Math.round(viewportH * 0.52); // matches the 52vh mobile sheet in styles.css
@@ -719,10 +725,9 @@ export default function App() {
   /** Layers the visitor switched on (the history picture is not one of them). */
   const layerCount = tileOverlays.filter((o) => o.id !== 'history-truecolor' && !o.id.startsWith('radar-view-')).length;
   const layersOn = layerCount;
-  const assistantOpen = selected ? panelAskOpen : panelView === 'assistant';
   const tutorialState = useMemo<TutorialState>(
-    () => ({ selectedId, mode, level, layersOn, probing: coverageMode, probeKey, flyNonce, assistantOpen, activeTool, toolUses }),
-    [selectedId, mode, level, layersOn, coverageMode, probeKey, flyNonce, assistantOpen, activeTool, toolUses],
+    () => ({ selectedId, mode, level, layersOn, probing: coverageMode, probeKey, flyNonce, swipes, asked, activeTool, toolPoints: toolProgress.points, toolUses, busy: coverageState === 'loading' || toolProgress.loading, result: toolProgress.result }),
+    [selectedId, mode, level, layersOn, coverageMode, probeKey, flyNonce, swipes, asked, activeTool, toolUses, toolProgress, coverageState],
   );
   const introCredits = useCallback(() => {
     markIntroSeen();
@@ -743,7 +748,6 @@ export default function App() {
         ask.open = true;
         ask.scrollIntoView({ block: 'start' });
         ask.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
-        setPanelAskOpen(true);
       }
       return;
     }
@@ -771,6 +775,14 @@ export default function App() {
     setTutorialOn(false);
     setIntroOpen(true);
   }, [closePanel]);
+
+  // behind the introduction the globe rests
+  useEffect(() => { if (introOpen && mainMap) stopSpin(mainMap); }, [introOpen, mainMap]);
+  const introFromFront = useCallback(() => {
+    markIntroSeen();
+    setFrontOpen(false);
+    setIntroOpen(true);
+  }, []);
 
   if (loadError) {
     return (
@@ -967,7 +979,7 @@ export default function App() {
         glow={glowEvent}
       />
 
-      <MapTools key={`tools-${toolsKey}`} offKey={toolsOff} map={mainMap} onActive={onToolActive} onUse={onToolUse} />
+      <MapTools key={`tools-${toolsKey}`} offKey={toolsOff} map={mainMap} onActive={onToolActive} onUse={onToolUse} onProgress={onToolProgress} />
 
       {mapErrors.size > 0 && (
         <div className="map-error" role="alert">
@@ -1010,7 +1022,7 @@ export default function App() {
                 : null;
               if (to === null) return;
               e.preventDefault(); // keep the arrows from also panning the map / scrolling the page
-              moveSwipe(to, true);
+              onSwipeKey(to);
             }}
           >
             <div className="grip">⇔</div>
@@ -1049,9 +1061,7 @@ export default function App() {
       )}
 
       {simPick && (
-        <div className="hint" role="status">
-          Simulation Lab: click the globe to set the event location
-        </div>
+        <Hint gesture="map">Simulation Lab: click the globe to set the event location</Hint>
       )}
 
       {activeSim && !selected && !simHidden && (
@@ -1066,21 +1076,15 @@ export default function App() {
       )}
 
       {predictOn && panelView !== 'forecast' && !selected && (
-        <div className="hint" role="status">
-          These are forecasts, not dates. Click a circle to read about it.
-        </div>
+        <Hint gesture="press">These are forecasts, not dates. Click a circle to read about it.</Hint>
       )}
 
       {coverageMode && !selected && (
-        <div className="hint" role="status">
-          Coverage probe on: click anywhere on the globe
-        </div>
+        <Hint gesture="map">Coverage probe on: click anywhere on the globe</Hint>
       )}
 
       {inspectMode && !selected && (
-        <div className="hint" role="status">
-          Inspect area on: drag a box on the globe, or click a place
-        </div>
+        <Hint gesture="drag">Inspect area on: drag a box on the globe, or click a place</Hint>
       )}
 
       {popover === 'investigations' && <InvestigationsMenu events={events} selectedId={selectedId} activeCategory={activeCat} onSelect={openCategory} onClose={closePopover} />}
@@ -1190,10 +1194,20 @@ export default function App() {
 
       {selected && <Timeline event={selected} before={before} after={after} slot={slot} onSlot={setSlot} onPick={onTimelinePick} />}
 
-      {introOpen && <Welcome onClose={closeIntro} onCredits={introCredits} />}
-      {tutorialOn && !frontOpen && !introOpen && <Tutorial key={`tutorial-${tutorialRun}`} state={tutorialState} onEnd={endTutorial} onChapter={cleanForTutorial} onTidy={tidyForTutorial} />}
+      {introOpen && <Welcome onClose={closeIntro} onCredits={introCredits} onTutorial={startTutorial} />}
+      {tutorialOn && !frontOpen && !introOpen && (
+        <Tutorial
+          key={`tutorial-${tutorialRun}`}
+          state={tutorialState}
+          map={mainMap}
+          onEnd={endTutorial}
+          onChapter={cleanForTutorial}
+          onTidy={tidyForTutorial}
+          onDemoWipe={(at) => demoSwipe(freeWidth() * at)}
+        />
+      )}
     </div>
-    {frontOpen && <FrontPage onStart={startFromFront} onTutorial={startTutorial} />}
+    {frontOpen && <FrontPage map={mainMap} onStart={startFromFront} onTutorial={startTutorial} onIntro={introFromFront} />}
     {helpTopic && (
       <SimHelp
         topic={helpTopic}

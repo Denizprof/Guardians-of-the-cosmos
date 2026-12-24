@@ -1,5 +1,5 @@
 // App shell: links to investigations (unknown id, link opened while the front page shows) and the tutorial's
-// "Ask the assistant" step with an investigation open (src/App.tsx).
+// "Ask a question" step with an investigation open (src/App.tsx).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { INTRO_SEEN_KEY, INTRO_VERSION } from '../../src/app/introSeen';
@@ -133,49 +133,33 @@ describe('an investigation link opened while the front page is showing', () => {
   });
 });
 
-describe('tutorial step "Ask the assistant" with an investigation open', () => {
+describe('tutorial step "Ask a question" with an investigation open', () => {
   const title = () => document.querySelector('.tut-title')?.textContent;
-  /** Start the tutorial's last chapter, skip to its last step, then open an investigation. */
-  async function atAskStepWithInvestigation() {
+  it.each(['button', 'satellite'])('opens the chat inside the investigation (%s), and is done when a question is asked', async (way) => {
     seenIntro();
     const { container } = render(<App />);
     await loaded(container);
     fireEvent.click(screen.getByRole('button', { name: 'About Global SAR' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Start the interactive tutorial' }));
-    fireEvent.click(await screen.findByRole('button', { name: /^Extras/ }));
-    await waitFor(
-      () => {
-        if (title() !== 'Ask the assistant') {
-          const skip = screen.queryByRole('button', { name: 'Skip this step' });
-          if (skip) fireEvent.click(skip);
-        }
-        expect(title()).toBe('Ask the assistant');
-      },
-      { timeout: 4000 },
-    );
+    fireEvent.click(await screen.findByRole('button', { name: /Go further/ }));
+    await waitFor(() => {
+      const skip = screen.queryByRole('button', { name: 'Skip this step' });
+      if (title() !== 'Ask a question' && skip) fireEvent.click(skip);
+      expect(title()).toBe('Ask a question');
+    }, { timeout: 4000 });
     // a landing card opens its type as an activity; the investigation is the featured entry there
     fireEvent.click(screen.getByRole('button', { name: 'Investigations' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Flood/ }));
     await waitFor(() => expect(container.querySelector('.cat-featured')).toBeTruthy());
     fireEvent.click(container.querySelector<HTMLElement>('.cat-featured')!);
     await screen.findByTestId('event-panel');
-    expect(title()).toBe('Ask the assistant');
-    return container;
-  }
 
-  it('completes when Ask in the top bar opens the chat inside the investigation panel', async () => {
-    const container = await atAskStepWithInvestigation();
-    fireEvent.click(screen.getByRole('button', { name: 'Ask the assistant' }));
+    fireEvent.click(way === 'button' ? screen.getByRole('button', { name: 'Ask the assistant' }) : screen.getByTestId('satellite'));
     expect(container.querySelector<HTMLDetailsElement>('details[data-ask]')!.open).toBe(true);
-    expect(await screen.findByText('Done')).toBeInTheDocument();
-    await waitFor(() => expect(title()).toBe('Tutorial complete'), { timeout: 3000 });
-  });
-
-  it('completes when the satellite on the globe opens it', async () => {
-    const container = await atAskStepWithInvestigation();
-    fireEvent.click(screen.getByTestId('satellite'));
-    expect(container.querySelector<HTMLDetailsElement>('details[data-ask]')!.open).toBe(true);
-    await waitFor(() => expect(title()).toBe('Tutorial complete'), { timeout: 3000 });
+    expect(title()).toBe('Ask a question'); // an open chat is not a question yet
+    act(() => { window.dispatchEvent(new CustomEvent('gsar:asked')); });
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(title()).toBe('Tutorial complete'));
   });
 });
 
@@ -187,7 +171,7 @@ describe('starting the tutorial again and again', () => {
     for (let i = 0; i < 3; i++) {
       fireEvent.click(screen.getByRole('button', { name: 'About Global SAR' }));
       fireEvent.click(await screen.findByRole('button', { name: 'Start the interactive tutorial' }));
-      fireEvent.click(await screen.findByRole('button', { name: /^Tools/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Use the tools/ }));
     }
     expect(document.querySelectorAll('.maptools-status')).toHaveLength(1);
     expect(document.querySelectorAll('.tutorial')).toHaveLength(1);
