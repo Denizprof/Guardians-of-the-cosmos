@@ -74,7 +74,8 @@ That value is lost if people cannot read the data. Global SAR is designed so tha
 ## Features
 
 - **Photoreal 3D globe** with Sentinel-2 cloudless imagery, terrain, atmosphere and fly-to navigation.
-- **Close-up photo imagery.** Zoom in and Esri World Imagery fades in over Sentinel-2, sharp enough to read building details in cities. Where Esri has no photos the grey "no data" tiles are detected and hidden, so the 10 m Sentinel-2 view stays underneath. The closest zoom is capped so the scale bar never reads below 50 m, at any latitude.
+- **Close-up photo imagery.** Zoom in and Esri World Imagery fades in over Sentinel-2, sharp enough to read building details in cities. Where Esri has no photos the grey "no data" tiles are detected and hidden, so the 10 m Sentinel-2 view stays underneath. The closest zoom is capped so the scale bar never reads below 50 m, at any latitude (over Türkiye the 3D city lets you go down to street level).
+- **3D city of Türkiye.** Zoom in anywhere in Türkiye for 3D buildings, streets at their width in metres, railways and trees, built in the browser from open map data. Click a building for its height and how that height is known: mapped, worked out from its floors, or estimated. Windows, balconies and trees are drawn, not surveyed. Not shown in Lite mode.
 - **Guided first visit.** A front page explains each tool step by step with real screenshots, and an interactive tutorial has the visitor use each tool. The About panel has a way back to the front page.
 - **Language switch (EN / TR)** with a full Turkish translation, and Turkey labelled as Türkiye.
 - **Lite mode** for weak or software-only GPUs (`?lite=1`, chosen automatically on a software renderer): no terrain, halo or sky shading, pixel ratio 1 and smaller images, about 3x faster where the GPU is slow.
@@ -333,6 +334,7 @@ Development started at the **NASA Space Apps Challenge 2026** (challenge *Dancin
 - **Globe imagery:** Sentinel-2 cloudless 2024 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0.
 - **Close-up imagery:** Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS User Community), shown when zoomed in.
 - **Terrain:** Mapzen / AWS Terrain Tiles. **Labels:** © OpenStreetMap contributors, OpenFreeMap, OpenMapTiles. **Geocoding:** Photon.
+- **3D city of Türkiye:** building outlines and heights by the [Overture Maps Foundation](https://overturemaps.org), © OpenStreetMap contributors, Microsoft, Google (ODbL); streets, railways and water © OpenStreetMap contributors, via OpenFreeMap. Details in [docs/data-sources.md](docs/data-sources.md).
 - **NASA resources:** [Space Apps Challenge](https://www.spaceappschallenge.org) · [NISAR documentation](https://nisar-docs.asf.alaska.edu/) · [Earthdata](https://www.earthdata.nasa.gov)
 
 ---
@@ -341,7 +343,7 @@ Development started at the **NASA Space Apps Challenge 2026** (challenge *Dancin
 
 The code in this repository is released under the [MIT License](LICENSE).
 
-Third-party data and imagery keep their own licences, listed under Credits. For example, the Sentinel-2 cloudless imagery by EOX is CC BY-NC-SA 4.0 and may not be used commercially. Esri World Imagery is used under Esri's terms with attribution; a commercial deployment needs its own Esri agreement.
+Third-party data and imagery keep their own licences, listed under Credits. For example, the Sentinel-2 cloudless imagery by EOX is CC BY-NC-SA 4.0 and may not be used commercially. The building data of the 3D city is under the Open Database License (ODbL). Esri World Imagery is used under Esri's terms with attribution; a commercial deployment needs its own Esri agreement.
 
 <div align="center">
 

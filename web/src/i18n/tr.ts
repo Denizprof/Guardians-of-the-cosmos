@@ -1783,6 +1783,25 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   "red": "kırmızı",
   "These are forecasts, not dates. Click a circle to read about it.": "Bunlar öngörüdür, kesin tarih değildir. Okumak için bir daireye tıklayın.",
   "About 2,150 km² of forest flattened; energy estimates range ~3–15 Mt. The impactor size is a reconstruction (~50–60 m stony body).": "Yaklaşık 2,150 km² orman yere yattı; enerji tahminleri ~3–15 Mt arasında. Çarpan cismin boyutu bir yeniden kurgudur (~50–60 m taşlı cisim).",
+  // 3D city of Türkiye
+  '3D city of Türkiye': 'Türkiye 3B şehir',
+  'Building outlines and mapped heights: Overture Maps Foundation, © OpenStreetMap contributors, Microsoft and Google (ODbL). Streets, railways and water: © OpenStreetMap contributors, OpenMapTiles, served by OpenFreeMap. Roof colours: Esri World Imagery.':
+    'Bina sınırları ve haritadaki yükseklikler: Overture Maps Foundation, © OpenStreetMap katkıcıları, Microsoft ve Google (ODbL). Sokaklar, demiryolları ve su: © OpenStreetMap katkıcıları, OpenMapTiles, OpenFreeMap üzerinden. Çatı renkleri: Esri World Imagery.',
+  'Heights nobody has mapped are estimated from nearby buildings and size. Windows, balconies, trees and other small details are drawn, not surveyed.':
+    'Haritada yüksekliği olmayan binaların yüksekliği, yakındaki binalara ve boyuta göre tahmin edilir. Pencereler, balkonlar, ağaçlar ve diğer küçük ayrıntılar çizimdir, ölçüm değildir.',
+  '3D city': '3B şehir',
+  'Detailed 3D buildings and streets in Türkiye': 'Türkiye’deki ayrıntılı 3B binalar ve sokaklar',
+  'Tilt view': 'Görünümü eğ',
+  'Look at the buildings from the side': 'Binalara yandan bak',
+  'Zoom in to see the buildings': 'Binaları görmek için yakınlaştırın',
+  'Loading buildings…': 'Binalar yükleniyor…',
+  'No buildings are mapped here': 'Burada haritalanmış bina yok',
+  'Some buildings could not be loaded. Move the map to try again.': 'Bazı binalar yüklenemedi. Yeniden denemek için haritayı kaydırın.',
+  'Building': 'Bina',
+  'Height as mapped': 'Yükseklik haritadan alındı',
+  'Height worked out from the mapped number of floors': 'Yükseklik, haritadaki kat sayısından hesaplandı',
+  'Height estimated from nearby buildings and size': 'Yükseklik, yakındaki binalara ve boyuta göre tahmin edildi',
+  'Windows, balconies and colours are drawn, not surveyed': 'Pencereler, balkonlar ve renkler çizimdir, ölçüm değildir',
 });
 
 /**
@@ -1811,6 +1830,8 @@ export const TR_PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^≈ ([\d.,]+) Mt TNT$/, '≈ $1 Mt TNT'],
   [/^T([+−-])(.+)$/, 'T$1$2'],
   [/^Time span limited to what the model supports \($/, 'Zaman aralığı modelin desteklediğiyle sınırlıdır ('],
+  [/^About ([\d.]+) m tall, about (\d+) floors$/, 'Yaklaşık $1 m yüksek, yaklaşık $2 kat'],
+  [/^([\d.]+) m tall, about (\d+) floors$/, '$1 m yüksek, yaklaşık $2 kat'],
   [/^Wildfire in (.+?) (\d+)$/, 'Orman yangını, $1 $2'],
   [/^Wildfire in (.+)$/, 'Orman yangını, $1'],
   [/^Prescribed Fire (.+)$/, 'Kontrollü yakma $1'],

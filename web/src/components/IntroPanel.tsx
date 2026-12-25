@@ -263,6 +263,9 @@ function IntroPanel(p: Props) {
               <dd>Mapzen/AWS Terrain Tiles.</dd>
               <dt>Borders and place names</dt>
               <dd>© OpenStreetMap contributors, OpenMapTiles, served by OpenFreeMap. Restyled by Global SAR.</dd>
+              <dt>3D city of Türkiye</dt>
+              <dd>Building outlines and mapped heights: Overture Maps Foundation, © OpenStreetMap contributors, Microsoft and Google (ODbL). Streets, railways and water: © OpenStreetMap contributors, OpenMapTiles, served by OpenFreeMap. Roof colours: Esri World Imagery.</dd>
+              <dd>Heights nobody has mapped are estimated from nearby buildings and size. Windows, balconies, trees and other small details are drawn, not surveyed.</dd>
             </dl>
             <p className="faint fine credits-built">Data package built {fmtDate(p.generated)}.</p>
             </details>
