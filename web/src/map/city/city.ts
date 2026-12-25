@@ -24,7 +24,13 @@ const FLAT = 20;
 const RETRY_MS = 15_000;
 const CREDIT = '<a href="https://overturemaps.org" target="_blank" rel="noopener">Buildings: Overture Maps Foundation</a>, © OpenStreetMap contributors, Microsoft, Google';
 
-const remembered = (): boolean => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } };
+/** A touch screen as small as a phone's, upright or on its side. */
+const PHONE = '(pointer: coarse) and (max-width: 820px), (pointer: coarse) and (max-height: 500px)';
+/** The visitor's last choice. Until there is one: on, but off on a phone, where a city takes more memory than a page may use. */
+const remembered = (): boolean => {
+  const usual = !window.matchMedia(PHONE).matches;
+  try { const v = localStorage.getItem(KEY); return v === null ? usual : v !== '0'; } catch { return usual; }
+};
 /** Fewer tiles on a computer that is probably weaker: a tile holds up to 17,000 buildings. */
 const mostTiles = (): number => { const n = navigator as Navigator & { deviceMemory?: number }; return (n.hardwareConcurrency ?? 8) < 8 || (n.deviceMemory ?? 8) < 8 ? 4 : 9; };
 

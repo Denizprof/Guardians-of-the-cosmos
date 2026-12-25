@@ -115,16 +115,34 @@ test.describe('3D city of Türkiye', () => {
 
 test.describe('3D city on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  test('starts switched off and loads nothing until asked; the choice is remembered', async ({ page }) => {
+    await mockCity(page);
+    const asked: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('overturemaps')) asked.push(r.url()); });
+    await openCity(page);
+    await expect(button(page)).toHaveAttribute('aria-pressed', 'false');
+    await page.waitForTimeout(1500);
+    expect(asked).toEqual([]);
+    await button(page).tap();
+    await ready(page);
+    await openCity(page);
+    await expect(button(page)).toHaveAttribute('aria-pressed', 'true');
+    await ready(page);
+  });
   test('the button is on screen, a tap opens the card and the card fits', async ({ page }) => {
     await mockCity(page);
     await openCity(page);
+    await button(page).tap();
     await ready(page);
+    await page.waitForFunction(() => { const m = (window as any).__gsMaps.a; return m.getPitch() > 60 && !m.isMoving(); }); // switching on tilts the view
     const b = (await button(page).boundingBox())!;
     expect(b.x).toBeGreaterThanOrEqual(0);
     expect(b.x + b.width).toBeLessThanOrEqual(375);
     expect(b.height).toBeGreaterThanOrEqual(24);
     const c = (await page.locator('.maplibregl-canvas').first().boundingBox())!;
-    await page.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2);
+    // the menus at the bottom move the middle of the view up, so ask the map where the building is
+    const at = await page.evaluate((centre) => { const q = (window as any).__gsMaps.a.project(centre); return { x: q.x, y: q.y }; }, CENTRE);
+    await page.touchscreen.tap(c.x + at.x, c.y + at.y);
     const card = (await page.locator('.city-popup .maplibregl-popup-content').boundingBox())!;
     expect(card.x).toBeGreaterThanOrEqual(0);
     expect(card.x + card.width).toBeLessThanOrEqual(375);
