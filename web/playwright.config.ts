@@ -49,12 +49,22 @@ export default defineConfig({
   projects: [
     {
       name: 'edge',
+      testIgnore: 'city.spec.ts',
       use: {
         launchOptions: {
           ...(executablePath ? { executablePath } : {}),
           // E2E_GPU=1 renders on the real graphics card: far quicker on a desktop; the default stays software GL
           args: process.env.E2E_GPU ? ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-webgl'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'],
         },
+        ...(executablePath ? {} : { channel: 'msedge' as const }),
+      },
+    },
+    {
+      // The 3D city is switched off on software graphics, so its test needs the computer's own graphics card.
+      name: 'edge-gpu',
+      testMatch: 'city.spec.ts',
+      use: {
+        launchOptions: { ...(executablePath ? { executablePath } : {}), args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] },
         ...(executablePath ? {} : { channel: 'msedge' as const }),
       },
     },

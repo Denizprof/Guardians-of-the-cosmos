@@ -1374,3 +1374,17 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
   .panel.panel-left:not(.collapsed) { height: auto; max-height: calc(100% - var(--under-bar) - 40px); }
   .panel.panel-left { border-width: 1px; border-radius: var(--r-3); }
 }
+
+/* ---- 3D city of Türkiye: button over the map and the card of a clicked building */
+.city-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+.city-ctrl[hidden], .city-ctrl .tool[hidden] { display: none; }
+.city-ctrl .tool { background: var(--panel); }
+.city-ctrl .tool[aria-pressed='true'] { background: var(--glass-active); }
+.city-note { color: var(--text); background: var(--overlay-soft); border-radius: var(--r-2); padding: 4px 8px; font-size: var(--fs-micro); }
+.city-note:empty { display: none; }
+.city-popup .maplibregl-popup-content { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-2); padding: 12px 30px 12px 14px; }
+.city-popup .maplibregl-popup-tip { border-top-color: var(--panel); border-bottom-color: var(--panel); }
+.city-popup .maplibregl-popup-close-button { color: var(--text); font-size: 18px; width: 28px; height: 28px; }
+.city-card p { margin: 0 0 4px; }
+.city-card-name { font-weight: 600; }
+.city-card-how { color: var(--muted); font-size: var(--fs-micro); }

@@ -1,4 +1,7 @@
 import * as maplibregl from 'maplibre-gl';
+import { isPlaceholder } from './placeholder';
+
+export { isPlaceholder };
 
 // Esri World Imagery answers HTTP 200 with a flat grey "Map data not yet available" tile wherever its photos
 // end, so MapLibre cannot tell it from a real tile. This loader fetches the tile itself, recognises that
@@ -14,17 +17,6 @@ const clearTile = () => (clear ??= (() => {
   canvas.getContext('2d'); // a canvas without a context cannot be exported
   return canvas.convertToBlob({ type: 'image/png' }).then((b) => b.arrayBuffer());
 })());
-
-/** True for Esri's flat grey placeholder: nearly every pixel is the same light grey (the text is a few white strokes). */
-export function isPlaceholder(rgba: Uint8ClampedArray | Uint8Array): boolean {
-  let grey = 0;
-  const total = rgba.length / 4;
-  for (let i = 0; i < rgba.length; i += 4) {
-    const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
-    if (Math.abs(r - g) < 6 && Math.abs(g - b) < 6 && r > 185 && r < 225) grey++;
-  }
-  return total > 0 && grey / total > 0.9;
-}
 
 async function looksEmpty(blob: Blob): Promise<boolean> {
   const bmp = await createImageBitmap(blob);
