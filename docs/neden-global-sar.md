@@ -91,7 +91,7 @@ Anlatmak yerine bir dakikalık gösterim yapın:
 
 1. [Venezuela depremi incelemesini](https://globalsar.earth/#/e/venezuela-2026) açın.
 2. Haritadaki çizgiyi sağa sola kaydırın: bir tarafta deprem öncesi, diğer tarafta deprem sonrası.
-3. Yandaki "Radar ne görüyor" açıklamasını birlikte okuyun.
+3. Yandaki "Radarın gördüğü" bölümünü birlikte okuyun.
 4. Şunu sorun: "Bunu bir uydu fotoğrafında görebilir miydin?"
 
 ## Kaynaklar
