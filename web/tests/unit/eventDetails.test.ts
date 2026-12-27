@@ -26,7 +26,7 @@ describe('storedFields (the record shipped in public/data)', () => {
     const f = storedFields(quake);
     expect(get(f, 'Type')?.value).toBe('Earthquake');
     expect(get(f, 'Date (UTC)')?.value).toBe('22 Oct 2026 14:33 UTC');
-    expect(get(f, 'Location')?.value).toBe('32.338°N 93.784°E');
+    expect(get(f, 'Location')?.value).toBe('32.355°N 93.818°E');
     expect(get(f, 'Magnitude')?.value).toBe('M 7');
     expect(get(f, 'Depth')?.value).toBe('18 km');
     expect(get(f, 'Size')?.value).toBe('7 mww');

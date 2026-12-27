@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { parseGranuleName, tierOf } from '../src/asf.mjs';
 import { georeference } from '../src/georef.mjs';
 import {
@@ -27,24 +27,24 @@ function knownBug(id, title, fn) {
 }
 
 // ------------------------------------------------------------------ asf.mjs
-test('tierOf: total, one of four tiers or UNKNOWN, UR prefix wins, BETA/PROVISIONAL by infix', () => {
-  fc.assert(fc.property(fc.oneof(fc.string({ maxLength: 40 }), fc.string({ unit: 'binary', maxLength: 40 })), (s) => {
+test('tierOf: total, one of four tiers or UNKNOWN, UR prefix wins, BETA/PROVISIONAL by infix', async () => {
+  await fc.assert(fc.property(fc.oneof(fc.string({ maxLength: 40 }), fc.string({ unit: 'binary', maxLength: 40 })), (s) => {
     const t = tierOf(s);
     assert.ok(['URGENT RESPONSE', 'BETA', 'PROVISIONAL', 'VALIDATED', 'UNKNOWN'].includes(t));
     if (t === 'VALIDATED') assert.match(s, /^NISAR_L\d_[A-Z0-9]+_V\d+$/);
     assert.equal(t === 'URGENT RESPONSE', s.startsWith('NISAR_UR'));
   }), { numRuns: 1000 });
-  fc.assert(fc.property(fc.string({ maxLength: 10 }).filter((s) => !s.startsWith('NISAR_UR')), fc.string({ maxLength: 10 }), (a, b) => {
+  await fc.assert(fc.property(fc.string({ maxLength: 10 }).filter((s) => !s.startsWith('NISAR_UR')), fc.string({ maxLength: 10 }), (a, b) => {
     assert.equal(tierOf(`${a}_BETA_${b}`), 'BETA');
     if (!`${a}_PROVISIONAL_${b}`.includes('_BETA_')) assert.equal(tierOf(`${a}_PROVISIONAL_${b}`), 'PROVISIONAL');
     assert.equal(tierOf(`NISAR_UR${a}_BETA_${b}`), 'URGENT RESPONSE');
   }), RUNS);
 });
 
-test('parseGranuleName never throws on arbitrary strings and only emits well-formed timestamps', () => {
+test('parseGranuleName never throws on arbitrary strings and only emits well-formed timestamps', async () => {
   const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
   const soup = fc.array(fc.constantFrom(...'0123456789TXPVNAGUCOVW_-.'.split('')), { maxLength: 80 }).map((a) => a.join(''));
-  fc.assert(fc.property(fc.oneof(fc.string({ maxLength: 80 }), fc.string({ unit: 'binary', maxLength: 80 }), soup), (s) => {
+  await fc.assert(fc.property(fc.oneof(fc.string({ maxLength: 80 }), fc.string({ unit: 'binary', maxLength: 80 }), soup), (s) => {
     const m = parseGranuleName(s);
     assert.equal(typeof m, 'object');
     const stamps = s.match(/\d{8}T\d{6}/g) || [];
@@ -62,12 +62,12 @@ test('parseGranuleName never throws on arbitrary strings and only emits well-for
   }), { numRuns: 2000 });
 });
 
-test('parseGranuleName round-trips synthesized NISAR names', () => {
+test('parseGranuleName round-trips synthesized NISAR names', async () => {
   const stamp = fc.date({ min: new Date('2025-01-01'), max: new Date('2035-01-01'), noInvalidDate: true })
     .map((d) => d.toISOString().replace(/[-:]/g, '').slice(0, 15));
   const digits = (n) => fc.integer({ min: 0, max: 10 ** n - 1 }).map((v) => String(v).padStart(n, '0'));
   const crid = fc.tuple(fc.constantFrom('X', 'P', 'V'), digits(5)).map((a) => a.join(''));
-  fc.assert(fc.property(fc.constantFrom('GCOV', 'GSLC', 'GOFF', 'RSLC'), stamp, stamp, crid, digits(3), (product, s1, s2, c, track) => {
+  await fc.assert(fc.property(fc.constantFrom('GCOV', 'GSLC', 'GOFF', 'RSLC'), stamp, stamp, crid, digits(3), (product, s1, s2, c, track) => {
     const g = `NISAR_L2_PR_${product}_${track}_114_A_165_4005_DHDH_A_${s1}_${s2}_${c}_N_P_J_001`;
     const m = parseGranuleName(g);
     assert.equal(m.product, product);
@@ -76,7 +76,7 @@ test('parseGranuleName round-trips synthesized NISAR names', () => {
     assert.equal(m.start, `${s1.slice(0, 4)}-${s1.slice(4, 6)}-${s1.slice(6, 8)}T${s1.slice(9, 11)}:${s1.slice(11, 13)}:${s1.slice(13, 15)}Z`);
     assert.equal(m.secondaryDate, undefined);
   }), RUNS);
-  fc.assert(fc.property(stamp, stamp, stamp, stamp, crid, (a, b, c2, d, c) => {
+  await fc.assert(fc.property(stamp, stamp, stamp, stamp, crid, (a, b, c2, d, c) => {
     const g = `NISAR_L2_PR_GUNW_021_162_A_007_022_4000_SH_${a}_${b}_${c2}_${d}_${c}_N_F_J_001`;
     const m = parseGranuleName(g);
     assert.equal(m.product, 'GUNW');
@@ -139,8 +139,8 @@ const cornerErrors = (p) => {
   return s.corners.map(([x, y]) => errM(geo.toLonLat(x, y), s.truth(x, y)) / PX_M);
 };
 
-test('georeference: random rotated rectangles (tilt 0 or 10..25 deg either way, sizes, offsets) have corner error <= 6 px', () => {
-  fc.assert(fc.property(sceneWith(supportedTilt), (p) => {
+test('georeference: random rotated rectangles (tilt 0 or 10..25 deg either way, sizes, offsets) have corner error <= 6 px', async () => {
+  await fc.assert(fc.property(sceneWith(supportedTilt), (p) => {
     const worst = Math.max(...cornerErrors(p));
     assert.ok(worst <= 6, `worst corner off by ${worst.toFixed(1)} px for ${JSON.stringify(p)}`);
   }), { numRuns: 150 });
@@ -152,15 +152,15 @@ test('georeference: random rotated rectangles (tilt 0 or 10..25 deg either way, 
 // and ~180-220 px (20+ km) for a tilt of 1e-3..1e-12 deg, yet residualMeters reports only ~28 m (cf. ISSUE-QA-12).
 // src/georef.mjs footprintCorners()/georeference() ~lines 55-70 and 138-142.
 // Failing input: 600x500 image, 360x300 rectangle at the centre, angleDeg=1 (error 18 px) or 1e-12 (error 224 px).
-knownBug('BUG-PIPE-6', 'georeference corner error <= 6 px for any tilt in -30..30 deg', () => {
-  fc.assert(fc.property(sceneWith(fc.oneof(tilt, fc.double({ min: -4, max: 4, noNaN: true }))), (p) => {
+knownBug('BUG-PIPE-6', 'georeference corner error <= 6 px for any tilt in -30..30 deg', async () => {
+  await fc.assert(fc.property(sceneWith(fc.oneof(tilt, fc.double({ min: -4, max: 4, noNaN: true }))), (p) => {
     const worst = Math.max(...cornerErrors(p));
     assert.ok(worst <= 6, `worst corner off by ${worst.toFixed(1)} px`);
   }), { numRuns: 150 });
 });
 
-test('georeference: toPixel inverts toLonLat on random scenes and the fit stays finite', () => {
-  fc.assert(fc.property(sceneWith(supportedTilt), fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), (p, fx_, fy_) => {
+test('georeference: toPixel inverts toLonLat on random scenes and the fit stays finite', async () => {
+  await fc.assert(fc.property(sceneWith(supportedTilt), fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), (p, fx_, fy_) => {
     const s = synthetic(p);
     const geo = georeference(s.px, s.w, s.h, s.ring);
     assert.ok(Number.isFinite(geo.residualMeters));
@@ -171,8 +171,8 @@ test('georeference: toPixel inverts toLonLat on random scenes and the fit stays 
   }), { numRuns: 60 });
 });
 
-test('georeference: random noise images either fail loudly or never yield non-finite transforms silently', () => {
-  fc.assert(fc.property(fc.integer({ min: 4, max: 30 }), fc.integer({ min: 4, max: 30 }), fc.integer({ min: 0, max: 2 ** 31 - 1 }), (w, h, seed) => {
+test('georeference: random noise images either fail loudly or never yield non-finite transforms silently', async () => {
+  await fc.assert(fc.property(fc.integer({ min: 4, max: 30 }), fc.integer({ min: 4, max: 30 }), fc.integer({ min: 0, max: 2 ** 31 - 1 }), (w, h, seed) => {
     let s = seed || 1;
     const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
     const px = new Uint8ClampedArray(w * h * 4).map(() => Math.floor(rnd() * 256));
@@ -237,17 +237,17 @@ test('normalizers: pristine fixtures produce only valid events (baseline for the
   assertValid(normalizeGdacsFloods(fx('gdacs-floods').features));
 });
 
-test('parseCsv never throws on arbitrary text and always returns an array of plain objects', () => {
-  fc.assert(fc.property(fc.oneof(fc.string({ maxLength: 200 }), fc.array(fc.constantFrom('a', 'b', ',', '"', '\n', '\r', ' '), { maxLength: 60 }).map((a) => a.join(''))), (s) => {
+test('parseCsv never throws on arbitrary text and always returns an array of plain objects', async () => {
+  await fc.assert(fc.property(fc.oneof(fc.string({ maxLength: 200 }), fc.array(fc.constantFrom('a', 'b', ',', '"', '\n', '\r', ' '), { maxLength: 60 }).map((a) => a.join(''))), (s) => {
     const rows = parseCsv(s);
     assert.ok(Array.isArray(rows));
     for (const r of rows) assert.equal(typeof r, 'object');
   }), { numRuns: 1500 });
 });
 
-test('parseCsv round-trips simple quoted CSV', () => {
+test('parseCsv round-trips simple quoted CSV', async () => {
   const cell = fc.string({ maxLength: 8 }).filter((s) => !s.includes('\0'));
-  fc.assert(fc.property(fc.array(fc.string({ minLength: 1, maxLength: 5 }).filter((h) => /^[a-z]+$/i.test(h)), { minLength: 2, maxLength: 4 }).map((h) => [...new Set(h.map((x) => x.toLowerCase()))]).filter((h) => h.length >= 2),
+  await fc.assert(fc.property(fc.array(fc.string({ minLength: 1, maxLength: 5 }).filter((h) => /^[a-z]+$/i.test(h)), { minLength: 2, maxLength: 4 }).map((h) => [...new Set(h.map((x) => x.toLowerCase()))]).filter((h) => h.length >= 2),
     fc.array(fc.array(cell, { minLength: 4, maxLength: 4 }), { minLength: 1, maxLength: 5 }), (head, body) => {
       const q = (c) => `"${c.replace(/"/g, '""')}"`;
       const csv = [head.map(q).join(','), ...body.map((r) => r.slice(0, head.length).map(q).join(','))].join('\n');
@@ -259,35 +259,35 @@ test('parseCsv round-trips simple quoted CSV', () => {
 });
 
 // NOAA tsunamis / volcanoes: non-throwing under field perturbation, and lon/lat validity always holds.
-test('normalizeTsunamis: perturbed records never throw and never emit invalid lon/lat', () => {
+test('normalizeTsunamis: perturbed records never throw and never emit invalid lon/lat', async () => {
   const items = fx('noaa-tsunamis').items;
-  prop(perturbed(items), (recs) => { for (const e of normalizeTsunamis(recs)) { const p = eventProblems(e).filter((x) => /^(lon|lat)/.test(x)); assert.deepEqual(p, []); } });
+  await prop(perturbed(items), (recs) => { for (const e of normalizeTsunamis(recs)) { const p = eventProblems(e).filter((x) => /^(lon|lat)/.test(x)); assert.deepEqual(p, []); } });
 });
-test('normalizeVolcanoes: perturbed records never throw and never emit invalid lon/lat', () => {
+test('normalizeVolcanoes: perturbed records never throw and never emit invalid lon/lat', async () => {
   const items = fx('noaa-volcanoes').items;
-  prop(perturbed(items), (recs) => { for (const e of normalizeVolcanoes(recs)) { const p = eventProblems(e).filter((x) => /^(lon|lat)/.test(x)); assert.deepEqual(p, []); } });
+  await prop(perturbed(items), (recs) => { for (const e of normalizeVolcanoes(recs)) { const p = eventProblems(e).filter((x) => /^(lon|lat)/.test(x)); assert.deepEqual(p, []); } });
 });
-test('normalizeUsgs: perturbed features never emit invalid lon/lat', () => {
+test('normalizeUsgs: perturbed features never emit invalid lon/lat', async () => {
   const features = fx('usgs-earthquakes').geojson.features;
-  prop(perturbed(features), (recs) => {
+  await prop(perturbed(features), (recs) => {
     try { for (const e of normalizeUsgs({ features: recs })) assert.deepEqual(eventProblems(e).filter((x) => /^(lon|lat)/.test(x)), []); } catch (e) { if (e instanceof assert.AssertionError) throw e; /* thrown: tracked by BUG-PIPE-2 below */ }
   });
 });
-test('normalizeGlc: perturbed rows never throw and never emit invalid lon/lat', () => {
+test('normalizeGlc: perturbed rows never throw and never emit invalid lon/lat', async () => {
   const rows = parseCsv(fx('nasa-glc').csv);
-  prop(perturbed(rows, { stringOnly: true }), (recs) => { for (const e of normalizeGlc(recs)) assert.deepEqual(eventProblems(e).filter((x) => /^(lon|lat)/.test(x)), []); });
+  await prop(perturbed(rows, { stringOnly: true }), (recs) => { for (const e of normalizeGlc(recs)) assert.deepEqual(eventProblems(e).filter((x) => /^(lon|lat)/.test(x)), []); });
 });
-test('normalizeGdacsFloods: perturbed features never emit invalid lon/lat', () => {
+test('normalizeGdacsFloods: perturbed features never emit invalid lon/lat', async () => {
   const features = fx('gdacs-floods').features;
-  prop(perturbed(features), (recs) => {
+  await prop(perturbed(features), (recs) => {
     try { for (const e of normalizeGdacsFloods(recs)) assert.deepEqual(eventProblems(e).filter((x) => /^(lon|lat)/.test(x)), []); } catch (e) { if (e instanceof assert.AssertionError) throw e; }
   });
 });
 
-test('normalizers: events with out-of-range or non-finite coordinates are always dropped', () => {
+test('normalizers: events with out-of-range or non-finite coordinates are always dropped', async () => {
   const bad = fc.oneof(fc.constantFrom(NaN, Infinity, -Infinity, null, undefined, '5', 181, -181, 1e9), fc.double({ min: 180.0001, max: 1e6, noNaN: true }));
   const t = fx('noaa-tsunamis').items[0];
-  prop(fc.tuple(bad, bad), ([a, b]) => {
+  await prop(fc.tuple(bad, bad), ([a, b]) => {
     assert.equal(normalizeTsunamis([{ ...t, longitude: a }]).length, 0);
     assert.equal(normalizeTsunamis([{ ...t, latitude: b }]).length, 0);
     assert.equal(normalizeVolcanoes([{ ...fx('noaa-volcanoes').items[0], longitude: a }]).length, 0);
@@ -295,7 +295,7 @@ test('normalizers: events with out-of-range or non-finite coordinates are always
   }, 100);
 });
 
-test('FIRMS: aggregateFirms/firmsCellsToEvents on random rows keep every cell centre valid and counts consistent', () => {
+test('FIRMS: aggregateFirms/firmsCellsToEvents on random rows keep every cell centre valid and counts consistent', async () => {
   const row = fc.record({
     latitude: fc.oneof(fc.double({ min: -95, max: 95, noNaN: true }).map(String), fc.constantFrom('', 'x', 'NaN')),
     longitude: fc.oneof(fc.double({ min: -185, max: 185, noNaN: true }).map(String), fc.constantFrom('', 'x', 'NaN')),
@@ -304,7 +304,7 @@ test('FIRMS: aggregateFirms/firmsCellsToEvents on random rows keep every cell ce
     confidence: fc.constantFrom('l', 'n', 'h', 'low', 'nominal', 'high', '10', '50', '95', '', 'x'),
     frp: fc.oneof(fc.double({ min: 0, max: 5000, noNaN: true }).map(String), fc.constantFrom('', 'x')),
   });
-  prop(fc.array(row, { maxLength: 60 }), (rows) => {
+  await prop(fc.array(row, { maxLength: 60 }), (rows) => {
     const cells = new Map();
     const used = aggregateFirms(rows, 'S', cells);
     const { events, total_cells } = firmsCellsToEvents(cells);
@@ -316,8 +316,8 @@ test('FIRMS: aggregateFirms/firmsCellsToEvents on random rows keep every cell ce
   }, 300);
 });
 
-test('confidenceClass is total and returns one of three classes', () => {
-  prop(fc.oneof(fc.string({ maxLength: 10 }), fc.integer(), fc.double(), fc.constantFrom(null, undefined, true)), (c) => {
+test('confidenceClass is total and returns one of three classes', async () => {
+  await prop(fc.oneof(fc.string({ maxLength: 10 }), fc.integer(), fc.double(), fc.constantFrom(null, undefined, true)), (c) => {
     assert.ok(['low', 'nominal', 'high'].includes(confidenceClass(c)));
   }, 800);
 });
@@ -329,10 +329,10 @@ test('confidenceClass is total and returns one of three classes', () => {
 // fractional year passes the isNum(year) guard and the normalizers emit an unparseable date string.
 // src/fetch-catalogs.mjs:47-53 (isoFromParts) used by normalizeTsunamis:86 and normalizeVolcanoes:126.
 // Failing input: tsunami {year: 1950, month: 13} or {year: 1950, day: 99} or {year: 1950, month: 'x'}.
-test('BUG-PIPE-1 (fixed, regression): normalizeTsunamis/Volcanoes emit only parseable dates for wrong-typed or out-of-range date parts', () => {
+test('BUG-PIPE-1 (fixed, regression): normalizeTsunamis/Volcanoes emit only parseable dates for wrong-typed or out-of-range date parts', async () => {
   const t = fx('noaa-tsunamis').items[0], v = fx('noaa-volcanoes').items[0];
   const part = fc.oneof(fc.constantFrom('x', 13, 99, 32, 25, 61, -3, 1.5), junk);
-  prop(fc.record({ month: part, day: part, hour: part, minute: part }, { requiredKeys: [] }), (parts) => {
+  await prop(fc.record({ month: part, day: part, hour: part, minute: part }, { requiredKeys: [] }), (parts) => {
     for (const e of normalizeTsunamis([{ ...t, eventValidity: 3, ...parts }])) assert.equal(Number.isNaN(Date.parse(e.date)), false, `date=${e.date}`);
     for (const e of normalizeVolcanoes([{ ...v, ...parts }])) assert.equal(Number.isNaN(Date.parse(e.date)), false, `date=${e.date}`);
   }, 300);
@@ -341,9 +341,9 @@ test('BUG-PIPE-1 (fixed, regression): normalizeTsunamis/Volcanoes emit only pars
 // BUG-PIPE-2: normalizeUsgs calls new Date(p.time).toISOString() on any finite number; |time| > 8.64e15 ms
 // throws RangeError and aborts the whole catalog build. Failing input: properties.time = 1e21.
 // src/fetch-catalogs.mjs:170.
-test('BUG-PIPE-2 (fixed, regression): normalizeUsgs does not throw on out-of-range numeric time', () => {
+test('BUG-PIPE-2 (fixed, regression): normalizeUsgs does not throw on out-of-range numeric time', async () => {
   const f = fx('usgs-earthquakes').geojson.features[0];
-  prop(fc.constantFrom(1e21, -1e21, 8.65e15, -8.65e15), (time) => {
+  await prop(fc.constantFrom(1e21, -1e21, 8.65e15, -8.65e15), (time) => {
     normalizeUsgs({ features: [{ ...f, properties: { ...f.properties, time } }] });
   }, 20);
 });
@@ -351,9 +351,9 @@ test('BUG-PIPE-2 (fixed, regression): normalizeUsgs does not throw on out-of-ran
 // BUG-PIPE-3: normalizeGdacsFloods does new Date(`${p.fromdate}Z`).toISOString() with any truthy fromdate;
 // an unparseable string (e.g. "n/a", "0000") throws RangeError for the whole feed.
 // src/fetch-catalogs.mjs:225. Failing input: properties.fromdate = "n/a".
-test('BUG-PIPE-3 (fixed, regression): normalizeGdacsFloods does not throw on an unparseable fromdate', () => {
+test('BUG-PIPE-3 (fixed, regression): normalizeGdacsFloods does not throw on an unparseable fromdate', async () => {
   const f = fx('gdacs-floods').features[0];
-  prop(fc.constantFrom('n/a', 'garbage', 'T', '2020-13-45T00:00:00'), (fromdate) => {
+  await prop(fc.constantFrom('n/a', 'garbage', 'T', '2020-13-45T00:00:00'), (fromdate) => {
     normalizeGdacsFloods([{ ...f, properties: { ...f.properties, fromdate } }]);
   }, 20);
 });
@@ -361,9 +361,9 @@ test('BUG-PIPE-3 (fixed, regression): normalizeGdacsFloods does not throw on an 
 // BUG-PIPE-4: normalizeGlc only regex-matches the SHAPE dd/dd/dddd, so impossible calendar dates ("13/45/2020",
 // month 00) are emitted as events with unparseable dates. src/fetch-catalogs.mjs:188-192.
 // Failing input: event_date = "13/45/2020" (MM/DD/YYYY).
-test('BUG-PIPE-4 (fixed, regression): normalizeGlc never emits an unparseable date', () => {
+test('BUG-PIPE-4 (fixed, regression): normalizeGlc never emits an unparseable date', async () => {
   const r = parseCsv(fx('nasa-glc').csv)[0];
-  prop(fc.constantFrom('13/45/2020', '00/00/2020', '02/31/2021', '12/01/2020 25:61:61 PM'), (event_date) => {
+  await prop(fc.constantFrom('13/45/2020', '00/00/2020', '02/31/2021', '12/01/2020 25:61:61 PM'), (event_date) => {
     for (const e of normalizeGlc([{ ...r, event_date }])) assert.equal(Number.isNaN(Date.parse(e.date)), false, `date=${e.date}`);
   }, 20);
 });
@@ -371,8 +371,8 @@ test('BUG-PIPE-4 (fixed, regression): normalizeGlc never emits an unparseable da
 // BUG-PIPE-5: aggregateFirms builds the cell timestamp from raw acq_date / acq_time without validation, so a row with
 // a garbage acq_date yields a firmsCellsToEvents event whose `date` is not a date. src/fetch-catalogs.mjs:268,283.
 // Failing input: {latitude:'10.2', longitude:'20.2', acq_date:'garbage', confidence:'h'}.
-test('BUG-PIPE-5 (fixed, regression): FIRMS cells never carry an unparseable date', () => {
-  prop(fc.constantFrom('garbage', '', '2026-13-45', 'NaN-NaN-NaN'), (acq_date) => {
+test('BUG-PIPE-5 (fixed, regression): FIRMS cells never carry an unparseable date', async () => {
+  await prop(fc.constantFrom('garbage', '', '2026-13-45', 'NaN-NaN-NaN'), (acq_date) => {
     const cells = new Map();
     aggregateFirms([{ latitude: '10.2', longitude: '20.2', acq_date, acq_time: '0130', confidence: 'h', frp: '3' }], 'V', cells);
     for (const e of firmsCellsToEvents(cells).events) assert.equal(Number.isNaN(Date.parse(e.date)), false, `date=${e.date}`);

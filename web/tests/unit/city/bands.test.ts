@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { bands } from '../../../src/map/city/bands';
 import { pointInRing, pointSegment, signedArea, type P2 } from '../../../src/map/city/geometry';
@@ -10,9 +10,9 @@ describe('road surfaces', () => {
     expect(Math.max(...ring.map((p) => p[1]))).toBeCloseTo(3);
     expect(Math.max(...ring.map((p) => p[0]))).toBeCloseTo(103);
   });
-  it('covers the whole road and nothing beyond it, whatever the bends', () => {
+  it('covers the whole road and nothing beyond it, whatever the bends', async () => {
     const coord = fc.integer({ min: -60, max: 60 });
-    fc.assert(fc.property(fc.array(fc.tuple(coord, coord), { minLength: 2, maxLength: 7 }), fc.constantFrom(0.4, 1.4, 3, 9), fc.array(fc.tuple(fc.nat(6), fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: -0.9, max: 0.9, noNaN: true })), { minLength: 5, maxLength: 5 }), (line, half, probes) => {
+    await fc.assert(fc.property(fc.array(fc.tuple(coord, coord), { minLength: 2, maxLength: 7 }), fc.constantFrom(0.4, 1.4, 3, 9), fc.array(fc.tuple(fc.nat(6), fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: -0.9, max: 0.9, noNaN: true })), { minLength: 5, maxLength: 5 }), (line, half, probes) => {
       const rings = bands(line as P2[], half);
       for (const r of rings) for (const p of r) expect(Math.min(...line.slice(1).map((b, i) => pointSegment(p, line[i], b)))).toBeLessThanOrEqual(half * 1.11);
       for (const [s, t, side] of probes) {

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   main, parseCsv, normalizeTsunamis, tsunamiTitle, normalizeVolcanoes, normalizeUsgs, normalizeGlc, normalizeGdacsFloods,
-  aggregateFirms, firmsCellsToEvents, confidenceClass, isoFromParts, SOURCES,
+  aggregateFirms, firmsCellsToEvents, confidenceClass, isoFromParts, keepPlace, SOURCES,
 } from '../src/fetch-catalogs.mjs';
 
 const FX = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
@@ -251,4 +251,19 @@ test('FIRMS: a complete fetch keeps cells_total / cells_kept and reports no part
   assert.equal(meta.extra.cells_kept, ev.length);
   assert.ok(meta.extra.cells_total >= meta.extra.cells_kept);
   assert.ok(!('partial' in meta.extra));
+});
+
+test('keepPlace: a known place survives lost letters and renamed earthquakes; everything else is the new title', () => {
+  const previous = [
+    { id: 'a', title: 'M 7.3 - 47 km S of Doğubayazıt, Turkey' }, { id: 'b', title: 'M 8.0 - 41 km SW of San Vicente de Cañete, Peru' },
+    { id: 'c', title: 'M 8.3 - 68 km S of Shing?, Japan' }, { id: 'd', title: 'M 7.0 - 189 km ENE of Nagqu, China' },
+  ];
+  const next = [
+    { id: 'a', title: 'M 7.4 - 47 km S of Do?ubayaz?t, Turkey' }, { id: 'b', title: 'M 8.0 - 2007 Pisco, Peru Earthquake' },
+    { id: 'c', title: 'M 8.3 - 1946 Nankai Earthquake' }, { id: 'd', title: 'M 7.0 - 192 km ENE of Nagqu, China' }, { id: 'e', title: 'M 7.1 - East of Hokkaido, Japan' },
+  ];
+  assert.deepEqual(keepPlace(next, previous).map((e) => e.title), [
+    'M 7.4 - 47 km S of Doğubayazıt, Turkey', 'M 8.0 - 41 km SW of San Vicente de Cañete, Peru',
+    'M 8.3 - 1946 Nankai Earthquake', 'M 7.0 - 192 km ENE of Nagqu, China', 'M 7.1 - East of Hokkaido, Japan',
+  ]);
 });

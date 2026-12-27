@@ -1,6 +1,6 @@
 // Property-based tests for src/layers.ts (clampDate, timeToken, defaultDate, isSubDaily).
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { clampDate, timeToken, defaultDate, isSubDaily, type CatalogLayer } from '../../../src/layers';
 
 const RUNS = { numRuns: 400 };
@@ -22,8 +22,8 @@ const dayOfYear = (s: string) => Math.round((Date.parse(s) - Date.UTC(+s.slice(0
 afterEach(() => vi.useRealTimers());
 
 describe('clampDate', () => {
-  it('always lands inside [start, end]; identity inside; idempotent', () => {
-    fc.assert(fc.property(range, day(1900, 2100), fc.boolean(), ([s, e], d, withTime) => {
+  it('always lands inside [start, end]; identity inside; idempotent', async () => {
+    await fc.assert(fc.property(range, day(1900, 2100), fc.boolean(), ([s, e], d, withTime) => {
       const l = mk('P1D', s, e);
       const c = clampDate(l, withTime ? `${d}T12:34:56Z` : d);
       expect(c >= s && c <= e).toBe(true);
@@ -33,38 +33,38 @@ describe('clampDate', () => {
     }), RUNS);
   });
 
-  it('end "present" caps at yesterday', () => {
-    fc.assert(fc.property(day(2000, 2100), (d) => {
+  it('end "present" caps at yesterday', async () => {
+    await fc.assert(fc.property(day(2000, 2100), (d) => {
       const c = clampDate(mk('P1D', '2000-01-01', 'present'), d);
       expect(c >= '2000-01-01' && c <= yesterday()).toBe(true);
     }), RUNS);
   });
 
-  it('layers without time or with sub-daily steps just truncate to 10 chars', () => {
-    fc.assert(fc.property(fc.string({ minLength: 10, maxLength: 30 }), (d) => {
+  it('layers without time or with sub-daily steps just truncate to 10 chars', async () => {
+    await fc.assert(fc.property(fc.string({ minLength: 10, maxLength: 30 }), (d) => {
       expect(clampDate(noTime, d)).toBe(d.slice(0, 10));
       expect(clampDate(mk('PT10M', '2000-01-01', '2000-01-02'), d)).toBe(d.slice(0, 10));
     }), RUNS);
   });
 
-  it('defaultDate is within range and null without time', () => {
-    fc.assert(fc.property(range, ([s, e]) => {
+  it('defaultDate is within range and null without time', async () => {
+    await fc.assert(fc.property(range, ([s, e]) => {
       const d = defaultDate(mk('P1D', s, e))!;
       expect(d >= s && d <= e).toBe(true);
     }), RUNS);
     expect(defaultDate(noTime)).toBeNull();
   });
 
-  it('isSubDaily iff step starts with PT', () => {
-    fc.assert(fc.property(fc.constantFrom('P1D', 'P1Y', 'P16D', 'PT10M', 'PT1H', 'P1M'), (st) => {
+  it('isSubDaily iff step starts with PT', async () => {
+    await fc.assert(fc.property(fc.constantFrom('P1D', 'P1Y', 'P16D', 'PT10M', 'PT1H', 'P1M'), (st) => {
       expect(isSubDaily(mk(st, '2000-01-01', '2001-01-01'))).toBe(st.startsWith('PT'));
     }), { numRuns: 30 });
   });
 });
 
 describe('timeToken', () => {
-  it('P1D: the clamped date', () => {
-    fc.assert(fc.property(range, day(1990, 2040), ([s, e], d) => {
+  it('P1D: the clamped date', async () => {
+    await fc.assert(fc.property(range, day(1990, 2040), ([s, e], d) => {
       const l = mk('P1D', s, e);
       const t = timeToken(l, d);
       expect(t).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -72,8 +72,8 @@ describe('timeToken', () => {
     }), RUNS);
   });
 
-  it('P1Y: "YYYY" with format YYYY, else "YYYY-01-01"; year is the clamped year', () => {
-    fc.assert(fc.property(range, day(1990, 2040), ([s, e], d) => {
+  it('P1Y: "YYYY" with format YYYY, else "YYYY-01-01"; year is the clamped year', async () => {
+    await fc.assert(fc.property(range, day(1990, 2040), ([s, e], d) => {
       const c = clampDate(mk('P1Y', s, e), d);
       const y = timeToken(mk('P1Y', s, e, { format: 'YYYY' }), d);
       expect(y).toMatch(/^\d{4}$/);
@@ -84,8 +84,8 @@ describe('timeToken', () => {
     }), RUNS);
   });
 
-  it('P16D: token is a composite start (day-of-year 1,17,33,...), 0-15 days before the date, same year', () => {
-    fc.assert(fc.property(range, day(2000, 2030), ([s, e], d) => {
+  it('P16D: token is a composite start (day-of-year 1,17,33,...), 0-15 days before the date, same year', async () => {
+    await fc.assert(fc.property(range, day(2000, 2030), ([s, e], d) => {
       const l = mk('P16D', s, e);
       const c = clampDate(l, d);
       const t = timeToken(l, d);
@@ -107,8 +107,8 @@ describe('timeToken', () => {
     }
   });
 
-  it('PT10M: ISO with Z, on a 10-minute boundary, 40-50 minutes old', () => {
-    fc.assert(fc.property(fc.date({ min: new Date('2001-01-01T00:00:00Z'), max: new Date('2090-01-01T00:00:00Z'), noInvalidDate: true }), (now) => {
+  it('PT10M: ISO with Z, on a 10-minute boundary, 40-50 minutes old', async () => {
+    await fc.assert(fc.property(fc.date({ min: new Date('2001-01-01T00:00:00Z'), max: new Date('2090-01-01T00:00:00Z'), noInvalidDate: true }), (now) => {
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(now);
       const t = timeToken(mk('PT10M', '2000-01-01', 'present'), null);
@@ -120,9 +120,9 @@ describe('timeToken', () => {
     }), RUNS);
   });
 
-  it('no time dimension gives an empty token; null date falls back to the default', () => {
+  it('no time dimension gives an empty token; null date falls back to the default', async () => {
     expect(timeToken(noTime, '2020-01-01')).toBe('');
-    fc.assert(fc.property(range, ([s, e]) => {
+    await fc.assert(fc.property(range, ([s, e]) => {
       expect(timeToken(mk('P1D', s, e), null)).toBe(clampDate(mk('P1D', s, e), e));
     }), RUNS);
   });
