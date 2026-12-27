@@ -210,6 +210,7 @@ export function AssistantPanel(props: AssistantPanelProps) {
     setMsgs((m) => [...m, { id: ++idRef.current, role: 'user', text: q }]);
     setDraft('');
     setBusy(true);
+    window.dispatchEvent(new CustomEvent('gsar:asked')); // the tutorial's last step waits for a real question
     try {
       // the adapter may attach knowledge records for this question; they become citable sources
       const req = adapter.prepare ? await adapter.prepare(base) : base;

@@ -1,0 +1,236 @@
+/* Interactive tutorial (components/Tutorial.tsx): a card over the live globe, the light that travels between the
+   controls, the beacon on the globe and the opening of a chapter. Tokens and motion rules: see styles.css. */
+.tutorial {
+  position: fixed; left: 50%; bottom: 44px; translate: -50% 0; z-index: 20; width: min(384px, calc(100% - 24px)); box-sizing: border-box;
+  border: 1px solid var(--sar-line); border-radius: 16px; background: linear-gradient(var(--panel-2), var(--panel) 45%); box-shadow: var(--shadow-3);
+}
+.tutorial[style*='translate3d'] { translate: none; }
+.tutorial[data-kind='opening'] { visibility: hidden; }
+.tut-inner { position: relative; padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+/* the pointer: a small square turned 45 degrees on the edge that faces the control */
+.tutorial[data-side]:not([data-side='none'])::before { content: ''; position: absolute; width: 12px; height: 12px; margin: -7px; rotate: var(--turn, 45deg); background: var(--panel-2); border: solid var(--sar-line); border-width: 1px 0 0 1px; }
+.tutorial[data-side='below']::before { left: var(--tut-arrow); top: 0; }
+.tutorial[data-side='above']::before { left: var(--tut-arrow); top: 100%; --turn: 225deg; background: var(--panel); }
+.tutorial[data-side='right']::before { left: 0; top: var(--tut-arrow); --turn: -45deg; }
+.tutorial[data-side='left']::before { left: 100%; top: var(--tut-arrow); --turn: 135deg; }
+
+.tut-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--ctl-sm); }
+.tut-count { display: flex; flex-wrap: wrap; gap: 0 var(--sp-2); color: var(--muted); }
+.tut-count span:first-child:not(:last-child), .tut-count span:only-child { color: var(--sar); }
+.tut-end { flex: none; margin-left: auto; min-height: var(--ctl-sm); font-size: var(--fs-small); color: var(--muted); }
+
+/* progress: one pass of the satellite over the steps */
+.tut-orbit { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto var(--sp-2); overflow: visible; }
+.tut-orbit .path { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 4; }
+.tut-orbit .limb { fill: none; stroke: var(--line-2); stroke-width: 3; stroke-linecap: round; }
+.tut-orbit .swath { fill: none; stroke: var(--sar); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; }
+.tut-orbit .station .spot { fill: var(--panel); stroke: var(--line-3); stroke-width: 1.6; }
+.tut-orbit .station.now .spot { stroke: var(--sar); }
+.tut-orbit .station.on .spot { fill: var(--sar); stroke: var(--sar); }
+.tut-orbit .station .ring { fill: none; stroke: var(--sar); stroke-width: 1.4; opacity: 0; }
+.tut-orbit .beam { fill: var(--sar); opacity: 0.4; }
+.sat-glyph rect { fill: var(--sar); }
+.sat-glyph path { fill: var(--text-2); }
+.sat-glyph .dish { fill: none; stroke: var(--text-2); stroke-width: 1.4; stroke-linecap: round; }
+
+.tut-title { margin: 0 0 var(--sp-1); font: 600 24px/1.15 var(--display); color: var(--white); }
+.tut-title:focus, .tut-title:focus-visible { outline: none; }
+.tut-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
+/* the one thing to do now */
+.tut-cue { position: relative; display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); padding: 10px var(--sp-3); border-radius: 10px; background: var(--sar-dim); color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.3; }
+.tut-cue .tut-gesture { flex: none; color: var(--sar); }
+.tut-cue > span:not(.tut-dots) { flex: 1; }
+.tut-dots { flex: none; display: flex; gap: 5px; }
+.tut-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--sar-line); }
+.tut-dots i.on, .tut-dots i.now { background: var(--sar); }
+.tut-dots i.now { box-shadow: 0 0 0 3px var(--sar-dim); }
+
+.tut-won { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-3); align-items: start; margin-top: var(--sp-2); }
+.tut-won p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text); text-wrap: pretty; }
+.tut-won .tut-result { display: block; margin-bottom: 2px; font-size: 24px; font-weight: 500; color: var(--sar); }
+.tut-done { display: inline-flex; color: var(--ok); }
+.tut-won .tut-check { width: 30px; height: 30px; }
+.tut-check { flex: none; color: var(--ok); }
+.tut-check circle, .tut-check path { stroke-dasharray: 1; }
+
+.tut-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); min-height: var(--ctl); margin-top: var(--sp-3); }
+.tut-foot .link { font-size: var(--fs-small); }
+.tut-back { margin-left: auto; min-height: var(--ctl-sm); color: var(--muted); }
+/* for the keyboard: a map place without a mouse */
+.tut-use:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+.tut-alert { color: var(--warn); }
+.btn.tut-primary, .btn.tut-primary:hover, .btn.tut-primary:active { background: var(--sar); border-color: var(--sar); color: var(--on-sar); font-weight: 600; }
+.btn.tut-primary:hover { filter: brightness(1.08); }
+.tut-step { min-height: 0; }
+/* the time left before the next step fills the button; the mouse on the card stops the clock */
+.tut-continue { position: relative; overflow: hidden; border-color: var(--sar-line); }
+.tut-clock { position: absolute; inset: 0; background: var(--sar-dim); transform: scaleX(0); transform-origin: 0 50%; }
+.tut-continue span { position: relative; }
+
+/* ---- the first card (choose a chapter) and the last one (what you did) are wide, low on the screen */
+.tutorial[data-kind='picker'] { width: min(860px, calc(100% - 24px)); }
+.tutorial[data-kind='end'] { width: min(640px, calc(100% - 24px)); }
+.tutorial:is([data-kind='picker'], [data-kind='end']) .tut-inner { padding: var(--sp-4) 24px 24px; }
+.tutorial:is([data-kind='picker'], [data-kind='end']) .tut-title { font-size: 32px; }
+.tutorial:is([data-kind='picker'], [data-kind='end']) .tut-text { max-width: 60ch; }
+.tutorial[data-kind='picker'] .tut-head { position: absolute; right: 24px; top: var(--sp-3); }
+.tut-chapters { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+.tut-chapters li { display: grid; }
+.tut-chapter {
+  position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr; column-gap: 10px; align-items: baseline; padding: 0 var(--sp-3) var(--sp-3); overflow: hidden; text-align: left; cursor: pointer;
+  color: var(--muted); font-size: var(--fs-small); line-height: 1.4; background: var(--panel-3); border: 1px solid var(--line-2); border-radius: 12px;
+}
+.tut-chapter:hover { border-color: var(--sar); }
+.tut-chapter:active { background: var(--panel-4); }
+.tut-chapter b { font: 600 19px/1.2 var(--display); color: var(--white); }
+.tut-about { grid-column: 2; padding-top: 2px; }
+.tut-num { font-size: 15px; color: var(--sar); }
+.tut-chapter-done { position: absolute; right: 8px; top: 8px; display: grid; padding: 4px; border-radius: 50%; background: var(--overlay); }
+.ch-art { grid-column: 1 / -1; position: relative; display: block; height: 150px; margin: 0 calc(-1 * var(--sp-3)) var(--sp-3); overflow: hidden; background: radial-gradient(ellipse at 50% 100%, var(--line-2), var(--sky-deep) 75%); }
+.ch-art img { display: block; width: 100%; height: 100%; object-fit: cover; outline: 0; }
+.ch-art > img[src*='mountain'] { object-position: 45% 60%; scale: 1.18; }
+.ch-quake img { object-position: 60% 42%; }
+.ch-after { position: absolute; inset: 0; overflow: hidden; transform: translateX(50%); }
+.ch-after img { transform: translateX(-50%); }
+.ch-after .ch-water { position: absolute; inset: 0; opacity: 0.85; }
+.ch-wipe i { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--sar); }
+
+.tutorial[data-kind='end'] .tut-inner { overflow: hidden; border-radius: 15px; }
+.tutorial[data-kind='end'] .ch-art { height: 132px; margin: calc(-1 * var(--sp-4)) -24px var(--sp-3); }
+.tut-recap { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) 24px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.tut-recap li { display: flex; align-items: flex-start; gap: var(--sp-2); }
+.tut-recap li > span:last-child { display: grid; gap: 1px; }
+.tut-recap b { font-weight: 600; font-size: 15px; color: var(--text); }
+.tut-recap li.on span { color: var(--text-2); }
+.tut-recap .faint { font-size: var(--fs-micro); }
+.tut-skipped { flex: none; width: 16px; height: 16px; margin: 0 2px; border: 1.5px dashed var(--line-3); border-radius: 50%; }
+
+/* ---- over the app: the dimmed layer, the beacon, the hand. None of them takes a click. */
+.tut-veil { position: fixed; inset: 0; z-index: 19; width: 100vw; height: 100%; pointer-events: none; }
+.tut-beacon { position: fixed; left: 0; top: 0; z-index: 19; pointer-events: none; --c: var(--sar); }
+.tut-beacon.flood { --c: var(--cat-flood); }
+.tut-beacon b, .tut-beacon i { position: absolute; left: 0; top: 0; border-radius: 50%; }
+.tut-beacon b { width: 10px; height: 10px; margin: -5px; background: var(--c); box-shadow: 0 0 0 2px var(--black), 0 0 0 4px var(--c); }
+.tut-beacon.click b { width: 14px; height: 14px; margin: -7px; }
+.tut-beacon i { width: 84px; height: 84px; margin: -42px; border: 2px solid var(--c); opacity: 0; }
+.tut-beacon span { position: absolute; left: 0; top: 18px; translate: -50% 0; padding: 3px 10px; border-radius: 999px; white-space: nowrap; font-size: var(--fs-small); font-weight: 600; color: var(--white); background: var(--overlay); border: 1px solid var(--c); }
+.tut-hand { position: fixed; left: 0; top: 0; z-index: 21; pointer-events: none; }
+.tut-hand svg { position: absolute; left: -11px; top: -5px; fill: var(--white); stroke: var(--black); stroke-width: 1; }
+.tut-hand i { position: absolute; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: var(--sar-dim); border: 2px solid var(--sar); }
+/* the app steps back while a chapter opens; the wide cards take the place of the year bar */
+.app:has(.tutorial:is([data-kind='picker'], [data-kind='opening'], [data-kind='end'])) .history,
+.app:has(.tutorial:is([data-kind='picker'], [data-kind='opening'], [data-kind='end'])) .history-open { visibility: hidden; opacity: 0; }
+.app:has(.tutorial[data-kind='opening']) :is(.topbar, .maptools-status, .maplibregl-ctrl, .sat-canvas) { opacity: 0; }
+/* the card already says what to click: the app's own notes would say it twice */
+/* a notice about missing map data stays readable, but never blocks the place to press */
+.app:has(.tutorial[data-kind='step']) .map-error { pointer-events: none; }
+.app:has(.tutorial[data-kind='step']) .map-error .link { pointer-events: auto; }
+.app:has(.tutorial[data-kind='step']) :is(.hint, .maptools-info:has(.tut-gesture)) { display: none; }
+
+/* ---- a chapter opens: one pass of the satellite paints the title */
+.tut-open { position: fixed; inset: 0; z-index: 25; display: grid; align-items: center; justify-items: center; padding: 24px; background: radial-gradient(closest-side, var(--dim), transparent), var(--dim); }
+.to-skip { position: absolute; right: 24px; bottom: 24px; min-height: 44px; padding-inline: 20px; }
+.to-inner { width: min(820px, 100%); margin-top: calc(-0.5 * clamp(96px, 20vh, 170px)); }
+.to-num { margin: 0; font-size: 15px; letter-spacing: 0.06em; color: var(--sar); }
+.to-strip { position: relative; width: fit-content; max-width: 100%; padding-top: clamp(96px, 20vh, 170px); }
+.to-carrier { position: absolute; inset: 0; pointer-events: none; }
+/* the carrier is as wide as the strip and its right edge is the column being recorded now: satellite and beam sit on it */
+.to-sat { position: absolute; right: 0; top: 0; bottom: 0; width: 0; }
+.to-sat img { position: absolute; left: 0; top: 0; width: clamp(130px, 17vw, 200px); height: auto; translate: -74% 0; outline: 0; }
+.to-beam { position: absolute; left: -26px; width: 52px; top: clamp(22px, 3vw, 34px); bottom: 0; clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%); background: linear-gradient(var(--sar), var(--sar-dim)); opacity: 0.75; }
+.to-window { position: relative; overflow: hidden; }
+.to-picture { overflow: hidden; }
+.to-title { margin: 0; padding: 0.04em 0 0.12em; font: 600 clamp(46px, 9.4vw, 116px)/1 var(--display); letter-spacing: -0.015em; color: var(--white); text-wrap: balance; }
+.to-edge { position: absolute; right: 0; top: 0; bottom: 0; width: 3px; background: var(--sar); }
+.to-idea { margin: var(--sp-3) 0 0; font-size: clamp(17px, 2vw, 22px); color: var(--text); }
+.to-steps { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) 20px; color: var(--text-2); font-size: 15px; }
+.to-steps span { margin-right: var(--sp-2); color: var(--sar); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutorial { transition: transform var(--dur-3) var(--ease-out); animation: tut-in var(--dur-3) var(--ease-out); }
+  .tut-inner { animation: fade var(--dur-3) var(--ease-out); }
+  .tut-step { animation: tut-step var(--dur-3) var(--ease-out); }
+  .tut-cue { animation: tut-cue var(--dur-3) var(--ease-out) both; }
+  .tut-cue .tut-gesture { animation: tut-tap var(--dur-4) var(--ease-in-out) var(--dur-3) 2; }
+  .tut-won p { animation: tut-step var(--dur-3) var(--ease-out) var(--dur-2) both; }
+  .tut-check circle { animation: tut-draw var(--dur-3) var(--ease-out) both; }
+  .tut-check path { animation: tut-draw var(--dur-3) var(--ease-out) var(--dur-2) both; }
+  .tut-chapters li, .tut-recap li { animation: tut-rise var(--dur-3) var(--ease-out) calc(var(--i) * var(--dur-1) + var(--dur-1)) both; }
+  .tut-recap .tut-check circle, .tut-recap .tut-check path { animation-delay: calc(var(--i) * var(--dur-1) + var(--dur-3)); }
+  .tut-chapter { transition: background-color var(--ease), border-color var(--ease), transform var(--dur-2) var(--ease-out); }
+  .tut-chapter:hover { transform: translateY(-3px); }
+  .tut-clock { animation: tut-fill var(--hold) linear both; }
+  .tut-orbit .swath { transition: stroke-dashoffset var(--dur-4) var(--ease-in-out); }
+  .tut-orbit .sat { transition: transform var(--dur-4) var(--ease-in-out); }
+  .tut-orbit .spot { transition: fill var(--dur-3) var(--ease-out) var(--dur-3), stroke var(--dur-3) var(--ease-out) var(--dur-3); }
+  .tut-orbit .on .ring { animation: tut-ping var(--dur-4) var(--ease-out) var(--dur-3); }
+  .tut-beacon i { animation: tut-ring var(--dur-5) var(--ease-out) 3; }
+  .tut-beacon i:nth-child(2) { animation-delay: calc(var(--dur-5) / 3); }
+  .tut-beacon i:nth-child(3) { animation-delay: calc(var(--dur-5) / 1.5); }
+  .tut-beacon span { animation: fade var(--dur-3) var(--ease-out); }
+  .ch-after, .ch-after img, .ch-wipe i { transition: transform var(--dur-4) var(--ease-in-out); }
+  .tut-chapter:is(:hover, :focus-visible) .ch-after { transform: translateX(22%); }
+  .tut-chapter:is(:hover, :focus-visible) .ch-after img { transform: translateX(-22%); }
+  .tut-chapter:is(:hover, :focus-visible) .ch-wipe i { transform: translateX(-28cqw); }
+  .ch-art { container-type: inline-size; }
+  .ch-art > img { transition: transform var(--dur-4) var(--ease-in-out); }
+  .tut-chapter:is(:hover, :focus-visible) .ch-art:not(.ch-wipe) > img { transform: scale(1.06); }
+  .app:has(.tutorial) :is(.topbar, .maptools-status, .history, .sat-canvas) { transition: opacity var(--dur-3) var(--ease-out); }
+}
+@keyframes tut-in { from { opacity: 0; translate: -50% 14px; } }
+@keyframes tut-step { from { opacity: 0; transform: translateX(10px); } }
+@keyframes tut-cue { from { opacity: 0; transform: translateY(6px); } }
+@keyframes tut-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes tut-tap { 0%, 100% { transform: none; } 45% { transform: scale(0.82); } }
+@keyframes tut-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tut-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tut-ping { 0% { opacity: 1; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes tut-ring { 0% { opacity: 0.95; transform: scale(0.16); } 100% { opacity: 0; transform: scale(1); } }
+
+@media (forced-colors: active) { .tut-target { outline: 3px solid Highlight; outline-offset: 2px; } }
+
+/* low windows: the title, what to do now and the buttons always fit; the rest gives way */
+.tutorial { max-height: calc(100dvh - 16px); }
+.tut-inner { max-height: inherit; overflow-y: auto; scrollbar-width: thin; box-sizing: border-box; }
+@media (max-height: 700px) {
+  .tutorial[data-kind='step'] .tut-orbit { display: none; }
+  .tutorial[data-kind='end'] .ch-art { height: 84px; }
+  .ch-art { height: 112px; }
+}
+
+/* ---- phones: as low as it can be, so the globe stays in view */
+@media (max-width: 820px) {
+  .tutorial { translate: none; max-width: 560px; margin-inline: auto; }
+  .tutorial:is([data-kind='picker'], [data-kind='end']), .tutorial[data-kind='step'] { width: auto; }
+  /* the map is all that matters now: the card lies over the open sheet, not over the picture */
+  .app.has-panel .tutorial[data-over='true'], .app.has-panel:has(.timeline) .tutorial[data-over='true'] { bottom: 30px; }
+  .app:has(.tutorial) .map-error { left: 12px; right: 12px; width: auto; max-width: none; transform: none; font-size: var(--fs-micro); }
+  /* zoom buttons and scale stand on the card */
+  .app:has(.tutorial):not(.has-panel) .maplibregl-ctrl-bottom-left, .app:has(.tutorial):not(.has-panel) .maplibregl-ctrl-bottom-right { bottom: calc(var(--tut-h, 200px) + 34px); }
+  .tut-inner { padding: var(--sp-1) var(--sp-3) var(--sp-3); }
+  .tutorial:is([data-kind='picker'], [data-kind='end']) .tut-inner { padding: var(--sp-3) var(--sp-3) var(--sp-3); }
+  .tutorial:is([data-kind='picker'], [data-kind='end']) .tut-title { font-size: 26px; }
+  .tutorial[data-kind='picker'] .tut-head { right: var(--sp-3); top: var(--sp-1); }
+  .tut-head { min-height: 0; }
+  .tut-title { font-size: 20px; }
+  .tut-text { font-size: var(--fs-body); line-height: 1.4; }
+  .tut-cue { margin-top: var(--sp-2); padding: 8px var(--sp-3); }
+  .tut-foot { min-height: 0; margin-top: var(--sp-2); }
+  .tut-orbit { margin-bottom: 2px; }
+  /* working on the globe: the idea has been read, the instruction stays */
+  .tutorial:is([data-gesture='map'], [data-gesture='drag']) .tut-text { display: none; }
+  .tut-chapters { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); margin-top: var(--sp-3); }
+  .tut-chapter { grid-template-columns: 104px auto 1fr; grid-template-rows: auto auto; min-height: 76px; padding: 0 var(--sp-3) 0 0; }
+  .ch-art { grid-column: 1; grid-row: 1 / span 2; height: 100%; margin: 0 var(--sp-1) 0 0; }
+  .tut-num { align-self: end; }
+  .tut-chapter b { align-self: end; font-size: 18px; }
+  .tut-about { grid-column: 3; align-self: start; font-size: var(--fs-micro); line-height: 1.35; }
+  .tut-chapter-done { top: 50%; translate: 0 -50%; background: none; }
+  .tut-recap { grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: var(--fs-small); }
+  .tutorial[data-kind='end'] .ch-art { height: 96px; margin: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-3)) var(--sp-2); }
+  /* the picture gets the screen: no zoom buttons on it, and short dates */
+  .app:has(.tutorial[data-over='true']) .maplibregl-ctrl-bottom-right { visibility: hidden; }
+  .to-steps { flex-direction: column; }
+  .to-skip { right: 16px; bottom: 30px; }
+  @keyframes tut-in { from { opacity: 0; translate: 0 14px; } }
+}

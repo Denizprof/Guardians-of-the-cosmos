@@ -1,4 +1,5 @@
 import { boxRing, DRAG_MIN_PX, normalizeBox, pointBox, type Box } from '../inspect';
+import { DUR } from '../tutorial/motion';
 import { memo, useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { Map as MlMap, GeoJSONSource, ImageSource, Coordinates } from 'maplibre-gl';
@@ -61,6 +62,8 @@ export interface MapViewProps {
   selected: SarEvent | null;
   before: SarLayer | null;
   after: SarLayer | null;
+  /** A layer that fades in on top of the after image (the flood step of the tutorial). */
+  reveal?: SarLayer | null;
   mode: CompareMode;
   overlayOpacity: number;
   coverage: CoverageResult | null;
@@ -847,9 +850,23 @@ function MapView(p: MapViewProps) {
     if (p.mode === 'overlay') {
       if (p.after) A.push({ layer: p.after, opacity: p.overlayOpacity });
     } else if (p.after) B.push({ layer: p.after, opacity: 1 });
+    const extra = p.reveal && p.mode !== 'overlay' && p.reveal.id !== p.after?.id ? p.reveal : null;
+    if (extra) B.push({ layer: extra, opacity: 0 });
     syncImageLayers(a, A);
     syncImageLayers(b, B);
-  }, [loaded, p.before, p.after, p.mode, p.overlayOpacity]);
+    if (!extra) return;
+    // it comes up slowly, and only once its picture is there
+    const id = `sar-${extra.id}`;
+    const show = () => {
+      if (!b.getLayer(id) || !b.isSourceLoaded(id)) return;
+      b.off('sourcedata', show);
+      b.setPaintProperty(id, 'raster-opacity-transition', { duration: dur(DUR.scene), delay: 0 });
+      b.setPaintProperty(id, 'raster-opacity', 0.9);
+    };
+    b.on('sourcedata', show);
+    const raf = requestAnimationFrame(show);
+    return () => { cancelAnimationFrame(raf); b.off('sourcedata', show); };
+  }, [loaded, p.before, p.after, p.reveal, p.mode, p.overlayOpacity]);
 
   // Camera padding keeps the globe / target centred in the part of the map not covered by the side panel
   // (desktop) or the bottom sheet (phones). Side-by-side maps are half-size, so they get none.

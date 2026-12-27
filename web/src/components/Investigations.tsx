@@ -57,7 +57,7 @@ export const InvestigationsMenu = memo(function InvestigationsMenu({ events, sel
       </div>
       <div className="popover-body">
         {types.map((e) => (
-          <button key={e.category} type="button" className={'inv-row' + (e.category === activeCategory ? ' on' : '')} aria-pressed={e.category === activeCategory} aria-current={e.category === current ? 'true' : undefined} onClick={() => onSelect(e.id)}>
+          <button key={e.category} type="button" data-tut={`type-${e.category}`} className={'inv-row' + (e.category === activeCategory ? ' on' : '')} aria-pressed={e.category === activeCategory} aria-current={e.category === current ? 'true' : undefined} onClick={() => onSelect(e.id)}>
             <span className="dot" style={{ background: CATEGORY_COLOR[e.category] }} />
             <span className="inv-title">{CATEGORY_LABEL[e.category]}</span>
             {MAARIF[e.category] && (

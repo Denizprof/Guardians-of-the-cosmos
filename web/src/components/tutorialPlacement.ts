@@ -12,6 +12,10 @@ export interface PlaceInput {
   /** Space to leave free under the control (a list will open there), px. */
   keepBelow: number;
   obstacles: Rect[];
+  /** The visitor works on the globe itself: use a bottom corner, so the globe stays in view. */
+  aside?: boolean;
+  /** Where the card is now: it stays there while it covers nothing and the control has not changed. */
+  keep?: Placement | null;
 }
 
 const GAP = 16;
@@ -21,7 +25,7 @@ const DOCK_BOTTOM = 136;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
 const overlap = (a: Rect, b: Rect) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
-export function placeCard({ view, card, target, edge, keepBelow, obstacles }: PlaceInput): Placement {
+export function placeCard({ view, card, target, edge, keepBelow, obstacles, aside, keep }: PlaceInput): Placement {
   const { width: w, height: h } = card;
   const maxLeft = view.width - w - MARGIN;
   const maxTop = view.height - h - MARGIN;
@@ -48,11 +52,11 @@ export function placeCard({ view, card, target, edge, keepBelow, obstacles }: Pl
   const from = Math.max(0, ...free.filter((o) => o.left < view.width / 3).map((o) => o.right));
   const to = Math.min(view.width, ...free.filter((o) => o.right > (view.width * 2) / 3).map((o) => o.left));
   // the docks: bottom centre of what the open panels leave free, then the corners
-  options.push(
-    { left: clamp((from + to - w) / 2, MARGIN, maxLeft), top: clamp(view.height - DOCK_BOTTOM - h, MARGIN, maxTop), side: 'none', arrow: 0 },
-    { left: maxLeft, top: clamp(view.height - DOCK_BOTTOM - h, MARGIN, maxTop), side: 'none', arrow: 0 },
-    { left: MARGIN, top: clamp(view.height - DOCK_BOTTOM - h, MARGIN, maxTop), side: 'none', arrow: 0 },
-  );
+  const dock = (left: number, lift = 0): Placement => ({ left, top: clamp(view.height - DOCK_BOTTOM - lift - h, MARGIN, maxTop), side: 'none', arrow: 0 });
+  const centre = dock(clamp((from + to - w) / 2, MARGIN, maxLeft));
+  const corners = [dock(Math.max(MARGIN, to - w - 2 * MARGIN)), dock(from + 2 * MARGIN), dock(maxLeft), dock(MARGIN)];
+  options.push(...(aside ? [...corners.map((c) => ({ ...c, top: clamp((view.height - h) / 2, MARGIN, maxTop) })), ...corners, centre] : [centre, ...corners]));
+  if (keep) options.unshift({ ...keep, side: 'none', arrow: 0 });
   let best = options[options.length - 1];
   let least = Infinity;
   for (const o of options) {

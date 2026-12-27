@@ -1,0 +1,258 @@
+/* The introduction (components/Welcome.tsx) and the diagrams it shares with the front page (tutorial/scenes.tsx).
+   Tokens and motion rules: see styles.css. No raw colours here: a diagram uses the app's own colours, so amber is
+   always radar and blue is always water. */
+.tour {
+  position: relative; display: flex; flex-direction: column; width: 100%; max-width: 1240px; height: min(720px, 100%); overflow: hidden;
+  border-radius: 20px; background: linear-gradient(var(--panel-2), var(--panel) 30%); border: 1px solid var(--line-2); box-shadow: var(--shadow-3); color: var(--text-2); font-size: 15px; line-height: 1.5;
+}
+/* the blurred globe behind the dialog holds still, so the blur is worked out once and not on every frame */
+.app:has(.welcome) .sat-canvas { visibility: hidden; }
+.tour-top { flex: none; display: grid; grid-template-columns: 1fr minmax(0, 320px) 1fr; align-items: center; gap: var(--sp-4); padding: var(--sp-3) 28px var(--sp-1); }
+.tour-top .tut-orbit { margin: 0; }
+.tour-kicker { margin: 0; color: var(--sar); }
+.tour-skip { justify-self: end; font-size: var(--fs-small); color: var(--muted); }
+.tour-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 36px; align-items: start; padding: clamp(8px, 3.4vh, 32px) 28px var(--sp-4); overflow-y: auto; overscroll-behavior: contain; }
+.tour-say h1, .tour-say h2 { margin: 0 0 var(--sp-3); font: 600 clamp(30px, 3.4vw, 42px)/1.06 var(--display); color: var(--white); text-wrap: balance; }
+.tour-say :is(h1, h2):focus { outline: none; }
+.tour-text { margin: 0; font-size: 17px; line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
+.tour .tut-cue { margin-top: 20px; }
+.tour .tut-won { margin-top: 20px; }
+/* room for the success line, so nothing jumps when it comes */
+.tour-do { min-height: 80px; }
+.tour .tut-won p { font-size: 16px; }
+.tour-note { margin-top: 20px; padding-top: var(--sp-4); border-top: 1px solid var(--line-2); font-size: var(--fs-small); color: var(--muted); }
+.tour-note p { margin: 0 0 var(--sp-2); }
+.tour-note b { color: var(--warn); }
+.tour-actions { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-3); padding: var(--sp-3) 28px; border-top: 1px solid var(--line); }
+.tour-actions .btn { min-height: 44px; padding-inline: 20px; font-size: var(--fs-lead); }
+.tour-back { margin-right: auto; gap: 6px; }
+.tour-back svg { flex: none; }
+.tour-back[disabled] { visibility: hidden; }
+.tour-count { color: var(--faint); }
+.tour-next { position: relative; min-width: 132px; justify-content: center; overflow: hidden; }
+.tour-next::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--on-sar); transform: scaleX(0); transform-origin: 0 50%; }
+
+/* ---------- diagrams ---------- */
+.sc { display: grid; gap: var(--sp-3); min-width: 0; }
+.sc-stage { position: relative; border-radius: 14px; overflow: hidden; background: var(--sky-deep); box-shadow: inset 0 0 0 1px var(--hairline); }
+.sc-stage > svg { display: block; width: 100%; height: auto; }
+.sc-stage .bg { fill: var(--sky-deep); }
+.sc img { outline: 0; }
+.sc-credit { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.sc-controls { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.sc-chip { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; padding: 0 var(--sp-4); border: 1px solid var(--line-3); border-radius: 999px; background: var(--panel-3); color: var(--text); font-weight: 600; cursor: pointer; }
+.sc-chip:hover { border-color: var(--sar); }
+.sc-chip[aria-pressed='true'] { background: var(--sar); border-color: var(--sar); color: var(--on-sar); }
+
+/* 1. light: renders of one valley, laid over each other */
+.light-stage { aspect-ratio: 640 / 300; }
+.light-stage > svg, .light-stage .sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.light-stage .sky { background: linear-gradient(var(--cat-flood), var(--cat-glacier)); filter: saturate(0.55) brightness(0.86); }
+.light-stage .dark-sky { background: linear-gradient(var(--sky-deep), var(--sky-glow) 70%, var(--line-2)); filter: none; opacity: 0; }
+.light-stage .valley { position: absolute; left: 0; bottom: -10%; width: 100%; height: auto; }
+.light-stage .at-night { opacity: 0; }
+.light-stage .clouds { position: absolute; left: 30%; top: 25%; width: 68%; opacity: 0; transform: translateX(45%); }
+.light-stage .clouds img { display: block; width: 100%; height: auto; }
+.light-stage .clouds .by-night { position: absolute; inset: 0; filter: brightness(0.26) saturate(0.3); opacity: 0; }
+.sc-light.night .clouds img { opacity: 0; }
+.sc-light.night .clouds .by-night { opacity: 1; }
+.sc-light .stars { fill: var(--white); opacity: 0; }
+.sc-light.night :is(.dark-sky, .stars, .at-night) { opacity: 1; }
+.sc-light.night .valley:not(.at-night) { opacity: 0; }
+.sc-light.night .sun { transform: translateY(190px); opacity: 0; }
+.sc-light .rays { fill: none; stroke: var(--white); stroke-width: 1.6; stroke-dasharray: 3 7; stroke-linecap: round; opacity: 0.85; }
+.sc-light .cone { fill: var(--white); opacity: 0.16; }
+.sc-light:is(.cloudy, .night) :is(.cone, .rays) { opacity: 0; }
+.sc-light .foot { fill: var(--sar); opacity: 0.55; }
+.sc-light.cloudy .clouds { opacity: 1; transform: none; }
+.sc-light .waves path { fill: none; stroke: var(--sar); stroke-width: 3; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.sc-light > :is(.light-stage, .sc-controls) { grid-area: 1 / 1; }
+.sc-light > .sc-controls { z-index: 1; align-self: end; justify-self: start; margin: 0 0 12px 12px; }
+.sc-screens { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.screen { position: relative; margin: 0; }
+.screen > div { position: relative; aspect-ratio: 800 / 413; overflow: hidden; border-radius: 12px; border: 2px solid var(--line-3); background: var(--black); }
+.screen.rad > div { border-color: var(--sar); }
+.screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.screen figcaption { position: absolute; left: 10px; top: 10px; padding: 2px 10px; border-radius: 999px; background: var(--overlay); font-size: var(--fs-small); font-weight: 600; color: var(--text); }
+.screen.rad figcaption { color: var(--sar); }
+.screen .dark { position: absolute; inset: 0; background: var(--sky-deep); opacity: 0; }
+.sc-light.night .screen .dark { opacity: 0.95; }
+/* a few lamps in the village: that is all a camera gets at night */
+.screen .lamps { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 69.4% 17%, var(--text) 0, transparent 1.6%), radial-gradient(circle at 76.8% 21%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 66% 26.5%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 71% 30%, var(--text) 0, transparent 1.6%), radial-gradient(circle at 75.4% 34.2%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 79.7% 37.6%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 87% 29.6%, var(--text) 0, transparent 1.6%), radial-gradient(circle at 63.8% 43%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 69.5% 41.3%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 58.5% 37.8%, var(--text) 0, transparent 1.6%), radial-gradient(circle at 54.7% 46.2%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 61.9% 52%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 67.6% 56.2%, var(--text) 0, transparent 1.6%), radial-gradient(circle at 72.4% 58.6%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 76.6% 47.6%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 81% 55.5%, var(--text) 0, transparent 1.6%), radial-gradient(circle at 58.1% 59.4%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 49.4% 64%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 63.4% 66.8%, var(--text) 0, transparent 1.6%), radial-gradient(circle at 54.9% 69.6%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 60.5% 75.8%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 76.9% 72.1%, var(--text) 0, transparent 1.6%), radial-gradient(circle at 84.7% 76.5%, var(--text) 0, transparent 1.1%), radial-gradient(circle at 73.5% 80.6%, var(--text) 0, transparent 1.1%); }
+.sc-light.night:not(.cloudy) .screen .lamps { opacity: 1; }
+.screen .cover { opacity: 0; transform: translateX(18%); }
+.sc-light.cloudy .screen .cover { opacity: 1; transform: none; }
+.screen .scan { position: absolute; inset: 0; border-right: 2px solid var(--sar); background: linear-gradient(90deg, transparent 70%, var(--sar-dim)); transform: translateX(-105%); }
+
+/* 2. echo */
+.sc-echo { gap: 0; overflow: hidden; border-radius: 14px; background: radial-gradient(ellipse at 60% 75%, var(--line-2), var(--sky-deep) 68%); box-shadow: inset 0 0 0 1px var(--hairline); }
+.sc-echo .sc-stage { border-radius: 0; background: none; box-shadow: none; }
+.sc-echo line, .sc-echo .r-out { fill: none; stroke-width: 2; stroke-linecap: round; }
+.sc-echo .r-in { stroke: var(--sar); stroke-dasharray: 2 6; opacity: 0.8; }
+.sc-echo .r-out.lost { stroke: var(--faint); }
+.sc-echo .r-out.weak { stroke: var(--sar); stroke-width: 2.5; opacity: 0.8; }
+.sc-echo .r-out.strong { stroke: var(--sar); stroke-width: 5; }
+.sc-echo .packet { opacity: 0; }
+.sc-echo .packet path, .sc-echo .p-rings path { fill: none; stroke: var(--sar); stroke-width: 3; stroke-linecap: round; }
+.sc-echo .p-rings path { opacity: 0; stroke-width: 2; }
+/* the three columns stand exactly under the three grounds of the drawing (120, 290, 460 to 620 of 10..630) */
+.echo-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2%; padding: 0 1.61% var(--sp-3) 17.74%; margin-top: -1px; }
+.echo-pick { display: grid; align-content: start; gap: 2px; justify-items: start; padding: 0; border: 0; background: none; color: var(--muted); text-align: left; cursor: pointer; font-size: var(--fs-small); }
+.echo-pick b { margin-top: var(--sp-2); font-size: 15px; color: var(--text); }
+.echo-pick .back { min-height: 20px; color: var(--sar); font-weight: 600; }
+.echo-pick.seen .back { color: var(--text-2); font-weight: 400; }
+.echo-pick .pixel { position: relative; width: 100%; height: 46px; border-radius: 0 0 8px 8px; background: repeating-linear-gradient(45deg, var(--panel-3) 0 5px, var(--panel-2) 5px 10px); box-shadow: inset 0 0 0 1px var(--line-3); overflow: hidden; }
+.echo-pick .pixel::after { content: ''; position: absolute; inset: 0; opacity: 0; background: var(--px); }
+.echo-pick.water { --px: var(--black); }
+.echo-pick.field { --px: var(--faint); }
+.echo-pick.town { --px: var(--white); }
+.echo-pick.seen .pixel::after { opacity: 1; }
+.echo-pick:hover .pixel { box-shadow: inset 0 0 0 2px var(--sar); }
+.echo-pick:disabled { cursor: default; }
+
+/* 3. wipe */
+.wipe { --at: 50; position: relative; aspect-ratio: 4 / 3; max-height: min(500px, calc(100dvh - 300px)); width: 100%; margin-inline: auto; overflow: hidden; border-radius: 14px; background: var(--black); cursor: ew-resize; touch-action: pan-y; user-select: none; container-type: inline-size; }
+.wipe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wipe-before { clip-path: inset(0 calc(100% - var(--at) * 1%) 0 0); }
+.wipe-water { opacity: 0; }
+.wipe-water.on { opacity: 0.82; }
+.wipe-line { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--white); transform: translateX(calc(var(--at) * 1cqw)); }
+.wipe-line i { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: var(--white); box-shadow: var(--shadow-1); }
+.wipe-line i::before { content: '⇔'; position: absolute; inset: 0; display: grid; place-items: center; font: 600 18px var(--mono); color: var(--ink); }
+.wipe-line i:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.wipe-tag { position: absolute; top: 10px; padding: 3px 10px; border-radius: 999px; font-size: var(--fs-small); font-weight: 600; background: var(--overlay); color: var(--text); }
+/* each date belongs to its image and moves with the line, as on the map */
+.wipe-tag { white-space: nowrap; }
+.wipe-tag.before { right: calc(100% - var(--at) * 1% + 12px); }
+.wipe-tag.after { left: calc(var(--at) * 1% + 12px); }
+.wipe-key { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; font-size: var(--fs-small); background: var(--overlay); color: var(--text); opacity: 0; }
+.wipe-key.on { opacity: 1; }
+.wipe-key i { width: 12px; height: 12px; border-radius: 3px; background: var(--cat-flood); }
+
+/* 4. motion */
+.motion-stage { background: radial-gradient(ellipse at 25% 100%, var(--sky-glow), var(--sky-deep) 78%); }
+.motion-stage > svg { position: relative; }
+.motion-stage .cut { position: absolute; left: 0; bottom: 0; width: 43.75%; height: 41.667%; }
+.motion-stage .old-ground { fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.motion-stage .scope { fill: var(--panel); stroke: var(--line-2); }
+.motion-stage .axis { fill: none; stroke: var(--line-2); }
+.motion-stage .wave { fill: none; stroke-width: 3; }
+.motion-stage .wave.first { stroke: var(--neutral); }
+.motion-stage .wave.second { stroke: var(--sar); }
+.motion-stage .lag { fill: none; stroke: var(--faint); stroke-dasharray: 3 4; }
+.motion-stage .lag-bar { fill: none; stroke: var(--sar); stroke-width: 4; stroke-linecap: round; }
+.motion-stage .tag { position: absolute; left: 48.4%; font-size: var(--fs-small); font-weight: 600; color: var(--neutral); }
+.motion-stage .t1 { top: 8%; }
+.motion-stage .t2 { top: 50%; color: var(--sar); }
+.motion-stage .larger { left: 1.4%; bottom: 6px; max-width: 40%; box-sizing: border-box; padding: 1px 8px; border-radius: 8px; background: var(--overlay); color: var(--text); font-weight: 500; font-size: var(--fs-micro); }
+.cycle-ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: var(--fs-micro); font-weight: 400; color: var(--muted); }
+.cycle-ends i { font-style: normal; }
+.motion-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-3); align-items: start; }
+.motion-slider { display: grid; gap: var(--sp-2); align-content: start; color: var(--text); font-weight: 600; }
+.motion-slider b { font-size: 20px; font-weight: 500; color: var(--sar); }
+.motion-slider input { -webkit-appearance: none; appearance: none; height: 44px; background: none; }
+.motion-slider input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, transparent calc(var(--mark) - 1.5px), var(--white) 0 calc(var(--mark) + 1.5px), transparent 0), linear-gradient(90deg, var(--sar) var(--v), var(--line-3) 0); }
+.motion-slider input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--sar) var(--v), var(--line-3) 0); }
+.motion-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: var(--white); box-shadow: var(--shadow-1); }
+.motion-slider input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--white); }
+.cycle { position: relative; height: 12px; }
+.cycle i { position: absolute; inset: 0; border-radius: 6px; }
+.cycle em { position: absolute; top: -5px; width: 22px; height: 22px; margin-left: -11px; border: 3px solid var(--white); border-radius: 50%; box-shadow: var(--shadow-1); }
+.fringe { margin: 0; font-size: var(--fs-small); }
+.fringe canvas, .fringe img { display: block; width: 100%; height: auto; aspect-ratio: 132 / 100; object-fit: cover; border-radius: 12px; background: var(--panel-3); }
+.fringe figcaption { margin-top: 6px; color: var(--text-2); }
+.fringe.real > div { position: relative; overflow: hidden; border-radius: 12px; }
+.fringe.real .veiled { filter: grayscale(1) brightness(0.3) blur(5px); }
+.fringe.real .clear { position: absolute; inset: 0; opacity: 0; }
+.fringe.real.on .clear { opacity: 1; }
+.fringe figcaption b { font-weight: 600; color: var(--text); }
+
+/* 5. trust: three sheets, one above the other */
+.sc-trust { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--sp-4); align-items: center; }
+.stack { position: relative; height: clamp(300px, 52vh, 470px); perspective: 1400px; }
+.plane { position: absolute; left: 50%; top: 58%; width: min(250px, 80%); aspect-ratio: 4 / 3; translate: -50% -50%; border-radius: 10px; overflow: hidden; border: 2px solid var(--c); background: var(--b, transparent); transform: rotateX(56deg) rotateZ(-36deg) translateZ(var(--z)); }
+.plane img, .plane svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.p0 { --c: var(--ev-observation); --z: -40px; }
+.p1 { --c: var(--ev-derived); --z: 50px; }
+.p2 { --c: var(--ev-interpretation); --z: 140px; }
+.p1, .p2 { --b: var(--scrim); }
+.plane path { fill: var(--ev-interpretation); fill-opacity: 0.22; stroke: var(--ev-interpretation); stroke-width: 7; stroke-dasharray: 16 12; stroke-linejoin: round; }
+.stack:not(.s-1) .plane { opacity: 0.42; }
+.s0 .p0, .s1 .p1, .s2 .p2 { opacity: 1 !important; }
+.s0 .p0 { --z: -10px; }
+.s1 .p1 { --z: 78px; }
+.s2 .p2 { --z: 168px; }
+.trust-list { display: flex; flex-direction: column-reverse; gap: var(--sp-2); }
+.trust { display: grid; gap: 2px; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line-2); border-left: 4px solid var(--c); border-radius: 10px; background: var(--panel-2); color: var(--text-2); text-align: left; cursor: pointer; font-size: var(--fs-small); line-height: 1.45; }
+.trust:hover { border-color: var(--c); }
+.trust b { font-size: 15px; font-weight: 600; color: var(--c); }
+.trust.t-obs { --c: var(--ev-observation); }
+.trust.t-der { --c: var(--ev-derived); }
+.trust.t-int { --c: var(--ev-interpretation); }
+.trust[aria-pressed='true'] { background: var(--panel-4); }
+.trust:not(.seen) span { display: none; }
+.trust:disabled { cursor: default; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tour-scene { animation: fade var(--dur-4) var(--ease-out); }
+  .tour-say > * { animation: tut-step var(--dur-3) var(--ease-out) both; }
+  .tour-say > *:nth-child(3) { animation-delay: var(--dur-1); }
+  .tour-say > *:nth-child(4) { animation-delay: var(--dur-2); }
+  .tour-next.runs::after { animation: tut-fill var(--hold) linear both; }
+  .tour-next, .sc-chip, .trust { transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out); }
+  .sc-light :is(.dark-sky, .at-night, .stars, .rays, .cone), .screen .dark { transition: opacity var(--dur-4) var(--ease-in-out); }
+  /* the day goes only when the night is fully there: no gap shines through between them */
+  .sc-light .valley:not(.at-night) { transition: opacity var(--dur-1) linear; }
+  .sc-light.night .valley:not(.at-night) { transition-delay: var(--dur-4); }
+  .sc-light :is(.sun, .clouds), .screen .cover { transition: transform var(--dur-5) var(--ease-out), opacity var(--dur-4) var(--ease-in-out); }
+  .light-stage .clouds img, .screen .lamps { transition: opacity var(--dur-4) var(--ease-in-out); }
+  .echo-sat { transition: transform var(--dur-3) var(--ease-in-out); }
+  .echo-pick.seen .pixel::after { transition: opacity var(--dur-3) var(--ease-out); }
+  .wipe-water, .wipe-key { transition: opacity var(--dur-5) var(--ease-in-out); }
+  .fringe.real .clear { transition: opacity var(--dur-5) var(--ease-in-out); }
+  .plane { transition: transform var(--dur-4) var(--ease-in-out), opacity var(--dur-3) var(--ease-out); animation: sheet var(--dur-5) var(--ease-out) both; }
+  .trust span { animation: tut-cue var(--dur-3) var(--ease-out); }
+}
+@keyframes sheet { from { opacity: 0; transform: rotateX(56deg) rotateZ(-36deg) translateZ(0); } }
+
+/* a low window: smaller diagrams, so the whole of each one is in view */
+@media (max-height: 780px) and (min-width: 901px) {
+  .tour-body { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); padding-top: var(--sp-2); }
+}
+
+@media (max-width: 900px) {
+  .welcome:has(.tour) { padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel); }
+  .tour { height: 100%; max-width: none; border: 0; border-radius: 0; }
+  .tour-top { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-3); padding: var(--sp-2) 16px 0; }
+  .tour-kicker { display: none; }
+  .tour-top .tut-orbit { max-width: 260px; }
+  /* the words stand at the bottom, near the thumb, at the same height for every idea; the diagram has the rest */
+  .tour-body { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-2) 16px var(--sp-3); }
+  .tour-scene { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .tour-say { flex: none; }
+  .tour-say h1, .tour-say h2 { font-size: 28px; margin-bottom: var(--sp-2); }
+  .tour-text { font-size: 16px; }
+  .tour .tut-cue, .tour .tut-won { margin-top: var(--sp-3); }
+  .tour-actions { padding: var(--sp-2) 16px; gap: var(--sp-2); }
+  .tour-actions .btn { padding-inline: 14px; font-size: 15px; }
+  .tour-count { display: none; }
+  .wipe { max-height: none; }
+  .motion-row { grid-template-columns: 1fr 1fr; }
+  .motion-slider { grid-column: 1 / -1; }
+  .sc-light > .sc-controls { grid-area: auto; margin: 0; }
+  .tour-back span { display: none; }
+  .motion-stage .tag { font-size: var(--fs-micro); line-height: 1; }
+  .motion-stage .larger { padding: 2px 6px; font-size: 10px; line-height: 1.2; }
+  .stack { height: 196px; }
+  .plane { top: 62%; width: 150px; }
+  .p1 { --z: 22px; }
+  .p2 { --z: 76px; }
+  .s1 .p1 { --z: 38px; }
+  .s2 .p2 { --z: 92px; }
+  /* one open at a time, so all of it fits */
+  .trust:not([aria-pressed='true']) span { display: none; }
+  .trust { padding: 10px var(--sp-3); }
+  .tour-note { margin-top: var(--sp-2); padding-top: var(--sp-2); }
+  .tour-note p { margin-bottom: 4px; font-size: var(--fs-micro); line-height: 1.4; }
+  .sc-trust { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

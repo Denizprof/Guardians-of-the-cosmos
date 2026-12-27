@@ -359,7 +359,7 @@ function useReducedMotion(): boolean {
 
 interface StageProps { id: SceneId; level: Level }
 
-/** An animation with Play/Pause, a step list that follows the loop, and chapter buttons that jump to a step. */
+/** An animation that tells its story once and rests on the finished picture, with Play/Pause/Play again and a step list that follows it and jumps to a step. */
 function SceneStageBase({ id, level }: StageProps) {
   const spec = SCENES[id];
   const reduced = useReducedMotion();
@@ -371,14 +371,15 @@ function SceneStageBase({ id, level }: StageProps) {
     startedAt.current = performance.now();
     setClock(st.t0);
     if (!st.playing) return;
-    const loop = setTimeout(() => setSt((s) => ({ epoch: s.epoch + 1, t0: 0, playing: true })), Math.max(50, (spec.duration - st.t0) * 1000));
+    const end = setTimeout(() => setSt((s) => ({ epoch: s.epoch + 1, t0: spec.still, playing: false })), Math.max(50, (spec.duration - st.t0) * 1000));
     const tick = setInterval(() => setClock(Math.min(spec.duration, st.t0 + (performance.now() - startedAt.current) / 1000)), 120);
-    return () => { clearTimeout(loop); clearInterval(tick); };
-  }, [st.epoch, st.playing, st.t0, spec.duration]);
+    return () => { clearTimeout(end); clearInterval(tick); };
+  }, [st.epoch, st.playing, st.t0, spec.duration, spec.still]);
 
+  const over = !st.playing && st.t0 >= spec.still;
   const toggle = () => setSt(st.playing
     ? { epoch: st.epoch + 1, t0: Math.min(spec.duration, st.t0 + (performance.now() - startedAt.current) / 1000), playing: false }
-    : { epoch: st.epoch + 1, t0: st.t0 >= spec.duration - 0.3 ? 0 : st.t0, playing: true });
+    : { epoch: st.epoch + 1, t0: over ? 0 : st.t0, playing: true });
   const jump = (t: number) => setSt({ epoch: st.epoch + 1, t0: t, playing: true });
   const active = stepAt(spec, clock);
   const View = VIEWS[id];
@@ -389,9 +390,16 @@ function SceneStageBase({ id, level }: StageProps) {
         <svg key={st.epoch} viewBox="0 0 400 240" role="img" aria-label={spec.alt} className="help-svg" style={{ '--t0': `${st.t0}s` } as CSSProperties}>
           <View />
         </svg>
-        <button type="button" className="help-play" onClick={toggle} aria-label={st.playing ? 'Pause the animation' : 'Play the animation'}>
-          {st.playing ? '❚❚ Pause' : '▶ Play'}
-        </button>
+        <div className="help-ctl">
+          <button type="button" className="help-play" onClick={toggle} aria-label={st.playing ? 'Pause the animation' : 'Play the animation'}>
+            {st.playing ? 'Pause' : over ? 'Play again' : 'Play'}
+          </button>
+          <span className="help-bar" aria-hidden="true">{spec.steps.map((s, i) => {
+            const until = spec.steps[i + 1]?.t ?? spec.duration;
+            const part = over ? 1 : Math.max(0, Math.min(1, (clock - s.t) / (until - s.t)));
+            return <i key={s.t} style={{ flexGrow: until - s.t, '--part': part } as CSSProperties} />;
+          })}</span>
+        </div>
       </div>
       <ol className="help-steps" aria-label="Steps of the animation">
         {spec.steps.map((s, i) => (
