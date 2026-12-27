@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { appReady, asfFixture, photonFixture, openInvestigation } from '../fixtures';
 
 export { expect, appReady };
-export { landing, openInvestigation, panel, hashOf, hashParams, anyPanel, aboutPanel, probePanel, openAbout } from '../fixtures';
+export { chooseActivity, drawer, landing, openInvestigation, openMoreDetails, pressTool, panel, hashOf, hashParams, anyPanel, aboutPanel, probePanel, openAbout } from '../fixtures';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const WEB = path.resolve(here, '../../..');

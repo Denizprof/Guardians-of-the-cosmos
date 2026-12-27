@@ -309,6 +309,7 @@ Guardians-of-the-cosmos/
 | --- | --- |
 | [docs/design-brief.md](docs/design-brief.md) | Challenge, problem, users, goals and design principles |
 | [docs/final-report.md](docs/final-report.md) | Feature inventory, methods, results, tests and known limitations |
+| [docs/neden-global-sar.md](docs/neden-global-sar.md) | Why use this instead of Google Earth? Ready answers, in Turkish |
 | [docs/data-sources.md](docs/data-sources.md) | Every dataset and API used, with licences |
 | [docs/assistant-integration.md](docs/assistant-integration.md) | AI assistant integration and contract |
 | [assistant-model/README.md](assistant-model/README.md) | The in-browser assistant: knowledge base, trained intent classifier, measured results |

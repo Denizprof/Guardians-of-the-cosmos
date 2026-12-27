@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page, Route } from '@playwright/test';
-import { appReady, expect, FIX, openInvestigation, stubExternal, test } from './helpers';
+import { appReady, expect, FIX, openInvestigation, openMoreDetails, stubExternal, test } from './helpers';
 
 const cmr = JSON.parse(fs.readFileSync(path.join(FIX, 'cmr.fixture.json'), 'utf8'));
 const HITS: Record<string, number> = cmr.hitsByShortName;
@@ -38,6 +38,7 @@ const edp = (p: Page) => p.getByRole('region', { name: 'NASA Earthdata available
 async function open(page: Page) {
   await appReady(page);
   await openInvestigation(page, /Venezuela earthquakes/);
+  await openMoreDetails(page);
   const btn = page.getByRole('button', { name: 'Search NASA Earthdata' });
   await btn.scrollIntoViewIfNeeded();
   await btn.click();
@@ -49,6 +50,7 @@ test.describe('NASA Earthdata panel', () => {
     const log = await routeCmr(page);
     await appReady(page);
     await openInvestigation(page, /Venezuela earthquakes/);
+    await openMoreDetails(page);
     await expect(page.getByRole('button', { name: 'Search NASA Earthdata' })).toBeVisible();
     await expect(edp(page)).toHaveCount(0);
     expect(log.collections).toHaveLength(0);

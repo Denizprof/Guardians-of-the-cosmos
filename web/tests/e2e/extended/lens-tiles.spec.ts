@@ -27,7 +27,9 @@ async function openLens(page: Page) {
   await expect(page.locator('.map.lens[data-ready="true"] canvas')).toBeAttached();
 }
 
-test.describe('SAR lens tile loading', () => {
+// Skipped: commit e791e23 took the "SAR lens" button away, so a visitor cannot open the lens any more (its code is still in
+// App.tsx, MapView.tsx and SarLens.tsx). Turn these on again if the button returns, or delete them together with that code.
+test.describe.skip('SAR lens tile loading', () => {
   test('a one-off HTTP 500 is asked for again: no hole, no warning, no notice', async ({ page }) => {
     await stubExternal(page);
     const seen = new Map<string, number>();

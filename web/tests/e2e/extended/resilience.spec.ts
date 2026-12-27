@@ -5,24 +5,23 @@
 // Console errors caused by the injected failures are tolerated only through narrow patterns (allow.console);
 // uncaught exceptions are never tolerated.
 import type { Page } from '@playwright/test';
-import { appReady, expect, hashOf, openInvestigation, panel, readData, stubExternal, test } from './helpers';
+import { appReady, expect, hashOf, landing, openInvestigation, openMoreDetails, panel, pressTool, readData, stubExternal, test } from './helpers';
 
 const isThirdParty = (url: string) => !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url) && /^https?:/.test(url);
 const search = (p: Page) => p.getByRole('combobox', { name: /Search places/ });
-const toolbar = (p: Page) => p.getByRole('toolbar', { name: 'Map tools' });
 const filtersPopover = (p: Page) => p.getByRole('complementary', { name: 'Map filters' });
 const sleep = (ms: number) => new Promise((f) => setTimeout(f, ms));
 
 /** Injected network failures surface as these console messages (browser resource errors, MapLibre/fetch failures). */
 const NET_NOISE = [/Failed to load resource/, /net::ERR_/, /AJAXError/, /Failed to fetch/, /NetworkError/, /Load failed/];
 
-/** The app responds to input: an investigation opens from the strip and closes with Escape. */
+/** The app responds to input: an investigation opens from the Investigations menu and closes with Escape. */
 async function expectUsable(page: Page) {
   await openInvestigation(page, /Limpopo/);
   await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Limpopo and Incomati floods');
   await page.keyboard.press('Escape');
   await expect(panel(page)).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: 'Investigations' })).toBeVisible();
+  await expect(landing(page)).toBeVisible();
 }
 
 test.describe('chaos: tiles and third parties', () => {
@@ -45,7 +44,7 @@ test.describe('chaos: tiles and third parties', () => {
     await page.route('https://tiles.maps.eox.at/**', (r) => r.abort('failed'));
     await page.route('https://s3.amazonaws.com/**', (r) => r.abort('failed'));
     await appReady(page);
-    await toolbar(page).getByRole('button', { name: /^Satellite layers/ }).click();
+    await pressTool(page, /^Satellite layers/);
     const layers = page.getByRole('complementary', { name: 'Satellite layers' });
     await layers.getByRole('checkbox', { name: /Daily true-colour Earth/ }).check();
     await layers.getByLabel(/Daily true-colour Earth.*opacity/).fill('0.5');
@@ -62,7 +61,7 @@ test.describe('chaos: tiles and third parties', () => {
     await page.route((u) => isThirdParty(u.toString()) && /\.(png|jpe?g|pbf)/i.test(u.toString()), (r) =>
       n++ % 2 ? r.fulfill({ status: 500, body: 'nope' }) : r.fulfill({ status: 200, contentType: 'image/png', body: 'not-an-image' }));
     await appReady(page);
-    await toolbar(page).getByRole('button', { name: /^Satellite layers/ }).click();
+    await pressTool(page, /^Satellite layers/);
     const layers = page.getByRole('complementary', { name: 'Satellite layers' });
     await layers.getByRole('checkbox', { name: /Daily true-colour Earth/ }).check();
     await layers.getByRole('button', { name: 'Close satellite layers' }).click();
@@ -118,7 +117,7 @@ test.describe('chaos: tiles and third parties', () => {
     await stubExternal(page);
     await page.route('**/data/layers.json', (r) => r.fulfill({ status: 500, body: 'x' }));
     await appReady(page);
-    await toolbar(page).getByRole('button', { name: /^Satellite layers/ }).click();
+    await pressTool(page, /^Satellite layers/);
     await expect(page.getByRole('complementary', { name: 'Satellite layers' }).getByRole('alert')).toContainText('layer catalog could not be loaded');
   });
 });
@@ -131,7 +130,7 @@ test.describe('chaos: slow network', () => {
     await page.route(/\/data\/catalogs\//, async (r) => { await sleep(1500); await r.fallback(); });
     await page.goto('/');
     await expect(page.locator('.app[data-ready="true"]')).toBeVisible({ timeout: 45_000 });
-    await expect(page.getByRole('navigation', { name: 'Investigations' }).getByRole('button').first()).toBeVisible();
+    await expect(landing(page)).toBeVisible();
     await expectUsable(page);
   });
 
@@ -141,7 +140,7 @@ test.describe('chaos: slow network', () => {
     const gate = new Promise<void>((r) => (release = r));
     await page.route('**/data/catalogs/noaa-volcanoes.json', async (r) => { await gate; await r.fallback(); });
     await appReady(page);
-    await toolbar(page).getByRole('button', { name: 'Filters' }).click();
+    await pressTool(page, 'Filters');
     const row = filtersPopover(page).locator('label', { hasText: /Significant eruptions/ });
     await row.getByRole('checkbox').check();
     await expect(row.locator('.count')).toHaveText('…');
@@ -179,6 +178,7 @@ test.describe('chaos: slow network', () => {
     });
     await appReady(page);
     await openInvestigation(page, /Venezuela/);
+    await openMoreDetails(page);
     await page.getByRole('button', { name: 'Search NASA Earthdata' }).click();
     const edp = page.getByRole('region', { name: 'NASA Earthdata available here' });
     await expect(edp.getByRole('status')).toContainText('Searching');
@@ -194,7 +194,7 @@ test.describe('chaos: offline after load', () => {
     await appReady(page);
     await context.setOffline(true);
     // local-state UI keeps working
-    await toolbar(page).getByRole('button', { name: 'Filters' }).click();
+    await pressTool(page, 'Filters');
     const geo = filtersPopover(page).getByRole('checkbox', { name: /Geohazards/ });
     await geo.uncheck();
     await expect(geo).not.toBeChecked();
@@ -215,7 +215,7 @@ test.describe('chaos: offline after load', () => {
     await page.keyboard.press('Escape');
     // back online: Retry now works
     await context.setOffline(false);
-    await toolbar(page).getByRole('button', { name: 'Filters' }).click();
+    await pressTool(page, 'Filters');
     await filtersPopover(page).locator('.catalog-error').getByRole('button', { name: 'Retry' }).click();
     await expect(eq.locator('.count')).toHaveText(String(readData('catalogs/noaa-volcanoes.json').events.length));
   });
@@ -241,6 +241,7 @@ test.describe('chaos: offline after load', () => {
     await context.setOffline(true); // offline BEFORE the lazy chunk is first requested
     await openInvestigation(page, /Venezuela/);
     await expect(panel(page)).toBeVisible();
+    await openMoreDetails(page);
     await page.getByRole('button', { name: 'Search NASA Earthdata' }).click();
     // wait for the section to settle into SOME final state first (a bare count(0) check would pass before the import fails)
     await expect(page.locator('.fatal, section.edp, section.panel [role="alert"]').first()).toBeVisible();
@@ -254,6 +255,7 @@ test.describe('chaos: offline after load', () => {
     await context.setOffline(true); // offline BEFORE the lazy chunk is first requested
     await openInvestigation(page, /Venezuela/);
     await expect(panel(page)).toBeVisible();
+    await openMoreDetails(page);
     await page.locator('section.panel details.disclosure > summary', { hasText: 'Ask about this investigation' }).click();
     await expect(page.locator('.fatal, section.asst, section.panel [role="alert"]').first()).toBeVisible();
     await expect(page.locator('.fatal'), 'whole app replaced by the fatal-error screen').toHaveCount(0);
