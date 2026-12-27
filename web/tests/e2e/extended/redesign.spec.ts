@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
-import { FIX, aboutPanel, anyPanel, appReady, expect, hashOf, openAbout, panel, probePanel, readData, stubExternal, test, openInvestigation } from './helpers';
+import { FIX, aboutPanel, anyPanel, appReady, chooseActivity, drawer, expect, hashOf, openAbout, panel, probePanel, readData, stubExternal, test, openInvestigation, openMoreDetails, pressTool } from './helpers';
 
 const tools = (p: Page) => p.getByRole('toolbar', { name: 'Map tools' });
 const tool = (p: Page, name: string | RegExp) => tools(p).getByRole('button', { name });
@@ -19,6 +19,9 @@ const usgsFixture = fs.readFileSync(path.join(FIX, 'usgs-event-us6000u43g.fixtur
 /** Screen position of a stored context event after centring the map on it (the same path a real marker click takes). */
 async function markerPoint(page: Page, lon: number, lat: number) {
   await page.waitForFunction(() => (window as any).__gsMaps?.a?.getSource?.('ctx'));
+  // the dots of reported events are drawn once an activity or a year is chosen
+  await chooseActivity(page, 'Earthquake');
+  await page.keyboard.press('Escape');
   return page.evaluate(
     async ([lo, la]) => {
       const a = (window as any).__gsMaps.a;
@@ -35,12 +38,13 @@ async function markerPoint(page: Page, lon: number, lat: number) {
 }
 
 test.describe('panels on demand', () => {
-  test('landing shows the globe, the top bar and the investigations strip: no panel, no popover', async ({ page }) => {
+  test('landing shows the globe and the top bar: no panel, no popover', async ({ page }) => {
     await stubExternal(page);
     await appReady(page);
     await expect(anyPanel(page)).toHaveCount(0);
     await expect(page.locator('aside.popover')).toHaveCount(0);
-    for (const name of ['Investigations', 'Filters', /^Satellite layers/, 'SAR lens', 'Coverage probe', 'About Global SAR']) await expect(tool(page, name)).toBeVisible();
+    for (const name of ['Investigations', 'Prediction lens', 'Ask the assistant', 'More tools']) await expect(tool(page, name)).toBeVisible();
+    await expect(drawer(page)).toHaveCount(0);
     // the map is not padded for a panel that is not there: the top bar spans the window
     const bar = (await page.locator('header.topbar').boundingBox())!;
     expect(bar.x + bar.width).toBeGreaterThan(1440 - 20);
@@ -68,12 +72,13 @@ test.describe('panels on demand', () => {
     await stubExternal(page);
     await appReady(page);
     await openInvestigation(page, /Limpopo/);
+    await openMoreDetails(page);
     const heads = await panel(page).locator('.panel-body .section > h3, .panel-body .section > .row > h3, .panel-body .section > details > summary > span:first-child').allInnerTexts();
     const order = heads.map((h) => h.trim().toLowerCase());
     const at = (t: string) => order.findIndex((h) => h.startsWith(t));
     expect(at('what happened')).toBe(0);
     expect(at('compare')).toBe(1);
-    expect(at('what the radar sees')).toBe(2);
+    expect(at('what the radar sees')).toBeGreaterThan(at('compare'));
     expect(at('data provenance')).toBeGreaterThan(at('what the radar sees'));
     expect(at('references')).toBeGreaterThan(at('data provenance'));
     // provenance is present but collapsed until asked for
@@ -83,40 +88,42 @@ test.describe('panels on demand', () => {
     await expect(prov.locator('dt', { hasText: 'Granule' })).toBeVisible();
   });
 
-  test('the Investigations menu lists every investigation and opens the chosen one', async ({ page }) => {
+  test('the Investigations menu lists every activity; the chosen one opens its investigation and is marked', async ({ page }) => {
     await stubExternal(page);
     await appReady(page);
     await tool(page, 'Investigations').click();
     const menu = page.getByRole('complementary', { name: 'Investigations list' });
     await expect(menu).toBeVisible();
     await expect(tool(page, 'Investigations')).toHaveAttribute('aria-expanded', 'true');
-    expect(await menu.locator('button.inv-row').count()).toBe(readData('events.json').events.length);
-    await menu.getByRole('button', { name: /Venezuela earthquakes/ }).click();
+    expect(await menu.locator('button.inv-row').count()).toBe(new Set(readData('events.json').events.map((e: { category: string }) => e.category)).size);
+    await menu.getByRole('button', { name: 'Earthquake' }).click();
+    await page.locator('.cat-featured').click();
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Venezuela earthquakes');
     await expect(menu).toHaveCount(0);
     // still reachable while an investigation is open (switching), and marks the current one
     await tool(page, 'Investigations').click();
-    await expect(menu.getByRole('button', { name: /Venezuela earthquakes/ })).toHaveAttribute('aria-current', 'true');
-    await menu.getByRole('button', { name: /Limpopo/ }).click();
+    await expect(menu.getByRole('button', { name: 'Earthquake' })).toHaveAttribute('aria-current', 'true');
+    await menu.getByRole('button', { name: 'Flood' }).click();
+    await page.locator('.cat-featured').click();
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Limpopo and Incomati floods');
   });
 
-  test('Filters is a popover: opens from the top bar, only one popover at a time, Escape closes it before the panel', async ({ page }) => {
+  test('Filters is a popover: opens from the More tools drawer, only one popover at a time, Escape closes it before the panel', async ({ page }) => {
     await stubExternal(page);
     await appReady(page);
     const filters = page.getByRole('complementary', { name: 'Map filters' });
-    await tool(page, 'Filters').click();
+    await pressTool(page, 'Filters');
     await expect(filters).toBeVisible();
     await expect(filters.getByRole('checkbox', { name: /Geohazards/ })).toBeChecked();
     await expect(filters.getByLabel('From year')).toHaveValue('1900');
     await expect(filters).toContainText('not satellite-confirmed here');
-    await tool(page, /^Satellite layers/).click();
+    await pressTool(page, /^Satellite layers/);
     await expect(filters).toHaveCount(0);
     await expect(page.getByRole('complementary', { name: 'Satellite layers' })).toBeVisible();
     // Escape: popover first, then the panel
     await openInvestigation(page, /Limpopo/);
     await expect(panel(page)).toBeVisible();
-    await tool(page, 'Filters').click();
+    await pressTool(page, 'Filters');
     await expect(filters).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(filters).toHaveCount(0);
@@ -128,7 +135,7 @@ test.describe('panels on demand', () => {
   test('typing in a filter input and pressing Escape there does not close the popover', async ({ page }) => {
     await stubExternal(page);
     await appReady(page);
-    await tool(page, 'Filters').click();
+    await pressTool(page, 'Filters');
     const from = page.getByLabel('From year');
     await from.fill('1990');
     await from.press('Escape');
@@ -148,7 +155,7 @@ test.describe('panels on demand', () => {
       (window as any).__ctxSets = [];
       s.setData = (d: any) => ((window as any).__ctxSets.push(d.features.length), orig(d));
     });
-    await tool(page, 'Filters').click();
+    await pressTool(page, 'Filters');
     const from = page.getByLabel('From year');
     await from.click();
     await from.press('Control+a');
@@ -168,8 +175,8 @@ test.describe('panels on demand', () => {
     await stubExternal(page);
     await appReady(page);
     await openAbout(page);
-    await expect(tool(page, 'About Global SAR')).toHaveAttribute('aria-pressed', 'true');
     await expect(aboutPanel(page)).toContainText('Data package built');
+    await aboutPanel(page).locator('summary', { hasText: 'Satellite investigations' }).click();
     await aboutPanel(page).getByRole('button', { name: /Limpopo and Incomati floods/ }).click();
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Limpopo and Incomati floods');
     await page.keyboard.press('Escape');
@@ -182,8 +189,8 @@ test.describe('panels on demand', () => {
   test('coverage probe: arming it and clicking the globe opens the probe panel for that spot; closing clears it', async ({ page }) => {
     await stubExternal(page);
     await appReady(page);
-    await tool(page, 'Coverage probe').click();
-    await expect(tool(page, 'Coverage probe')).toHaveAttribute('aria-pressed', 'true');
+    await pressTool(page, 'Coverage probe');
+    await expect(drawer(page).getByRole('button', { name: 'Coverage probe' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('status').filter({ hasText: 'Coverage probe on' })).toBeVisible();
     await expect(anyPanel(page)).toHaveCount(0); // arming alone opens nothing
     await page.mouse.click(720, 430); // centre of the globe
@@ -233,6 +240,7 @@ test.describe('reported event panel (catalog / context events)', () => {
     await expect(stored.locator('dt', { hasText: /^Record id$/ }).locator('xpath=following-sibling::dd[1]')).toHaveText(quake.id);
     // live record from the provider API
     const live = p.locator('details.live-record');
+    await live.locator('> summary').click(); // closed until asked for
     await expect(live.locator('dt', { hasText: 'Felt reports (DYFI)' })).toBeVisible();
     await expect(live.locator('dt', { hasText: 'PAGER alert level' }).locator('xpath=following-sibling::dd[1]')).toHaveText('orange');
     await expect(live).toContainText('Products');
@@ -265,6 +273,7 @@ test.describe('reported event panel (catalog / context events)', () => {
     const pt = await markerPoint(page, quake.lon, quake.lat);
     await page.mouse.click(pt!.x, pt!.y);
     const p = page.locator('section.panel[aria-label$="reported event"]');
+    await p.locator('details.live-record > summary').click(); // closed until asked for
     await expect(p.getByRole('alert')).toContainText('USGS ComCat request failed (HTTP 503)');
     await expect(p.locator('dt', { hasText: /^Record id$/ })).toBeVisible();
     up = true;
@@ -285,7 +294,8 @@ test.describe('reported event panel (catalog / context events)', () => {
   });
 });
 
-test.describe('SAR lens', () => {
+// Skipped: commit e791e23 took the "SAR lens" button away, so a visitor cannot open the lens any more; see lens-tiles.spec.ts.
+test.describe.skip('SAR lens', () => {
   const openLens = async (page: Page) => {
     await tool(page, 'SAR lens').click();
     await expect(lensFrame(page)).toBeVisible();
@@ -467,7 +477,14 @@ test.describe('rendering regressions', () => {
     await stubExternal(page);
     await appReady(page);
     await page.waitForFunction(() => (window as any).__gsMaps?.a?.getSource?.('ctx'));
-    await page.waitForTimeout(1500);
+    await chooseActivity(page, 'Flood'); // choosing an activity filters the dots: that rebuild is meant
+    // every catalog that is on has arrived: the number of dots has stayed the same for two seconds, floods included
+    await page.waitForFunction(() => {
+      const w = window as any;
+      const dots = w.__gsMaps.a.getSource('ctx').serialize().data.features as { properties: { category: string } }[];
+      if (dots.length !== w.__dots || !dots.some((d) => d.properties.category === 'flood')) { w.__dots = dots.length; w.__since = Date.now(); }
+      return Date.now() - w.__since > 2000;
+    }, undefined, { polling: 250 });
     await page.evaluate(() => {
       (window as any).__sets = 0;
       for (const id of ['ctx', 'sar']) {
@@ -476,7 +493,7 @@ test.describe('rendering regressions', () => {
         s.setData = (d: any) => ((window as any).__sets++, orig(d));
       }
     });
-    await openInvestigation(page, /Limpopo/);
+    await page.locator('.cat-featured').click();
     await expect(panel(page)).toBeVisible();
     const grip = page.locator('.swipe-handle .grip');
     await expect(grip).toBeVisible();
@@ -500,7 +517,7 @@ test.describe('rendering regressions', () => {
     await stubExternal(page);
     await appReady(page);
     const layer = (readData('layers.json').layers as { id: string; title: string }[]).find((l) => /Daily true-colour Earth/.test(l.title))!;
-    await tool(page, /^Satellite layers/).click();
+    await pressTool(page, /^Satellite layers/);
     const pop = page.getByRole('complementary', { name: 'Satellite layers' });
     for (const day of ['2024-03-15', '2023-07-01', '2022-12-25']) {
       await pop.getByRole('checkbox', { name: /Daily true-colour Earth/ }).check();

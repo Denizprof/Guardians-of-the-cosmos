@@ -1,4 +1,4 @@
-// Behaviour under test: visual regression of the non-WebGL UI (top bar, investigations strip, filters / layers popovers,
+// Behaviour under test: visual regression of the non-WebGL UI (top bar, filters / layers popovers,
 // About and investigation panels, timeline) on desktop and 375x812. Map canvases, the starfield and imagery are masked
 // because software GL and live basemap tiles are not pixel-stable. Per the user's instruction
 // "debug all code with zillion different type tests".
@@ -6,7 +6,7 @@
 // capture a failure state. Baselines live in visual.spec.ts-snapshots; update deliberately with:
 //   npx playwright test extended/visual --update-snapshots   (then LOOK at the images)
 import type { Locator, Page } from '@playwright/test';
-import { appReady, expect, openInvestigation, stubExternal, test } from './helpers';
+import { appReady, expect, openInvestigation, pressTool, stubExternal, test } from './helpers';
 
 const SHOT = { animations: 'disabled' as const, caret: 'hide' as const, maxDiffPixelRatio: 0.015 };
 // NOTE: the map canvas is full-bleed BEHIND all UI, so Playwright's `mask` option (which paints over the whole rect) would
@@ -62,14 +62,9 @@ test.describe('visual: desktop 1440x900', () => {
     await shot(page, page.locator('header.topbar'), 'desktop-topbar.png');
   });
 
-  test('investigations strip', async ({ page }) => {
-    await settle(page);
-    await shot(page, page.getByRole('navigation', { name: 'Investigations' }), 'desktop-strip.png');
-  });
-
   test('filters popover (categories, catalogs, FIRMS snapshot line, years)', async ({ page }) => {
     await settle(page);
-    await toolbar(page).getByRole('button', { name: 'Filters' }).click();
+    await pressTool(page, 'Filters');
     const pop = page.getByRole('complementary', { name: 'Map filters' });
     await counts(page);
     await expect(pop.locator('.catalog-meta')).toBeVisible();
@@ -79,7 +74,7 @@ test.describe('visual: desktop 1440x900', () => {
 
   test('filters popover with a group expanded', async ({ page }) => {
     await settle(page);
-    await toolbar(page).getByRole('button', { name: 'Filters' }).click();
+    await pressTool(page, 'Filters');
     const pop = page.getByRole('complementary', { name: 'Map filters' });
     await pop.getByRole('button', { name: /Show Geohazards types/ }).click();
     await expect(pop.locator('.subcats')).toBeVisible();
@@ -89,7 +84,7 @@ test.describe('visual: desktop 1440x900', () => {
 
   test('satellite layers popover', async ({ page }) => {
     await settle(page);
-    await toolbar(page).getByRole('button', { name: /^Satellite layers/ }).click();
+    await pressTool(page, /^Satellite layers/);
     const pop = page.getByRole('complementary', { name: 'Satellite layers' });
     await expect(pop.getByRole('checkbox').first()).toBeVisible();
     await shot(page, pop, 'desktop-layers-popover.png');
@@ -134,14 +129,14 @@ test.describe('visual: desktop 1440x900', () => {
 test.describe('visual: mobile 375x812', () => {
   test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
 
-  test('landing, map masked (icon-only tool buttons, strip)', async ({ page }) => {
+  test('landing, map masked (icon-only tool buttons)', async ({ page }) => {
     await settle(page);
     await shot(page, page as unknown as Locator, 'mobile-landing-masked.png', { mask: [...masks(page)], maxDiffPixelRatio: 0.02 });
   });
 
   test('filters popover', async ({ page }) => {
     await settle(page);
-    await toolbar(page).getByRole('button', { name: 'Filters' }).click();
+    await pressTool(page, 'Filters');
     const pop = page.getByRole('complementary', { name: 'Map filters' });
     await counts(page);
     await shot(page, pop, 'mobile-filters-popover.png', { mask: [...masks(page), pop.locator('.catalog-meta')] });

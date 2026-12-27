@@ -80,12 +80,33 @@ export async function appReady(page: Page) {
 /** What the visitor starts from: the Investigations button in the top bar (the old strip of cards is gone). */
 export const landing = (page: Page) => page.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: 'Investigations' });
 const TYPE_OF: [RegExp, string][] = [[/venezuela/i, 'Earthquake'], [/limpopo/i, 'Flood'], [/krasheninnikov/i, 'Volcano'], [/aspen/i, 'Wildfire']];
+/** Choose an activity in the Investigations menu: its events light up and the activity panel opens. */
+export async function chooseActivity(page: Page, type: string) {
+  await landing(page).click();
+  const row = page.locator('.inv-menu').getByRole('button', { name: type });
+  // a type that is still chosen is switched off by a press (the map keeps it after an investigation closes): press it off first
+  if ((await row.getAttribute('aria-pressed')) === 'true') {
+    await row.click();
+    await landing(page).click();
+  }
+  await row.click();
+  await page.locator('.cat-featured').waitFor();
+}
 /** Open an investigation the way a visitor does: Investigations, its type, then the radar investigation in the activity panel. */
 export async function openInvestigation(page: Page, title: RegExp | string) {
-  const type = TYPE_OF.find(([re]) => re.test(String(title)))![1];
-  await landing(page).click();
-  await page.locator('.inv-menu').getByRole('button', { name: type }).click();
+  await chooseActivity(page, TYPE_OF.find(([re]) => re.test(String(title)))![1]);
   await page.locator('.cat-featured').click();
+}
+/** The drawer behind "More tools": Filters, Satellite layers, Coverage probe, Inspect area. */
+export const drawer = (page: Page) => page.locator('aside.tools-drawer');
+/** Press a tool in the drawer, opening the drawer first if it is closed. */
+export async function pressTool(page: Page, name: RegExp | string) {
+  if (!(await drawer(page).count())) await page.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: 'More tools' }).click();
+  await drawer(page).getByRole('button', { name }).click();
+}
+/** The assistant, the NASA Earthdata search and the references of an investigation sit in its closed "More details" part. */
+export async function openMoreDetails(page: Page) {
+  await page.locator('section.panel details.more-details > summary').click();
 }
 /** Any side panel (investigation, reported event, coverage probe, about). */
 export const anyPanel = (page: Page) => page.locator('section.panel');

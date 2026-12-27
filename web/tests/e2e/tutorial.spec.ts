@@ -104,6 +104,7 @@ test.describe('interactive tutorial', () => {
     await onStep(page, 'Find a place');
     const box = page.locator('[data-tut="search"] input');
     await box.fill('41.0, 29.0');
+    await expect(page.getByRole('option').first()).toBeVisible(); // Enter chooses from the list, so the list comes first
     await box.press('Enter');
 
     // the control is in the closed drawer: More tools is marked first

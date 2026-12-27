@@ -52,6 +52,8 @@ test('probing from a day-dated catalog record asks the weather for the event day
   });
 
   await appReady(page);
+  // the dots of reported events are drawn once an activity or a year is chosen
+  await page.getByRole('slider', { name: 'Choose a year' }).fill('2024');
   const pt = await markerPoint(page, record.lon, record.lat);
   expect(pt, 'marker rendered').not.toBeNull();
   await page.mouse.click(pt!.x, pt!.y);

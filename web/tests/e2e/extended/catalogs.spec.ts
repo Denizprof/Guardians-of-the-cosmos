@@ -1,7 +1,7 @@
 // New spec. Behaviour under test: event catalogs in the filter rail (toggle each, year-range filter, failed catalog
 // shows a '!' state). Per the user's instruction "debug all code with zillion different type tests".
 // Counts are asserted exactly against the static JSON the app serves (public/data).
-import { appReady, expect, readData, stubExternal, test } from './helpers';
+import { appReady, expect, pressTool, readData, stubExternal, test } from './helpers';
 import type { Page } from '@playwright/test';
 
 const CATALOGS = [
@@ -19,7 +19,7 @@ const DEFAULT_ON = CATALOGS.filter((c) => c.defaultOn).map((c) => c.id);
 
 const rail = (p: Page) => p.getByRole('complementary', { name: 'Map filters' });
 const catRow = (p: Page, label: RegExp) => rail(p).locator('label', { hasText: label });
-const openFilters = async (p: Page) => { await p.locator('.topbar .tool', { hasText: 'Filters' }).first().click(); await expect(rail(p)).toBeVisible(); };
+const openFilters = async (p: Page) => { await pressTool(p, 'Filters'); await expect(rail(p)).toBeVisible(); };
 const yearOf = (d: string) => new Date(d).getUTCFullYear();
 const inRange = (d: string, from: number, to: number) => { const y = yearOf(d); return Number.isNaN(y) || (y >= from && y <= to); };
 
@@ -39,8 +39,10 @@ function expectedTotal(active: string[], from: number, to: number) {
     const n = u.includes('gdacs.org/report.aspx') && /eventtype=FL(&|$)/i.test(u) ? /eventid=(\d+)/i.exec(u)?.[1] : undefined;
     return n ? `gdacs-fl-${n}` : e.id;
   };
-  for (const id of active) for (const e of readData(`catalogs/${id}.json`).events) if (inRange(e.date, from, to)) ids.add(key(e));
-  for (const e of readData('context.json').events) if (inRange(e.date, from, to)) ids.add(key(e));
+  // live fires belong to "now": the app keeps them on the map whatever years are chosen (App.tsx, mapContext)
+  const shown = (e: { date: string; category: string }) => e.category === 'wildfire' || inRange(e.date, from, to);
+  for (const id of active) for (const e of readData(`catalogs/${id}.json`).events) if (shown(e)) ids.add(key(e));
+  for (const e of readData('context.json').events) if (shown(e)) ids.add(key(e));
   return sar + ids.size;
 }
 

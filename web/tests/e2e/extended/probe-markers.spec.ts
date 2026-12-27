@@ -1,16 +1,19 @@
 // Coverage probe and map markers. Behaviour under test:
-//  - while the probe is on, a click on the globe is ALWAYS a probe, also when it lands on an investigation
-//    marker, a cluster or a reported-event dot (before: the investigation opened and the probe was switched
-//    off; the cluster only zoomed; the reported event replaced the result)
+//  - while the probe is on, a click on the globe is ALWAYS a probe, also when it lands on a reported-event dot
+//    (before: the reported event replaced the result). Investigation markers and clusters are no longer drawn
+//    (MapView.tsx: SHOW_INVESTIGATION_MARKERS, 'ctx-clusters'), so the dots are the only markers to click.
 //  - with the probe off the markers behave as before
 //  - a click that is not on the visible globe (the black space round it) does nothing in either mode
 // Returning visitor, reduced motion (the globe does not spin). ASF is answered by a recorded fixture and
 // every request to it is counted; third-party tiles are 1x1 PNGs. Uses window.__gsMaps (dev build only).
 import type { Page } from '@playwright/test';
 import { asfFixture as asfBody } from '../fixtures';
-import { anyPanel, appReady, expect, hashOf, panel, probePanel, readData, stubExternal, test } from './helpers';
+import { anyPanel, appReady, chooseActivity, expect, hashOf, probePanel, readData, stubExternal, test } from './helpers';
 
 const probeButton = (p: Page) => p.locator('[data-tut="probe"]');
+const YEAR = 2024;
+/** A real earthquake of that year from the shipped USGS catalog. */
+const quake = (readData('catalogs/usgs-earthquakes.json').events as { id: string; date: string; lon: number; lat: number }[]).find((e) => e.date.startsWith(String(YEAR)))!;
 const CLICKABLE = ['sar-points', 'sar-halo', 'ctx-points', 'ctx-clusters'];
 
 async function start(page: Page) {
@@ -23,8 +26,13 @@ async function start(page: Page) {
   });
   await appReady(page);
   await page.waitForFunction(() => (window as any).__gsMaps?.a?.getSource?.('ctx') && (window as any).__gsMaps.a.getSource('sar'));
+  await page.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: 'More tools' }).click(); // the probe is in this drawer
+  await expect(probeButton(page)).toBeVisible();
   return asf;
 }
+
+/** Reported-event dots are drawn once a year (or an activity) is chosen. */
+const showYear = (page: Page) => page.getByRole('slider', { name: 'Choose a year' }).fill(String(YEAR));
 
 /**
  * A page position that lies on a rendered marker of one of `layers`: the marker is the top hit of the app's own
@@ -99,10 +107,11 @@ async function expectProbed(page: Page, asf: string[]) {
 }
 
 test.describe('coverage probe on: a click on the globe is always a probe', () => {
-  test('on an investigation marker: probes there, the investigation does not open and the probe stays on', async ({ page }) => {
+  test('on a reported-event dot: probes there, the reported event does not open', async ({ page }) => {
     const asf = await start(page);
-    const pt = await markerPoint(page, ['sar-points', 'sar-halo']);
-    expect(pt, 'an investigation marker is on screen').not.toBeNull();
+    await showYear(page);
+    const pt = await markerPoint(page, ['ctx-points'], { lon: quake.lon, lat: quake.lat, zoom: 8 });
+    expect(pt, 'a reported-event dot is on screen').not.toBeNull();
     await probeButton(page).click();
     await expect(probeButton(page)).toHaveAttribute('aria-pressed', 'true');
     // the cursor does not promise a marker click while probing
@@ -111,45 +120,21 @@ test.describe('coverage probe on: a click on the globe is always a probe', () =>
     expect.soft(await page.evaluate(() => getComputedStyle((window as any).__gsMaps.a.getCanvas()).cursor)).toBe('crosshair');
     await page.mouse.click(pt!.x, pt!.y);
     await expectProbed(page, asf);
-    await expect(panel(page)).toHaveCount(0);
-  });
-
-  test('on a cluster: probes there and the camera does not move', async ({ page }) => {
-    const asf = await start(page);
-    const pt = await markerPoint(page, ['ctx-clusters']);
-    expect(pt, 'a cluster is on screen').not.toBeNull();
-    await probeButton(page).click();
-    const before = await camera(page);
-    await page.mouse.click(pt!.x, pt!.y);
-    await expectProbed(page, asf);
-    await page.waitForTimeout(1000); // a cluster click used to ease the camera for 0..700 ms
-    expect(await camera(page)).toEqual(before);
-  });
-
-  test('on a reported-event dot: probes there, the reported event does not open', async ({ page }) => {
-    const asf = await start(page);
-    const ctx = readData('context.json').events as { id: string; lon: number; lat: number }[];
-    const quake = ctx.find((e) => e.id.startsWith('usgs-'))!;
-    const pt = await markerPoint(page, ['ctx-points'], { lon: quake.lon, lat: quake.lat, zoom: 8 });
-    expect(pt, 'a reported-event dot is on screen').not.toBeNull();
-    await probeButton(page).click();
-    await page.mouse.click(pt!.x, pt!.y);
-    await expectProbed(page, asf);
     await expect(page.locator('section.panel[aria-label$="reported event"]')).toHaveCount(0);
   });
 });
 
 test.describe('coverage probe off: markers behave as before', () => {
-  test('an investigation marker opens its investigation', async ({ page }) => {
+  test('a reported-event dot opens that event', async ({ page }) => {
     const asf = await start(page);
-    const pt = await markerPoint(page, ['sar-points', 'sar-halo']);
-    expect(pt, 'an investigation marker is on screen').not.toBeNull();
+    await showYear(page);
+    const pt = await markerPoint(page, ['ctx-points'], { lon: quake.lon, lat: quake.lat, zoom: 8 });
+    expect(pt, 'a reported-event dot is on screen').not.toBeNull();
     await page.mouse.move(pt!.x - 60, pt!.y - 60);
     await page.mouse.move(pt!.x, pt!.y, { steps: 6 });
     expect(await page.evaluate(() => getComputedStyle((window as any).__gsMaps.a.getCanvas()).cursor)).toBe('pointer');
     await page.mouse.click(pt!.x, pt!.y);
-    await expect(panel(page)).toBeVisible();
-    await expect.poll(() => hashOf(page)).toMatch(new RegExp(`^#/e/${pt!.id}`));
+    await expect(page.locator('section.panel[aria-label$="reported event"]')).toBeVisible();
     expect(asf).toHaveLength(0);
   });
 });
@@ -158,6 +143,11 @@ test.describe('a click that is not on the visible globe does nothing', () => {
   for (const probing of [true, false]) {
     test(`probe ${probing ? 'on' : 'off'}: no search, no panel, no camera move`, async ({ page }) => {
       const asf = await start(page);
+      // every large earthquake since 1900: enough dots that some of the far side answer a hit-test beside the globe
+      await chooseActivity(page, 'Earthquake');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.cat-featured')).toHaveCount(0);
+      await expect(anyPanel(page)).toHaveCount(0);
       // With the probe off a click on empty space never did anything, so this case only proves something at
       // off-globe points where the app's hit-test finds a marker of the far side: wait until the markers are
       // drawn and there are such points (the test fails here, loudly, if the view no longer has any).

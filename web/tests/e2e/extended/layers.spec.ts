@@ -1,14 +1,14 @@
 // New spec. Behaviour under test: the "Satellite layers" panel (toggle, date, opacity, info expander) and that
 // the tile URLs requested use the correct {time} token. Per the user's instruction "debug all code with zillion
 // different type tests". Tiles are routed to a 1x1 PNG: no dependence on live imagery.
-import { appReady, expect, stubExternal, test } from './helpers';
+import { appReady, drawer, expect, pressTool, stubExternal, test } from './helpers';
 import type { Page } from '@playwright/test';
 
 const layersPanel = (p: Page) => p.getByRole('complementary', { name: 'Satellite layers' });
-// The top-bar button is named "Satellite layers" or "Satellite layers (n)"; the popover has its own "Close satellite layers".
-const layersButton = (p: Page) => p.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: /^Satellite layers/ });
+// The button in the More tools drawer is named "Satellite layers" or "Satellite layers (n)"; the popover has its own "Close satellite layers".
+const layersButton = (p: Page) => drawer(p).getByRole('button', { name: /^Satellite layers/ });
 const openLayers = async (p: Page) => {
-  await layersButton(p).click();
+  await pressTool(p, /^Satellite layers/);
   await expect(layersPanel(p)).toBeVisible();
 };
 // A date change is only honoured once the layer's source has loaded (see the BUG test at the end).
@@ -27,7 +27,7 @@ test.describe('satellite layers panel', () => {
     await expect(layersButton(page)).toHaveAttribute('aria-expanded', 'false');
     // there is no permanent filter rail any more: filters are a popover of their own, closed until asked for
     await expect(page.locator('aside[aria-label="Map filters"]')).toHaveCount(0);
-    await page.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: 'Filters' }).click();
+    await pressTool(page, 'Filters');
     await expect(page.locator('aside[aria-label="Map filters"]')).toBeVisible();
   });
 
