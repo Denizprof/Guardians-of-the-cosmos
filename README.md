@@ -32,7 +32,7 @@
 | **Solution** | **Global SAR**, a photoreal 3D globe. Select an earthquake, flood, fire or volcano, compare *before* and *after* radar images, read a plain-language explanation in real units, and ask the AI assistant about what you see. |
 | **Evidence** | Four investigations on genuine NISAR data: 45 cm of earthquake ground motion, 322–379 km² of new flood water, 68 km² of burned canopy and an 11-date volcano time series. |
 | **Trust** | Every layer records its mission, product, data tier, track, frame, dates and processing steps. NASA imagery is labelled *NASA browse*; our computations are labelled *derived by team*. Forecasts and *What if?* simulations are kept apart and labelled as such. |
-| **Quality** | 1,854 automated tests (1,547 web, 184 Python, 88 pipeline JS, 35 gateway), accessibility checks and 0 known dependency vulnerabilities. |
+| **Quality** | 1,857 automated tests (1,550 web, 184 Python, 88 pipeline JS, 35 gateway), accessibility checks and 0 known dependency vulnerabilities. |
 
 ---
 
@@ -268,7 +268,7 @@ python python/process.py
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| Web unit, property and fuzz tests (Vitest, fast-check) | `cd web && npm test` | **1,547 / 1,547** pass |
+| Web unit, property and fuzz tests (Vitest, fast-check) | `cd web && npm test` | **1,550 / 1,550** pass |
 | End-to-end and accessibility (Playwright, axe-core) | `cd web && npm run test:e2e` | Desktop, mobile (375×812), keyboard, resilience and visual suites |
 | Pipeline JS (node:test, fast-check) | `cd pipeline && npm test` | **88** pass, 2 pending |
 | Pipeline Python (pytest, Hypothesis) | `cd pipeline && python -m pytest` | **184** pass, 1 skipped (needs the downloaded radar files) |

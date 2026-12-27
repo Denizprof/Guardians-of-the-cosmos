@@ -1742,6 +1742,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   "Pick an example, or type your own question": "Bir örnek seçin ya da kendi sorunuzu yazın",
   "Calm water sends the radar pulse away, so it looks dark. Bright blue marks the new water our team counted.": "Durgun su radar sinyalini uzağa yansıtır, bu yüzden koyu görünür. Parlak mavi, ekibimizin hesapladığı yeni sudur.",
   "Same image, two explanations. Scientific adds the numbers, the method and its limits.": "Aynı görüntü, iki açıklama. Bilimsel düzey; sayıları, yöntemi ve sınırlarını da verir.",
+  "You are there. The data archive does not answer right now.": "Geldiniz. Veri arşivi şu anda yanıt vermiyor.",
   "You are there. The side panel lists what NISAR recorded at this place.": "Geldiniz. Yan panel, NISAR’ın bu yerde neler kaydettiğini listeler.",
   "Green means plants, pale means bare ground. The legend says what each colour means.": "Yeşil bitki örtüsünü, soluk renkler çıplak toprağı gösterir. Her rengin anlamı renk açıklamasında yazar.",
   "NISAR returns to the same place every 12 days. The probe lists the images taken at one point.": "NISAR aynı yere 12 günde bir döner. Kapsama sondası, seçtiğiniz noktada çekilen görüntüleri listeler.",

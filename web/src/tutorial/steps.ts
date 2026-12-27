@@ -199,8 +199,9 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
           { say: 'Type a place, for example Ankara', gesture: 'type', targets: [tut('search')] },
           { say: 'Choose a result', gesture: 'pick', targets: ['.search-results button'], light: '.search-results' },
         ],
+        waits: true,
         done: (n, b) => n.flyNonce !== b.flyNonce,
-        learned: 'You are there. The side panel lists what NISAR recorded at this place.',
+        learned: (n) => (n.failed ? 'You are there. The data archive does not answer right now.' : 'You are there. The side panel lists what NISAR recorded at this place.'),
         keep: 'Search takes place names and coordinates such as 41.0, 29.0.',
       },
       {
