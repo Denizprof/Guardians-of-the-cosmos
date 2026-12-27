@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { heightEstimator, knownFrom, typicalHeight, type Known } from '../../../src/map/city/heights';
 
@@ -23,8 +23,8 @@ describe('estimated heights', () => {
     const dense = Array.from({ length: 100 }, (_, i) => ({ at: [(i % 10) * 30 - 150, Math.floor(i / 10) * 30 - 150] as [number, number], area: 350 }));
     expect(heightEstimator(dense, [])([0, 0], 350)).toBeGreaterThan(heightEstimator([], [])([0, 0], 350));
   });
-  it('is always a sensible height, whatever the size and density', () => {
-    fc.assert(fc.property(fc.double({ min: 0, max: 1e6, noNaN: true }), fc.double({ min: 0, max: 5, noNaN: true }), (a, d) => {
+  it('is always a sensible height, whatever the size and density', async () => {
+    await fc.assert(fc.property(fc.double({ min: 0, max: 1e6, noNaN: true }), fc.double({ min: 0, max: 5, noNaN: true }), (a, d) => {
       const h = typicalHeight(a, d);
       expect(h).toBeGreaterThan(3);
       expect(h).toBeLessThan(19);

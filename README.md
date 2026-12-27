@@ -32,7 +32,7 @@
 | **Solution** | **Global SAR**, a photoreal 3D globe. Select an earthquake, flood, fire or volcano, compare *before* and *after* radar images, read a plain-language explanation in real units, and ask the AI assistant about what you see. |
 | **Evidence** | Four investigations on genuine NISAR data: 45 cm of earthquake ground motion, 322–379 km² of new flood water, 68 km² of burned canopy and an 11-date volcano time series. |
 | **Trust** | Every layer records its mission, product, data tier, track, frame, dates and processing steps. NASA imagery is labelled *NASA browse*; our computations are labelled *derived by team*. Forecasts and *What if?* simulations are kept apart and labelled as such. |
-| **Quality** | 1,811 automated tests (1,521 web, 196 Python, 59 pipeline JS, 35 gateway), accessibility checks and 0 known dependency vulnerabilities. |
+| **Quality** | 1,828 automated tests (1,521 web, 184 Python, 88 pipeline JS, 35 gateway), accessibility checks and 0 known dependency vulnerabilities. |
 
 ---
 
@@ -82,7 +82,7 @@ That value is lost if people cannot read the data. Global SAR is designed so tha
 - **Four NISAR investigations** (earthquake, flood, volcano, wildfire), all on real radar data.
 - **Before / after comparison** in swipe, side-by-side and overlay modes, with a timeline of radar passes and shareable URLs.
 - **Two explanation levels**, *Simple* and *Scientific*, with numbered annotation pins and legends in physical units (cm, dB).
-- **AI assistant** ("Ask") that runs in the visitor's browser and knows the whole project: radar and NISAR, the four investigations and their numbers, every satellite layer and tool, the methods, the data sources, the team and the technology. Questions outside the project ("Tell me about Türkiye", "How does gravity work?") and requests for the latest news are searched live on Wikipedia and answered with the page's summary, link and edit date. It also looks up the events on the map ("earthquakes in Japan", "the strongest earthquake"), refuses to invent data, follows a conversation ("tell me more", "and its limits?"), suggests follow-up questions, and answers in English and Turkish. A search index and an intent classifier trained on the project's own questions work out what is being asked; every answer is the text of a checked source and cites it. Measured on a held-out stress set, with a unit test; acceptance tests recorded in [assistant-model/ACCEPTANCE.md](assistant-model/ACCEPTANCE.md). An optional on-device language model (training and browser export in `assistant-model/`) can word the answers; it is not deployed yet.
+- **AI assistant** ("Ask") that runs in the visitor's browser and knows the whole project: radar and NISAR, the four investigations and their numbers, every satellite layer and tool, the methods, the data sources, the team and the technology. For questions outside the project it says that it only answers from its own checked content (a live Wikipedia search exists in the code but is off unless the build sets `VITE_ASSISTANT_RESEARCH=1`). It also looks up the events on the map ("earthquakes in Japan", "the strongest earthquake"), refuses to invent data, follows a conversation ("tell me more", "and its limits?"), suggests follow-up questions, and answers in English and Turkish. A search index and an intent classifier trained on the project's own questions work out what is being asked; every answer is the text of a checked source and cites it. Measured on a held-out stress set, with a unit test; acceptance tests recorded in [assistant-model/ACCEPTANCE.md](assistant-model/ACCEPTANCE.md). An optional on-device language model (training and browser export in `assistant-model/`) can word the answers; it is not deployed yet.
 - **Weather data** for the selected location and date, from Open-Meteo, or from Meteomatics when an account is configured.
 - **SAR view**: one button on the year slider shows the globe as radar sees it.
 - **Predictions**: published forecasts of big events, each with its chance, time window and source. Nobody can say the exact date.
@@ -90,7 +90,7 @@ That value is lost if people cannot read the data. Global SAR is designed so tha
 - **Live NISAR coverage probe**: select any point to list the real NISAR acquisitions over it (ASF Search API).
 - **NASA Earthdata search** (CMR) for other NASA datasets available at a location.
 - **Global satellite layers** (NASA GIBS, UMD, JRC, EOX, ESA WorldCereal farmland and crop types) with per-layer dates and colour legends.
-- **Event catalogs for context**: about 1,280 recent USGS (M6.3+) and NASA EONET events, plus tsunamis, eruptions, FIRMS fires, landslides and flood alerts, with a six-group taxonomy and filters. No SAR analysis is claimed for catalog events.
+- **Event catalogs for context**: about 970 recent USGS (M6.3+) and NASA EONET events (fetched 27 Dec 2026), plus tsunamis, eruptions, FIRMS fires, landslides and flood alerts, with a six-group taxonomy and filters. No SAR analysis is claimed for catalog events.
 - **Evidence badges** (observation, derived, interpretation, model, simulation) on every layer.
 - **Installable web app (PWA)** with a dedicated mobile layout.
 
@@ -270,8 +270,8 @@ python python/process.py
 | --- | --- | --- |
 | Web unit, property and fuzz tests (Vitest, fast-check) | `cd web && npm test` | **1,521 / 1,521** pass |
 | End-to-end and accessibility (Playwright, axe-core) | `cd web && npm run test:e2e` | Desktop, mobile (375×812), keyboard, resilience and visual suites |
-| Pipeline JS (node:test, fast-check) | `cd pipeline && npm test` | **59** pass, 2 pending |
-| Pipeline Python (pytest, Hypothesis) | `cd pipeline && python -m pytest` | **196 / 196** pass |
+| Pipeline JS (node:test, fast-check) | `cd pipeline && npm test` | **88** pass, 2 pending |
+| Pipeline Python (pytest, Hypothesis) | `cd pipeline && python -m pytest` | **184** pass, 1 skipped (needs the downloaded radar files) |
 | Assistant gateway (node:test) | `cd assistant-gateway && npm test` | **35 / 35** pass |
 | Type check and production build | `cd web && npm run build` | Pass |
 | Dependency audit | `npm audit --omit=dev` | **0** vulnerabilities |

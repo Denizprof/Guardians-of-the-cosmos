@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { area, segmentRingDistance, type P2 } from '../../../src/map/city/geometry';
 import { fitRoads, KERB, ROAD_WIDTH, type Outline, type Road } from '../../../src/map/city/roads';
@@ -51,11 +51,11 @@ describe('roads and buildings fit together', () => {
   });
 
   // The user's request: check EVERY building. Any town, any roads: no building may end up on asphalt.
-  it('leaves no building on any road, in any random town', () => {
+  it('leaves no building on any road, in any random town', async () => {
     const coord = fc.integer({ min: -150, max: 150 });
     const roads = fc.array(fc.record({ cls: fc.constantFrom(...Object.keys(ROAD_WIDTH)), pts: fc.array(fc.tuple(coord, coord), { minLength: 2, maxLength: 5 }) }), { minLength: 1, maxLength: 6 });
     const houses = fc.array(fc.record({ x: coord, y: coord, w: fc.integer({ min: 4, max: 45 }), h: fc.integer({ min: 4, max: 45 }), turn: fc.integer({ min: 0, max: 89 }), fixed: fc.boolean() }), { minLength: 1, maxLength: 25 });
-    fc.assert(fc.property(roads, houses, (rs, hs) => {
+    await fc.assert(fc.property(roads, houses, (rs, hs) => {
       const outlines = hs.map(({ x, y, w, h, turn, fixed }): Outline => {
         const c = Math.cos((turn * Math.PI) / 180), s = Math.sin((turn * Math.PI) / 180);
         return { ring: box(0, 0, w, h).ring.map(([a, b]): P2 => [x + a * c - b * s, y + a * s + b * c]), holes: [], fixed };

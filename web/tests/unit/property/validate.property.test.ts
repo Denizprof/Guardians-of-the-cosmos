@@ -1,6 +1,6 @@
 // Property-based + fuzz tests for src/assistant/validate.ts: no uncited claim ever validates.
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { validateResponse, isSafeHttpUrl } from '../../../src/assistant/validate';
 
 const MARKER = /\[\[([A-Za-z0-9._:/#-]{1,200})\]\]/g;
@@ -24,8 +24,8 @@ const okResponse = fc.record({
 });
 
 describe('validateResponse: no uncited claim validates', () => {
-  it('ok => at least one citation, every [[marker]] declared, every citation in the allowed context', () => {
-    fc.assert(fc.property(okResponse, fc.array(cid, { maxLength: 8 }), (resp, allowedList) => {
+  it('ok => at least one citation, every [[marker]] declared, every citation in the allowed context', async () => {
+    await fc.assert(fc.property(okResponse, fc.array(cid, { maxLength: 8 }), (resp, allowedList) => {
       const allowed = new Set(allowedList);
       const res = validateResponse(resp, allowed);
       if (res.ok) {
@@ -39,8 +39,8 @@ describe('validateResponse: no uncited claim validates', () => {
     }), { numRuns: 1500 });
   });
 
-  it('completeness: a response built from allowed, declared ids only is accepted', () => {
-    fc.assert(fc.property(fc.uniqueArray(cid, { minLength: 1, maxLength: 5 }), fc.array(fc.nat(), { maxLength: 4 }), (ids, picks) => {
+  it('completeness: a response built from allowed, declared ids only is accepted', async () => {
+    await fc.assert(fc.property(fc.uniqueArray(cid, { minLength: 1, maxLength: 5 }), fc.array(fc.nat(), { maxLength: 4 }), (ids, picks) => {
       const text = `Claim text ${picks.map((p) => `[[${ids[p % ids.length]}]]`).join(' ')}`;
       const res = validateResponse({
         version: '1.0', status: 'ok', answer: { text, format: 'markdown' },
@@ -50,15 +50,15 @@ describe('validateResponse: no uncited claim validates', () => {
     }), { numRuns: 500 });
   });
 
-  it('status ok without citations is always rejected', () => {
-    fc.assert(fc.property(fc.string({ minLength: 1, maxLength: 50 }), fc.constantFrom(undefined, []), (text, cites) => {
+  it('status ok without citations is always rejected', async () => {
+    await fc.assert(fc.property(fc.string({ minLength: 1, maxLength: 50 }), fc.constantFrom(undefined, []), (text, cites) => {
       const res = validateResponse({ version: '1.0', status: 'ok', answer: { text, format: 'plain' }, citations: cites });
       expect(res.ok).toBe(false);
     }), { numRuns: 300 });
   });
 
-  it('a marker with no matching citation is always rejected', () => {
-    fc.assert(fc.property(fc.uniqueArray(cid, { minLength: 2, maxLength: 5 }), (ids) => {
+  it('a marker with no matching citation is always rejected', async () => {
+    await fc.assert(fc.property(fc.uniqueArray(cid, { minLength: 2, maxLength: 5 }), (ids) => {
       const [stray, ...declared] = ids;
       const res = validateResponse({
         version: '1.0', status: 'ok', answer: { text: `claim [[${stray}]]`, format: 'plain' },
@@ -68,8 +68,8 @@ describe('validateResponse: no uncited claim validates', () => {
     }), { numRuns: 300 });
   });
 
-  it('citations outside the request context are rejected even when the answer is consistent', () => {
-    fc.assert(fc.property(fc.uniqueArray(cid, { minLength: 2, maxLength: 5 }), (ids) => {
+  it('citations outside the request context are rejected even when the answer is consistent', async () => {
+    await fc.assert(fc.property(fc.uniqueArray(cid, { minLength: 2, maxLength: 5 }), (ids) => {
       const [outside, ...inside] = ids;
       const res = validateResponse({
         version: '1.0', status: 'ok', answer: { text: `claim [[${outside}]]`, format: 'plain' },
@@ -81,20 +81,20 @@ describe('validateResponse: no uncited claim validates', () => {
 });
 
 describe('validateResponse fuzz', () => {
-  it('never throws and returns a well-formed result for arbitrary JSON', () => {
-    fc.assert(fc.property(fc.oneof(fc.jsonValue({ maxDepth: 5 }), fc.anything()), (raw) => {
+  it('never throws and returns a well-formed result for arbitrary JSON', async () => {
+    await fc.assert(fc.property(fc.oneof(fc.jsonValue({ maxDepth: 5 }), fc.anything()), (raw) => {
       const res = validateResponse(raw, new Set(['a']));
       expect(typeof res.ok).toBe('boolean');
       if (!res.ok) expect(res.errors.every((e) => typeof e === 'string')).toBe(true);
     }), { numRuns: 1500 });
   });
 
-  it('mutating a valid response (random field replaced by junk) never throws; an ok result still satisfies the citation contract', () => {
+  it('mutating a valid response (random field replaced by junk) never throws; an ok result still satisfies the citation contract', async () => {
     const base = () => ({
       version: '1.0', status: 'ok', answer: { text: 'x [[a]]', format: 'plain' },
       citations: [{ id: 'a', type: 'derived', label: 'l', url: 'https://x.y' }], confidence: 0.5, limitations: ['l'],
     }) as Record<string, any>;
-    fc.assert(fc.property(fc.constantFrom('version', 'status', 'answer', 'citations', 'confidence', 'limitations', 'error', 'extra'), fc.oneof(fc.anything(), fc.constant(undefined)), (key, val) => {
+    await fc.assert(fc.property(fc.constantFrom('version', 'status', 'answer', 'citations', 'confidence', 'limitations', 'error', 'extra'), fc.oneof(fc.anything(), fc.constant(undefined)), (key, val) => {
       const raw = base();
       raw[key] = val;
       const res = validateResponse(raw, new Set(['a']));
@@ -117,14 +117,14 @@ describe('validateResponse fuzz', () => {
     expect(validateResponse(res, new Set(['a'])).ok).toBe(false); // unknown property
   });
 
-  it('isSafeHttpUrl only accepts http(s) and never throws', () => {
-    fc.assert(fc.property(fc.anything(), (u) => {
+  it('isSafeHttpUrl only accepts http(s) and never throws', async () => {
+    await fc.assert(fc.property(fc.anything(), (u) => {
       const r = isSafeHttpUrl(u);
       if (r) expect(/^https?:\/\//i.test(u as string)).toBe(true);
     }), { numRuns: 500 });
-    fc.assert(fc.property(fc.constantFrom('javascript:', 'data:', 'file:', 'ftp:', 'vbscript:'), fc.string({ maxLength: 20 }), (scheme, rest) => {
+    await fc.assert(fc.property(fc.constantFrom('javascript:', 'data:', 'file:', 'ftp:', 'vbscript:'), fc.string({ maxLength: 20 }), (scheme, rest) => {
       expect(isSafeHttpUrl(`${scheme}${rest}`)).toBe(false);
     }), { numRuns: 200 });
-    fc.assert(fc.property(fc.webUrl(), (u) => { expect(isSafeHttpUrl(u)).toBe(true); }), { numRuns: 200 });
+    await fc.assert(fc.property(fc.webUrl(), (u) => { expect(isSafeHttpUrl(u)).toBe(true); }), { numRuns: 200 });
   });
 });

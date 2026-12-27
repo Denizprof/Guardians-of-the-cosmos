@@ -1,6 +1,6 @@
 // Fuzz tests: src/earthdata.ts and src/services.ts fed with random / garbled JSON.
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   parseCollectionEntries, toCollection, groupByPlatform, platformFamily, buildSearchUrl, queryEarthdata,
   type CmrCollectionEntry,
@@ -41,22 +41,22 @@ function mockFetch(bodyFor: (url: string) => unknown, { ok = true, hits = '5' } 
 }
 
 describe('earthdata.parseCollectionEntries', () => {
-  it('never throws on arbitrary JSON and only returns entries with a string id', () => {
-    fc.assert(fc.property(fc.oneof(junk, fc.anything()), (j) => {
+  it('never throws on arbitrary JSON and only returns entries with a string id', async () => {
+    await fc.assert(fc.property(fc.oneof(junk, fc.anything()), (j) => {
       const out = parseCollectionEntries(j);
       expect(Array.isArray(out)).toBe(true);
       for (const e of out) expect(typeof e.id).toBe('string');
     }), { numRuns: 1000 });
   });
 
-  it('garbled feed shapes give an empty list', () => {
-    fc.assert(fc.property(fc.oneof(fc.constant(null), fc.integer(), fc.string(), fc.constant({ feed: null }), fc.constant({ feed: { entry: 'x' } }), fc.constant({ feed: { entry: { id: 'a' } } })), (j) => {
+  it('garbled feed shapes give an empty list', async () => {
+    await fc.assert(fc.property(fc.oneof(fc.constant(null), fc.integer(), fc.string(), fc.constant({ feed: null }), fc.constant({ feed: { entry: 'x' } }), fc.constant({ feed: { entry: { id: 'a' } } })), (j) => {
       expect(parseCollectionEntries(j)).toEqual([]);
     }), { numRuns: 20 });
   });
 
-  it('entries with a non-string id or non-object members are dropped', () => {
-    fc.assert(fc.property(fc.array(fc.oneof(fc.constant(null), fc.integer(), fc.string(), fc.record({ id: fc.integer() })), { maxLength: 8 }), (items) => {
+  it('entries with a non-string id or non-object members are dropped', async () => {
+    await fc.assert(fc.property(fc.array(fc.oneof(fc.constant(null), fc.integer(), fc.string(), fc.record({ id: fc.integer() })), { maxLength: 8 }), (items) => {
       expect(parseCollectionEntries({ feed: { entry: items } })).toEqual([]);
     }), RUNS);
   });
@@ -68,22 +68,22 @@ describe('earthdata pure helpers on perturbed entries', () => {
   // (web/src/earthdata.ts findLink), a null link element -> `l.href` of null, and a non-string
   // platform -> `p.trim is not a function` (platformFamily). Failing input: {id:'C1-P', links:'x'}.
   // parseCollectionEntries only checks `id`, so these reach the UI path as a thrown TypeError.
-  it('BUG-WEB-2 (fixed, regression): toCollection + groupByPlatform survive wrong-typed fields', () => {
-    fc.assert(fc.property(fc.array(entry, { maxLength: 6 }), (entries) => {
+  it('BUG-WEB-2 (fixed, regression): toCollection + groupByPlatform survive wrong-typed fields', async () => {
+    await fc.assert(fc.property(fc.array(entry, { maxLength: 6 }), (entries) => {
       const cols = entries.map((e, i) => toCollection(e as unknown as CmrCollectionEntry, i, Q));
       const groups = groupByPlatform(cols);
       expect(groups.reduce((n, g) => n + g.collections.length, 0)).toBe(cols.length);
     }), { numRuns: 600 });
   });
 
-  it('well-typed entries: grouping is a partition, sorted, and every searchUrl is http(s)', () => {
+  it('well-typed entries: grouping is a partition, sorted, and every searchUrl is http(s)', async () => {
     const typed = fc.record({
       id: fc.string({ minLength: 1, maxLength: 10 }).map((s) => `C${s}-PROV`),
       short_name: fc.string({ maxLength: 8 }),
       platforms: fc.array(fc.constantFrom('Sentinel-1A', 'Sentinel-1B', 'LANDSAT-8', 'landsat-9', 'NISAR', 'ISS', 'iss', 'Not provided', ''), { maxLength: 3 }),
       links: fc.array(link, { maxLength: 3 }),
     }, { requiredKeys: ['id', 'short_name'] });
-    fc.assert(fc.property(fc.array(fc.tuple(typed, fc.integer({ min: 1, max: 1e6 })), { maxLength: 30 }), (items) => {
+    await fc.assert(fc.property(fc.array(fc.tuple(typed, fc.integer({ min: 1, max: 1e6 })), { maxLength: 30 }), (items) => {
       const cols = items.map(([e, n]) => toCollection(e as CmrCollectionEntry, n, Q));
       const groups = groupByPlatform(cols);
       expect(groups.flatMap((g) => g.collections).length).toBe(cols.length);
@@ -96,15 +96,15 @@ describe('earthdata pure helpers on perturbed entries', () => {
     }), RUNS);
   });
 
-  it('platformFamily is total on strings and undefined', () => {
-    fc.assert(fc.property(fc.option(fc.string({ maxLength: 30 }), { nil: undefined }), (p) => {
+  it('platformFamily is total on strings and undefined', async () => {
+    await fc.assert(fc.property(fc.option(fc.string({ maxLength: 30 }), { nil: undefined }), (p) => {
       expect(typeof platformFamily(p)).toBe('string');
       expect(platformFamily(p).length).toBeGreaterThan(0);
     }), { numRuns: 600 });
   });
 
-  it('buildSearchUrl is a valid URL for any finite point and valid dates', () => {
-    fc.assert(fc.property(fc.double({ min: -180, max: 180, noNaN: true }), fc.double({ min: -90, max: 90, noNaN: true }),
+  it('buildSearchUrl is a valid URL for any finite point and valid dates', async () => {
+    await fc.assert(fc.property(fc.double({ min: -180, max: 180, noNaN: true }), fc.double({ min: -90, max: 90, noNaN: true }),
       fc.date({ noInvalidDate: true, min: new Date('1970-01-01'), max: new Date('2100-01-01') }), fc.date({ noInvalidDate: true, min: new Date('1970-01-01'), max: new Date('2100-01-01') }),
       (lon, lat, a, b) => {
         const u = buildSearchUrl({ lon, lat, start: a.toISOString(), end: b.toISOString() });

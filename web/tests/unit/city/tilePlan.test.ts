@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { inTurkiye, tileAt, tileLat, tileMetres, TURKIYE } from '../../../src/map/city/constants';
 import { CITY_ZOOM, tileKey, wantedTiles, tilesToDrop } from '../../../src/map/city/tilePlan';
@@ -11,9 +11,9 @@ describe('which tiles to load', () => {
     expect(wantedTiles(...GALATA, CITY_ZOOM - 0.01, 9)).toEqual([]);
     expect(wantedTiles(...GALATA, CITY_ZOOM, 9).length).toBeGreaterThan(3);
   });
-  it('starts with the tile in the middle of the view, never repeats one and keeps to the limit', () => {
+  it('starts with the tile in the middle of the view, never repeats one and keeps to the limit', async () => {
     const inside = fc.tuple(fc.double({ min: TURKIYE[0], max: TURKIYE[2], noNaN: true }), fc.double({ min: TURKIYE[1], max: TURKIYE[3], noNaN: true }));
-    fc.assert(fc.property(inside, fc.double({ min: CITY_ZOOM, max: 20.5, noNaN: true }), fc.constantFrom(4, 9), ([lon, lat], zoom, most) => {
+    await fc.assert(fc.property(inside, fc.double({ min: CITY_ZOOM, max: 20.5, noNaN: true }), fc.constantFrom(4, 9), ([lon, lat], zoom, most) => {
       const list = wantedTiles(lon, lat, zoom, most), [x, y] = tileAt(lon, lat);
       expect(list[0]).toEqual({ x: Math.floor(x), y: Math.floor(y) });
       expect(list.length).toBeLessThanOrEqual(most);

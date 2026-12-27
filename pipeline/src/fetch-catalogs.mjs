@@ -233,6 +233,21 @@ export function normalizeUsgs(geojson) {
   return out;
 }
 
+/**
+ * USGS titles change between fetches: some lose their letters ("Do?ubayaz?t"), others swap the place for a name
+ * ("2007 Pisco, Peru Earthquake"), which the app cannot translate. Keep the place we already have, with the new magnitude.
+ */
+export function keepPlace(events, previous) {
+  const known = new Map(previous.map((e) => [e.id, e.title]));
+  const place = (t) => /^M \S+ - (.*\bkm\b.*)$/.exec(t ?? '')?.[1];
+  return events.map((e) => {
+    const old = place(known.get(e.id));
+    const now = place(e.title);
+    if (!old || old.includes('?') || (now && !now.includes('?'))) return e;
+    return { ...e, title: `${/^M \S+/.exec(e.title)?.[0] ?? `M ${e.magnitude}`} - ${old}` };
+  });
+}
+
 /** NASA Global Landslide Catalog (COOLR / data.nasa.gov CSV rows, already parsed to objects). */
 export function normalizeGlc(rows) {
   const out = [];
@@ -378,6 +393,16 @@ function titleCase(s) {
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 // ---------- per-source fetchers ----------
+/** Events of the file shipped now; an absent file means none. */
+async function previousEvents(name) {
+  try {
+    return JSON.parse(await fs.readFile(path.join(OUT_DIR, `${name}.json`), 'utf8')).events ?? [];
+  } catch (e) {
+    if (e.code === 'ENOENT') return [];
+    throw e;
+  }
+}
+
 async function pagedHazel(base, params, perPage = 200) {
   const items = [];
   for (let page = 1; ; page++) {
@@ -426,7 +451,7 @@ export const SOURCES = {
         if (!Array.isArray(j?.features)) throw new Error(`USGS window ${y}-${end}: response has no features array`);
         out.push(...normalizeUsgs(j));
       }
-      return out;
+      return keepPlace(out, await previousEvents('usgs-earthquakes'));
     },
   },
   'nasa-glc': {
@@ -476,7 +501,7 @@ export const SOURCES = {
       for (let y = 2000; y <= new Date().getUTCFullYear(); y++) {
         for (let page = 1; ; page++) {
           if (page >= 30) throw new Error(`GDACS ${y}: more than 29 pages of 100; raise the page cap instead of truncating`);
-          const text = await fetchRetry(`https://gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=FL&fromdate=${y}-01-01&todate=${y}-12-31&pagenumber=${page}&pagesize=100`);
+          const text = await fetchRetry(`https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=FL&fromdate=${y}-01-01&todate=${y}-12-31&pagenumber=${page}&pagesize=100`);
           if (!text.trim()) break; // GDACS answers "no results" with HTTP 204 and no body (checked live 2026-11-15)
           const j = JSON.parse(text);
           // An error body (no features array) must fail the source, not look like a year without floods.
