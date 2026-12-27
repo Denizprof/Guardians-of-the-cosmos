@@ -113,6 +113,8 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
   /** the service did not answer when the step was done (asking again and getting an answer clears it) */
   const [missed, setMissed] = useState(false);
   const retried = useRef(false);
+  /** the map tool in use when the step was done: a late answer counts only while it is still on */
+  const wonWith = useRef('');
   /** the mouse is on the card: somebody is reading */
   const [resting, setResting] = useState(false);
   /** touched, or used with the keyboard: this visitor goes on with the button */
@@ -273,11 +275,14 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
     if (!isDone || passed || !step) return;
     const win = () => {
       setPassed(true);
-      setMissed(!!step.waits && latest.current.failed);
+      // still loading after BUSY_MS is no answer either: claim nothing until there is one
+      const unanswered = latest.current.failed || latest.current.busy;
+      setMissed(!!step.waits && unanswered);
+      wonWith.current = latest.current.activeTool;
       retried.current = false;
       setByHand(keyed.current);
       setDid((d) => (d.includes(step.id) ? d : [...d, step.id]));
-      if (latest.current.failed) return;
+      if (unanswered) return;
       // the echo comes back from where the visitor acted
       const p = lastPress.current && performance.now() - lastPress.current.t < 2500 ? lastPress.current : beaconAt.current;
       if (p) light.current?.echo(p.x, p.y);
@@ -290,8 +295,8 @@ export default function Tutorial({ state, map = null, onEnd, onChapter, onTidy, 
   useEffect(() => {
     if (!missed) return;
     if (state.busy) retried.current = true;
-    else if (retried.current && !state.failed) setMissed(false);
-  }, [missed, state.busy, state.failed]);
+    else if (retried.current && !state.failed && state.activeTool === wonWith.current) setMissed(false);
+  }, [missed, state.busy, state.failed, state.activeTool]);
 
   // ---- and on it goes when there was time to read. The visitor sets the pace: working on in the app starts the
   // clock again, a finger on the card or a key stops it for good, and with reduced motion nothing moves by itself.

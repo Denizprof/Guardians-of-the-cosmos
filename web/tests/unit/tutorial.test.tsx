@@ -211,6 +211,7 @@ describe('tutorial card', () => {
     const { rerender } = render(ui());
     chapter(1);
     rerender(ui({ flyNonce: 1 }));
+    settle(200); // the search step waits for the archive
     press('Continue');
     skip(); // the second click lands on the button that took its place
     expect(title()).toBe(step('layers').title);
@@ -224,6 +225,7 @@ describe('tutorial card', () => {
       const { rerender, unmount } = render(<div><div data-testid="app" />{ui()}</div>);
       chapter(1);
       rerender(<div><div data-testid="app" />{ui({ flyNonce: 1 })}</div>);
+      settle(200); // the search step waits for the archive
       after();
       const t = title();
       unmount();
@@ -240,6 +242,7 @@ describe('tutorial card', () => {
     fireEvent.pointerDown(document.body);
     fireEvent.keyDown(screen.getByLabelText('field'), { key: 'Enter' });
     typed.rerender(search({ flyNonce: 1 }));
+    settle(200); // the search step waits for the archive
     settle();
     expect(title()).toBe(step('layers').title);
     typed.unmount();
@@ -248,6 +251,7 @@ describe('tutorial card', () => {
     chapter(1);
     fireEvent.keyDown(document.body, { key: 'Enter' });
     rerender(ui({ flyNonce: 1 }));
+    settle(200); // the search step waits for the archive
     settle(60_000);
     expect(title()).toBe(step('search').title);
     unmount();
@@ -259,6 +263,7 @@ describe('tutorial card', () => {
     const { rerender } = render(ui());
     chapter(1);
     rerender(ui({ flyNonce: 1 }));
+    settle(200); // the search step waits for the archive
     settle(60_000);
     expect(title()).toBe(step('search').title);
     press('Continue');
@@ -299,6 +304,46 @@ describe('tutorial card', () => {
     rerender(ui({ ...used, result: '16 °C' }));
     expect(screen.getByText(/These are the conditions now/)).toBeInTheDocument();
     expect(container.querySelector('.tut-done .tut-check')).toBeTruthy();
+  });
+
+  const weather = { activeTool: 'weather', toolUses: { weather: 1 } };
+  const tick = () => document.querySelector('.tut-done .tut-check');
+
+  it('claims nothing while a slow service has not answered, and takes the answer when it comes', () => {
+    const { rerender } = render(ui());
+    chapter(2);
+    rerender(ui({ ...weather, busy: true }));
+    settle(8100);
+    expect(screen.queryByText(/These are the conditions now/)).toBeNull();
+    expect(screen.getByText('The weather service does not answer right now. Try again later.')).toBeInTheDocument();
+    expect(tick()).toBeNull();
+    rerender(ui({ ...weather, result: '16 °C' }));
+    expect(screen.getByText(/These are the conditions now/)).toBeInTheDocument();
+    expect(tick()).toBeTruthy();
+  });
+
+  it('keeps saying so when the slow service fails, or the tool is put away before it answers', () => {
+    for (const after of [{ ...weather, failed: true }, { toolUses: { weather: 1 } }]) {
+      const { rerender, unmount } = render(ui());
+      chapter(2);
+      rerender(ui({ ...weather, busy: true }));
+      settle(8100);
+      rerender(ui(after));
+      expect(screen.queryByText(/These are the conditions now/)).toBeNull();
+      expect(tick()).toBeNull();
+      unmount();
+      localStorage.clear();
+    }
+  });
+
+  it('does not promise a list of recordings when the archive does not answer a search', () => {
+    const { rerender } = render(ui());
+    chapter(1);
+    rerender(ui({ flyNonce: 1, busy: true }));
+    rerender(ui({ flyNonce: 1, failed: true }));
+    settle(300);
+    expect(screen.queryByText(/The side panel lists/)).toBeNull();
+    expect(screen.getByText('You are there. The data archive does not answer right now.')).toBeInTheDocument();
   });
 
   it('shows the new water on the image when the flood was wiped, and takes it away again', () => {
@@ -342,6 +387,7 @@ describe('tutorial card', () => {
     const { rerender } = render(ui());
     chapter(1);
     rerender(ui({ flyNonce: 1 }));
+    settle(200); // the search step waits for the archive
     press('Continue');
     expect(title()).toBe(step('layers').title);
     rerender(ui({ flyNonce: 1, layersOn: 1 }));
@@ -367,6 +413,7 @@ describe('tutorial card', () => {
     const { rerender } = render(ui());
     chapter(1);
     rerender(ui({ flyNonce: 1 }));
+    settle(200); // the search step waits for the archive
     const card = screen.getByRole('region', { name: 'Interactive tutorial' });
     fireEvent.pointerEnter(card, { pointerType: 'mouse', clientX: 50, clientY: 50 });
     settle();
@@ -473,6 +520,7 @@ describe('tutorial card', () => {
     chapter(1);
     screen.getByLabelText('field').focus();
     rerender(field({ flyNonce: 1 }));
+    settle(200); // the search step waits for the archive
     settle();
     expect(title()).toBe(step('layers').title);
     expect(document.activeElement).toBe(screen.getByLabelText('field'));
