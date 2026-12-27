@@ -3,7 +3,7 @@
 // different type tests". The dev build has no VITE_ASSISTANT_GATEWAY_URL, so for the "connected" tests the served
 // adapter module is patched in the browser only (helpers.connectAssistantGateway); no app source is touched.
 import type { Page, Route } from '@playwright/test';
-import { appReady, connectAssistantGateway, expect, openInvestigation, stubExternal, test } from './helpers';
+import { appReady, connectAssistantGateway, expect, openInvestigation, openMoreDetails, stubExternal, test } from './helpers';
 
 const J = { 'content-type': 'application/json' };
 const asst = (p: Page) => p.locator('section.asst');
@@ -50,6 +50,7 @@ async function setup(page: Page) {
   await openInvestigation(page, /Venezuela earthquakes/);
   // The assistant is a collapsed disclosure in the redesigned panel: it mounts (and checks its gateway) when opened.
   await expect(asst(page)).toHaveCount(0);
+  await openMoreDetails(page);
   await page.locator('section.panel details.disclosure > summary', { hasText: 'Ask about this investigation' }).click();
   await asst(page).scrollIntoViewIfNeeded();
 }
@@ -58,7 +59,7 @@ async function setup(page: Page) {
 // base (public/data/assistant/kb.json), the open view and the map's catalog, cites what it used, and says what it
 // can help with when a question is outside its field.
 test.describe('assistant: in-browser chatbot (no gateway configured)', () => {
-  test('answers a radar question from a checked record, with a citation, a note on its source and follow-up suggestions', async ({ page }) => {
+  test('answers a radar question from a checked record, with a citation and follow-up suggestions', async ({ page }) => {
     await setup(page);
     await ask(page, 'What is SAR?');
     const reply = asst(page).locator('.asst-assistant');
@@ -66,7 +67,6 @@ test.describe('assistant: in-browser chatbot (no gateway configured)', () => {
     await expect(reply.locator('.asst-text')).not.toContainText('[[');
     const chip = reply.getByRole('list', { name: 'Citations' }).locator('.asst-chip');
     await expect(chip.first()).toHaveAttribute('href', /^https:\/\//);
-    await expect(reply).toContainText('Answered from the Global SAR knowledge base');
     await expect(reply.getByRole('list', { name: 'Suggested questions' }).getByRole('button').first()).toBeVisible();
   });
 
@@ -181,7 +181,6 @@ test.describe('assistant: stubbed gateway', () => {
     await expect(chips.nth(1)).toContainText('Observation');
     await expect(chips.nth(1)).toContainText('Selected NISAR scene');
     await expect(reply).toContainText('Model-reported confidence: 72%');
-    await expect(reply).toContainText('Test stub: not a real model.');
     // request contract
     expect(stub.queries).toHaveLength(1);
     expect(stub.queries[0].query).toBe('What changed here?');

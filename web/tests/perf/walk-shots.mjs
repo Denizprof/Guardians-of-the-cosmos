@@ -2,6 +2,7 @@
 // Turkish, and writes down where each marked control is. Nothing is drawn or edited: what the visitor sees there is
 // the app itself. Needs `npm run dev`, the network, and Python with Pillow for the WebP files.
 //   node tests/perf/walk-shots.mjs [en|tr|all] [view ...]     CHROME=/path/to/chrome when Playwright has none of its own
+// PYTHON=python where python3 has another name (Windows).
 // Views: home search predictions ask investigations drawer filters layers probe whatif.
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -49,7 +50,7 @@ async function take(lang, view, run) {
       await page.screenshot({ path: png });
       const webp = path.join(OUT, lang, `${name}.webp`);
       fs.mkdirSync(path.dirname(webp), { recursive: true });
-      execFileSync('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=58, method=6)', png, webp]);
+      execFileSync(process.env.PYTHON ?? 'python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=58, method=6)', png, webp]);
       console.log(lang, name, Math.round(fs.statSync(webp).size / 1024), 'KB');
     },
     put: (tool, n, img, [x, y, w, h]) => {

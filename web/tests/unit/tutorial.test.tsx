@@ -436,6 +436,7 @@ describe('tutorial card', () => {
   });
 
   it('closes what the step before left open, where it would be in the way', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: false, media: q })); // a wide desktop window
     const onTidy = vi.fn();
     const onChapter = vi.fn();
     render(ui({}, { onTidy, onChapter }));
@@ -447,6 +448,7 @@ describe('tutorial card', () => {
     expect(onChapter).toHaveBeenCalledTimes(1);
     skip();
     expect(onChapter).toHaveBeenCalledTimes(2); // the end pulls back to a clean globe
+    vi.unstubAllGlobals();
   });
 
   it('can be ended from any step', () => {

@@ -153,6 +153,7 @@ test.describe('interactive tutorial', () => {
     await onStep(page, 'Fly to a place');
     const box = page.locator('[data-tut="search"] input');
     await box.fill('41.0, 29.0');
+    await expect(page.getByRole('option').first()).toBeVisible(); // Enter chooses from the list, so the list comes first
     await cue(page, 'Choose a result');
     await box.press('Enter');
 

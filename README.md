@@ -11,14 +11,14 @@
 [![Challenge](https://img.shields.io/badge/Challenge-Dancing_with_the_SARs-9B4F82?style=for-the-badge)](https://www.spaceappschallenge.org)
 
 ![Data](https://img.shields.io/badge/data-real_NISAR_L--band-1A1424)
-![Tests](https://img.shields.io/badge/tests-1%2C562_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-1%2C811_passing-2E7D32)
 ![Vulnerabilities](https://img.shields.io/badge/npm_audit-0_vulnerabilities-2E7D32)
 ![Stack](https://img.shields.io/badge/stack-React_19_·_TypeScript_·_MapLibre_GL-3178C6)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 **[Open the live demo](https://globalsar.earth)** · [Screenshots](#screenshots) · [Results](#results-on-real-nisar-data) · [How it works](#how-it-works) · [Run it locally](#run-it-locally)
 
-![Global SAR: 3D globe with NISAR investigations and global event catalogs](docs/screenshots/globe.jpg)
+![Global SAR: 3D globe with large earthquakes since 1900 marked](docs/screenshots/globe.jpg)
 
 </div>
 
@@ -30,9 +30,9 @@
 | --- | --- |
 | **Problem** | Radar satellites see Earth through clouds and darkness, but their images look like grey noise to students, the public and many decision-makers. The data sits in large HDF5 files behind logins. |
 | **Solution** | **Global SAR**, a photoreal 3D globe. Select an earthquake, flood, fire or volcano, compare *before* and *after* radar images, read a plain-language explanation in real units, and ask the AI assistant about what you see. |
-| **Evidence** | Five investigations on genuine NISAR data: 45 cm of earthquake ground motion, 322–379 km² of new flood water, 35.7 km² of cleared forest, 68 km² of burned canopy and an 11-date volcano time series. |
-| **Trust** | Every layer records its mission, product, data tier, track, frame, dates and processing steps. NASA imagery is labelled *NASA browse*; our computations are labelled *derived by team*. Nothing is simulated. |
-| **Quality** | 1,562 automated tests (1,280 web, 196 Python, 59 pipeline JS, 27 gateway), accessibility checks and 0 known dependency vulnerabilities. |
+| **Evidence** | Four investigations on genuine NISAR data: 45 cm of earthquake ground motion, 322–379 km² of new flood water, 68 km² of burned canopy and an 11-date volcano time series. |
+| **Trust** | Every layer records its mission, product, data tier, track, frame, dates and processing steps. NASA imagery is labelled *NASA browse*; our computations are labelled *derived by team*. Forecasts and *What if?* simulations are kept apart and labelled as such. |
+| **Quality** | 1,854 automated tests (1,547 web, 184 Python, 88 pipeline JS, 35 gateway), accessibility checks and 0 known dependency vulnerabilities. |
 
 ---
 
@@ -47,7 +47,7 @@ That value is lost if people cannot read the data. Global SAR is designed so tha
 | User | Need | What Global SAR provides |
 | --- | --- | --- |
 | **Students and the public** | Understand what a disaster did to the ground | Select an event, compare before and after, read the *Simple* explanation |
-| **Teachers and science communicators** | Ready, trustworthy radar examples | Five curated investigations with sources, units and stated limits |
+| **Teachers and science communicators** | Ready, trustworthy radar examples | Four curated investigations with sources, units and stated limits |
 | **Researchers and analysts** | Find which NISAR data exists for a place and date | Live coverage probe for any point on Earth and *Scientific* explanations |
 
 ---
@@ -65,7 +65,7 @@ That value is lost if people cannot read the data. Global SAR is designed so tha
 <table>
 <tr>
 <td width="50%"><b>Satellite layers.</b> Global NASA, ESA and partner datasets grouped by theme, each with a legend and an information panel.<br><br><img src="docs/screenshots/satellite-layers.jpg" alt="Satellite layers panel listing global datasets by theme"></td>
-<td width="50%"><b>About and investigations.</b> The project's purpose, the five NISAR investigations and what data exists where.<br><br><img src="docs/screenshots/about.jpg" alt="About panel with the list of NISAR investigations"></td>
+<td width="50%"><b>About and investigations.</b> The project's purpose, the four NISAR investigations and what data exists where.<br><br><img src="docs/screenshots/about.jpg" alt="About panel with the list of NISAR investigations"></td>
 </tr>
 </table>
 
@@ -74,20 +74,23 @@ That value is lost if people cannot read the data. Global SAR is designed so tha
 ## Features
 
 - **Photoreal 3D globe** with Sentinel-2 cloudless imagery, terrain, atmosphere and fly-to navigation.
-- **Close-up photo imagery.** Zoom in and Esri World Imagery fades in over Sentinel-2, sharp enough to read building details in cities. Where Esri has no photos the grey "no data" tiles are detected and hidden, so the 10 m Sentinel-2 view stays underneath. The closest zoom is capped so the scale bar never reads below 50 m, at any latitude.
+- **Close-up photo imagery.** Zoom in and Esri World Imagery fades in over Sentinel-2, sharp enough to read building details in cities. Where Esri has no photos the grey "no data" tiles are detected and hidden, so the 10 m Sentinel-2 view stays underneath. The closest zoom is capped so the scale bar never reads below 50 m, at any latitude (over Türkiye the 3D city lets you go down to street level).
+- **3D city of Türkiye.** Zoom in anywhere in Türkiye for 3D buildings, streets at their width in metres, railways and trees, built in the browser from open map data. Click a building for its height and how that height is known: mapped, worked out from its floors, or estimated. Windows, balconies and trees are drawn, not surveyed. Off on phones until you press **3D city**, because it needs a lot of memory; not shown in Lite mode.
 - **Guided first visit.** A front page explains each tool step by step with real screenshots, and an interactive tutorial has the visitor use each tool. The About panel has a way back to the front page.
 - **Language switch (EN / TR)** with a full Turkish translation, and Turkey labelled as Türkiye.
 - **Lite mode** for weak or software-only GPUs (`?lite=1`, chosen automatically on a software renderer): no terrain, halo or sky shading, pixel ratio 1 and smaller images, about 3x faster where the GPU is slow.
-- **Five NISAR investigations** (earthquake, flood, volcano, deforestation, wildfire), all on real radar data.
+- **Four NISAR investigations** (earthquake, flood, volcano, wildfire), all on real radar data.
 - **Before / after comparison** in swipe, side-by-side and overlay modes, with a timeline of radar passes and shareable URLs.
 - **Two explanation levels**, *Simple* and *Scientific*, with numbered annotation pins and legends in physical units (cm, dB).
-- **AI assistant** ("Ask") that runs in the visitor's browser and knows the whole project: radar and NISAR, the five investigations and their numbers, every satellite layer and tool, the methods, the data sources, the team and the technology. Questions outside the project ("Tell me about Türkiye", "How does gravity work?") and requests for the latest news are searched live on Wikipedia and answered with the page's summary, link and edit date. It also looks up the events on the map ("earthquakes in Japan", "the strongest earthquake"), refuses to invent data, follows a conversation ("tell me more", "and its limits?"), suggests follow-up questions, and answers in English and Turkish. A search index and an intent classifier trained on the project's own questions work out what is being asked; every answer is the text of a checked source and cites it. Measured on a held-out stress set, with a unit test; acceptance tests recorded in [assistant-model/ACCEPTANCE.md](assistant-model/ACCEPTANCE.md). An optional on-device language model (training and browser export in `assistant-model/`) can word the answers; it is not deployed yet.
-- **Weather data** from Meteomatics for the selected location and date.
-- **SAR lens** to view any area through recent NISAR and Sentinel-1 radar.
+- **AI assistant** ("Ask") that runs in the visitor's browser and knows the whole project: radar and NISAR, the four investigations and their numbers, every satellite layer and tool, the methods, the data sources, the team and the technology. For questions outside the project it says that it only answers from its own checked content (a live Wikipedia search exists in the code but is off unless the build sets `VITE_ASSISTANT_RESEARCH=1`). It also looks up the events on the map ("earthquakes in Japan", "the strongest earthquake"), refuses to invent data, follows a conversation ("tell me more", "and its limits?"), suggests follow-up questions, and answers in English and Turkish. A search index and an intent classifier trained on the project's own questions work out what is being asked; every answer is the text of a checked source and cites it. Measured on a held-out stress set, with a unit test; acceptance tests recorded in [assistant-model/ACCEPTANCE.md](assistant-model/ACCEPTANCE.md). An optional on-device language model (training and browser export in `assistant-model/`) can word the answers; it is not deployed yet.
+- **Weather data** for the selected location and date, from Open-Meteo, or from Meteomatics when an account is configured.
+- **SAR view**: one button on the year slider shows the globe as radar sees it.
+- **Predictions**: published forecasts of big events, each with its chance, time window and source. Nobody can say the exact date.
+- **What if?**: simulations of events that have not happened (impact, earthquake, flood, tsunami, eruption), labelled *simulation*. See [docs/simulation-lab.md](docs/simulation-lab.md).
 - **Live NISAR coverage probe**: select any point to list the real NISAR acquisitions over it (ASF Search API).
 - **NASA Earthdata search** (CMR) for other NASA datasets available at a location.
 - **Global satellite layers** (NASA GIBS, UMD, JRC, EOX, ESA WorldCereal farmland and crop types) with per-layer dates and colour legends.
-- **Event catalogs for context**: about 170 recent USGS (M6.3+) and NASA EONET events, plus tsunamis, eruptions, FIRMS fires, landslides and flood alerts, with a six-group taxonomy and filters. No SAR analysis is claimed for catalog events.
+- **Event catalogs for context**: about 970 recent USGS (M6.3+) and NASA EONET events (fetched 27 Dec 2026), plus tsunamis, eruptions, FIRMS fires, landslides and flood alerts, with a six-group taxonomy and filters. No SAR analysis is claimed for catalog events.
 - **Evidence badges** (observation, derived, interpretation, model, simulation) on every layer.
 - **Installable web app (PWA)** with a dedicated mobile layout.
 
@@ -101,7 +104,6 @@ All results are **derived by the team** from genuine NISAR products distributed 
 | --- | --- | --- | --- | --- |
 | **Venezuela earthquakes**, 24 Jun 2026 | Interferometry (GUNW) | Track 162A, frame 007; 1→13 Jun (pre-event) vs 13→25 Jun; PROVISIONAL | Up to **~45 cm** line-of-sight motion away from the satellite along the coast | Pre-event pair noise **3.5 cm** (std); pattern consistent with NASA's published analysis |
 | **Limpopo floods**, Mozambique, Jan 2026 | Backscatter change (GCOV HH/HV) | Track 114A, frame 165; 24 Dec, 5 Jan, 17 Jan; BETA | **322–379 km²** of new water around Chókwè, in a 3,370 km² study area | Range from two speckle filters; a scene-wide +3.07 dB brightening is removed first |
-| **União do Sul clear-cut**, Mato Grosso, Oct 2026 | HV canopy change (GCOV) | Track 002A, frame 172; 4 dates, 18 Sep – 24 Oct | **35.7 km²** strong HV loss | **68 %** of the official INPE DETER alert box shows loss, vs 11 % of the wider area |
 | **Aspen Acres fire**, Colorado, Jun 2026 | HV canopy change (GCOV) | Track 019A, frame 021; 4 dates, 15 Jun – 14 Aug | **68 km²** woody canopy loss | Reported fire size 372 km²; L-band HV detects tree loss, not grass and shrub burn |
 | **Krasheninnikov volcano**, 2026 | Backscatter time series (GCOV) | Track 060D, frame 061; 11 dates, 18 Jun – 28 Oct | 12 full-resolution HH/HV layers on one fixed calibrated stretch | Qualitative only; no quantitative claim |
 
@@ -147,11 +149,10 @@ flowchart LR
 </details>
 
 <details>
-<summary><b>Forest and fire loss (GCOV HV)</b></summary>
+<summary><b>Fire loss (GCOV HV)</b></summary>
 
 - HV log-ratio on a 3×3 median; the scene-wide median change is removed first; strong loss is below −3 dB.
-- Volume scattering collapses when canopy is removed or burned.
-- Where an independent reference exists (INPE DETER), the loss fraction inside its box is reported next to the area-wide fraction.
+- Volume scattering collapses when canopy is burned.
 </details>
 
 <details>
@@ -166,7 +167,7 @@ flowchart LR
 - Every layer records mission, product, data tier, CRID, track, frame, acquisition times, granule ID and each processing step.
 - NASA imagery is labelled *NASA browse*; our computations are labelled *derived by team*.
 - Known limitations are shown in the app next to the result they affect.
-- No simulated or predicted layers. Earthquake and eruption prediction is out of scope by design.
+- The investigations contain no simulated or predicted data. The app makes no earthquake or eruption predictions of its own: **Predictions** quotes published forecasts with their sources, and **What if?** results are labelled *simulation*.
 
 ---
 
@@ -187,7 +188,7 @@ flowchart LR
 | Front end | React 19, TypeScript 7, Vite 8 |
 | Map | MapLibre GL 6 (3D globe, terrain, atmosphere) |
 | Data pipeline | Node.js (ASF search, browse images, catalogs); Python (h5py + fsspec HDF5 streaming, NumPy, SciPy, scikit-image, rasterio, pyproj) |
-| AI assistant | In the browser: BM25 search plus an intent classifier trained on the project's own questions, a 171-record checked knowledge base, catalog lookups. Optional Node gateway with a JSON-schema contract; CORS, size and rate limits |
+| AI assistant | In the browser: BM25 search plus an intent classifier trained on the project's own questions, a 172-record checked knowledge base, catalog lookups. Optional Node gateway with a JSON-schema contract; CORS, size and rate limits |
 | Testing | Vitest, fast-check (property and fuzz tests), Testing Library, Playwright, axe-core, pytest, Hypothesis |
 | Hosting | GitHub Pages via GitHub Actions, custom domain **globalsar.earth** (HTTPS) |
 
@@ -267,11 +268,11 @@ python python/process.py
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| Web unit, property and fuzz tests (Vitest, fast-check) | `cd web && npm test` | **1,280 / 1,280** pass |
+| Web unit, property and fuzz tests (Vitest, fast-check) | `cd web && npm test` | **1,547 / 1,547** pass |
 | End-to-end and accessibility (Playwright, axe-core) | `cd web && npm run test:e2e` | Desktop, mobile (375×812), keyboard, resilience and visual suites |
-| Pipeline JS (node:test, fast-check) | `cd pipeline && npm test` | **59** pass, 2 pending |
-| Pipeline Python (pytest, Hypothesis) | `cd pipeline && python -m pytest` | **196 / 196** pass |
-| Assistant gateway (node:test) | `cd assistant-gateway && npm test` | **27 / 27** pass |
+| Pipeline JS (node:test, fast-check) | `cd pipeline && npm test` | **88** pass, 2 pending |
+| Pipeline Python (pytest, Hypothesis) | `cd pipeline && python -m pytest` | **184** pass, 1 skipped (needs the downloaded radar files) |
+| Assistant gateway (node:test) | `cd assistant-gateway && npm test` | **35 / 35** pass |
 | Type check and production build | `cd web && npm run build` | Pass |
 | Dependency audit | `npm audit --omit=dev` | **0** vulnerabilities |
 
@@ -308,6 +309,8 @@ Guardians-of-the-cosmos/
 | --- | --- |
 | [docs/design-brief.md](docs/design-brief.md) | Challenge, problem, users, goals and design principles |
 | [docs/final-report.md](docs/final-report.md) | Feature inventory, methods, results, tests and known limitations |
+| [docs/neden-global-sar.md](docs/neden-global-sar.md) | Why use this instead of Google Earth? Ready answers, in Turkish |
+| [docs/simulation-lab.md](docs/simulation-lab.md) | The *What if?* simulations: models, inputs and limits |
 | [docs/data-sources.md](docs/data-sources.md) | Every dataset and API used, with licences |
 | [docs/assistant-integration.md](docs/assistant-integration.md) | AI assistant integration and contract |
 | [assistant-model/README.md](assistant-model/README.md) | The in-browser assistant: knowledge base, trained intent classifier, measured results |
@@ -329,10 +332,11 @@ Development started at the **NASA Space Apps Challenge 2026** (challenge *Dancin
 - **NISAR data:** NASA/JPL-Caltech and ISRO, distributed by the [ASF DAAC](https://nisar-docs.asf.alaska.edu/).
 - **Event context:** USGS, NASA EONET, NOAA NCEI, NASA FIRMS, NASA GLC, GDACS.
 - **Satellite layers:** NASA GIBS, University of Maryland, JRC, EOX.
-- **Weather data:** Meteomatics.
+- **Weather data:** Open-Meteo, Meteomatics.
 - **Globe imagery:** Sentinel-2 cloudless 2024 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0.
 - **Close-up imagery:** Esri World Imagery (Esri, Maxar, Earthstar Geographics and the GIS User Community), shown when zoomed in.
 - **Terrain:** Mapzen / AWS Terrain Tiles. **Labels:** © OpenStreetMap contributors, OpenFreeMap, OpenMapTiles. **Geocoding:** Photon.
+- **3D city of Türkiye:** building outlines and heights by the [Overture Maps Foundation](https://overturemaps.org), © OpenStreetMap contributors, Microsoft, Google (ODbL); streets, railways and water © OpenStreetMap contributors, via OpenFreeMap. Details in [docs/data-sources.md](docs/data-sources.md).
 - **NASA resources:** [Space Apps Challenge](https://www.spaceappschallenge.org) · [NISAR documentation](https://nisar-docs.asf.alaska.edu/) · [Earthdata](https://www.earthdata.nasa.gov)
 
 ---
@@ -341,7 +345,7 @@ Development started at the **NASA Space Apps Challenge 2026** (challenge *Dancin
 
 The code in this repository is released under the [MIT License](LICENSE).
 
-Third-party data and imagery keep their own licences, listed under Credits. For example, the Sentinel-2 cloudless imagery by EOX is CC BY-NC-SA 4.0 and may not be used commercially. Esri World Imagery is used under Esri's terms with attribution; a commercial deployment needs its own Esri agreement.
+Third-party data and imagery keep their own licences, listed under Credits. For example, the Sentinel-2 cloudless imagery by EOX is CC BY-NC-SA 4.0 and may not be used commercially. The building data of the 3D city is under the Open Database License (ODbL). Esri World Imagery is used under Esri's terms with attribution; a commercial deployment needs its own Esri agreement.
 
 <div align="center">
 

@@ -31,6 +31,7 @@ import { HEAT_IDS, addMarkers, addSimLayers } from './markers';
 import { circleRing } from '../sim/geo';
 import { CinemaOverlay, type CinemaState } from './cinema';
 import { drawStars } from './starfield';
+import { attachCity, type City } from './city/city';
 
 export type { TileOverlay };
 
@@ -224,6 +225,7 @@ function MapView(p: MapViewProps) {
   const starsEl = useRef<HTMLCanvasElement>(null);
   const maps = useRef<{ a: MlMap; b: MlMap } | null>(null);
   const lensMap = useRef<MlMap | null>(null);
+  const city = useRef<City | null>(null);
   const [ready, setReady] = useState(0); // number of maps whose style has loaded
   const [lensReady, setLensReady] = useState(false);
   const cb = useRef(p);
@@ -303,7 +305,8 @@ function MapView(p: MapViewProps) {
     a.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     // Closest view: the scale bar never reads less than 50 m, at any latitude. zoomCeiling() is always a
     // value setMaxZoom() accepts: a throw here, in a 'moveend' fired from a React effect, stopped the whole app.
-    const limitZoom = () => a.setMaxZoom(zoomCeiling(a.getCenter().lat, a.getMinZoom()));
+    // Among the 3D buildings of Türkiye the camera may go down to street level.
+    const limitZoom = () => a.setMaxZoom(city.current?.zoomLimit() ?? zoomCeiling(a.getCenter().lat, a.getMinZoom()));
     a.on('moveend', limitZoom);
     limitZoom();
     const sync = (src: MlMap, dst: MlMap) => () => {
@@ -353,6 +356,8 @@ function MapView(p: MapViewProps) {
       addOverlays(a);
       addMarkers(a);
       addSimLayers(a);
+      city.current = attachCity(a, { reducedMotion: () => reduced.current, onLimits: limitZoom, onError: (s) => cb.current.onMapError?.('globe', s) });
+      limitZoom();
       setReady((n) => n + 1);
     });
     b.once('style.load', () => {
@@ -414,9 +419,15 @@ function MapView(p: MapViewProps) {
       if (cb.current.probing) return cb.current.onMapClick(e.lngLat.lng, e.lngLat.lat);
       const hits = a.queryRenderedFeatures(e.point, { layers: clickable.filter((id) => a.getLayer(id)) });
       const f = hits[0];
-      if (!f) return cb.current.onMapClick(e.lngLat.lng, e.lngLat.lat);
+      if (!f) {
+        void city.current?.click(e);
+        return cb.current.onMapClick(e.lngLat.lng, e.lngLat.lat);
+      }
       if (f.layer.id === 'fc-points' || f.layer.id === 'country-hl-fill') {
-        if (f.layer.id === 'country-hl-fill' && !f.properties.fid) return cb.current.onMapClick(e.lngLat.lng, e.lngLat.lat);
+        if (f.layer.id === 'country-hl-fill' && !f.properties.fid) {
+          void city.current?.click(e);
+          return cb.current.onMapClick(e.lngLat.lng, e.lngLat.lat);
+        }
         return cb.current.onForecast?.(String(f.properties.fid ?? f.properties.id));
       }
       if (f.layer.id.startsWith('sar')) return cb.current.onSelectEvent(f.properties.id);
@@ -482,6 +493,8 @@ function MapView(p: MapViewProps) {
       mq.removeEventListener('change', onMotionPref);
       for (const el of containers) for (const ev of stopEvents) el.removeEventListener(ev, stopSpin, { capture: true });
       removeSatellite();
+      city.current?.destroy();
+      city.current = null;
       a.remove();
       b.remove();
       maps.current = null;
@@ -489,6 +502,11 @@ function MapView(p: MapViewProps) {
   }, []);
 
   const loaded = ready >= 2;
+
+  // ---- 3D city of Türkiye: steps aside for investigations and the SAR lens
+  useEffect(() => {
+    city.current?.setAllowed(!p.selected && !lensOn);
+  }, [ready, p.selected, lensOn]);
 
   // ---- marker data: only when the data or the filters change. Opening or closing an investigation must not
   // re-serialize and re-cluster thousands of points (that is the visibility effect below).

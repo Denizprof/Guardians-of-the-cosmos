@@ -273,7 +273,7 @@ def _db(p):
         return 10 * np.log10(np.where(p > 0, p, np.nan))
 
 
-power = st.one_of(st.floats(1e-4, 10.0), st.sampled_from([np.nan, 0.0, -1.0, np.inf, -np.inf]))
+power = st.one_of(st.floats(float(np.float32(1e-4)), 10.0, width=32), st.sampled_from([np.nan, 0.0, -1.0, np.inf, -np.inf]))
 
 
 @given(p=hnp.arrays(np.float32, hnp.array_shapes(min_dims=2, max_dims=2, min_side=1, max_side=14), elements=power),

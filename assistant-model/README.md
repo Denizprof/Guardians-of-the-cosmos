@@ -17,7 +17,7 @@ built from.
 2. **Gather sources.** Checked knowledge records (`web/public/data/assistant/kb.json`), the items open in the
    view (the investigation, its layers, probed products) and, for questions about events on the map, the
    catalog snapshot the globe draws (`web/public/data/context.json`).
-3. **Research.** A question the knowledge base cannot answer with confidence ("Tell me about Türkiye", "How does
+3. **Research (off by default; on only when the build sets `VITE_ASSISTANT_RESEARCH=1`).** A question the knowledge base cannot answer with confidence ("Tell me about Türkiye", "How does
    gravity work?"), or one that asks for the latest news, is searched live on Wikipedia from the visitor's browser
    (`web/src/assistant/local/research.ts`), in Turkish first for a Turkish question. The answer is the page's own
    summary, cited with its link and the date the page was last edited, and labelled as not checked by the team. A

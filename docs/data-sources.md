@@ -1,6 +1,6 @@
 # Data Sources
 
-All sources were checked live on 14 Nov 2026. Only one needs a key: the free NASA Earthdata Login token used by the offline pipeline. The web app itself needs no keys.
+All sources were checked live on 14 Nov 2026, those of the 3D city on 25 Dec 2026. Only one needs a key: the free NASA Earthdata Login token used by the offline pipeline. The web app itself needs no keys.
 
 | Source | URL | What we use it for | Access/key needed |
 |--------|-----|--------------------|-------------------|
@@ -12,9 +12,24 @@ All sources were checked live on 14 Nov 2026. Only one needs a key: the free NAS
 | USGS earthquake catalog | https://earthquake.usgs.gov/fdsnws/event/1/ | Context markers (M6.3+, past 12 months) | None |
 | NASA EONET v3 | https://eonet.gsfc.nasa.gov/docs/v3 | Context markers (volcanoes, floods, landslides, wildfires) | None |
 | EOX Sentinel-2 cloudless 2024 | https://s2maps.eu | Photoreal globe imagery (CC BY-NC-SA 4.0, non-commercial) | None |
-| AWS Terrain Tiles (Terrarium) | https://registry.opendata.aws/terrain-tiles/ | 3D terrain | None |
-| OpenFreeMap / OpenStreetMap | https://openfreemap.org | Borders and place labels | None |
+| Esri World Imagery | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | Close-up photo imagery; roof colours and tree positions in the 3D city | None |
+| AWS Terrain Tiles (Terrarium) | https://registry.opendata.aws/terrain-tiles/ | 3D terrain; ground height under the 3D city | None |
+| OpenFreeMap / OpenStreetMap | https://openfreemap.org | Borders and place labels; streets, railways and water in the 3D city | None |
+| Overture Maps, buildings theme (OpenStreetMap, Microsoft, Google) | https://docs.overturemaps.org/guides/buildings/ | 3D city of Türkiye: building outlines, names, and heights, floors and roof shapes where mapped (ODbL 1.0) | None |
 | Photon geocoder (komoot) | https://photon.komoot.io | Place search | None |
+
+## 3D city of Türkiye
+Nothing is stored or hosted by us. The browser reads the tiles around the viewer straight from the sources above, and builds the 3D model itself. The newest Overture release is looked up on each visit, because old ones are deleted after about two months.
+
+| Shown | Where it comes from |
+|-------|---------------------|
+| Building outlines | Mapped. In a sample of 12 places (61,714 buildings, 25 Dec 2026) 87% came from OpenStreetMap and 13% from Microsoft's outlines detected in aerial photos |
+| Building heights | Mapped height, else mapped number of floors x 3.1 m, else **estimated** from nearby buildings and footprint. Tested on 3,900 known heights in 19 Turkish towns: mean error 3 to 6 m in most, about 10 m where little is mapped. The card of a clicked building says which of the three it is |
+| Streets, railways, water | Mapped centre lines; the widths are typical values for the kind of road, narrowed where houses stand closer |
+| Roof colours | The aerial photo, where one sharp enough exists |
+| Windows, balconies, rooftop objects, trees | **Drawn**, not surveyed. Trees are placed where the aerial photo is green |
+
+Buildings that overlap a road or each other in the source data are cut back, so an outline can differ from the mapped one by some metres.
 
 ## References used to validate our results
 - NASA Earth Observatory, Venezuela earthquakes: https://science.nasa.gov/earth/earth-observatory/where-venezuelas-earthquakes-shifted-the-ground/
@@ -24,3 +39,5 @@ All sources were checked live on 14 Nov 2026. Only one needs a key: the free NAS
 
 ## Credit line
 NISAR L-band data: NASA/JPL-Caltech & ISRO, distributed by ASF DAAC (EOSDIS open data policy).
+
+3D city: Overture Maps Foundation, (c) OpenStreetMap contributors, Microsoft, Google (ODbL 1.0).
