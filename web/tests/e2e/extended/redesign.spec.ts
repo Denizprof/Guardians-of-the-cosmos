@@ -475,10 +475,15 @@ test.describe.skip('SAR lens', () => {
 test.describe('rendering regressions', () => {
   test('swipe: the divider is a CSS variable that moves during the drag; opening an investigation does not rebuild the markers', async ({ page }) => {
     await stubExternal(page);
+    // a catalog that arrives late rebuilds the dots, rightly: count only after all of them (three at the start, floods when chosen)
+    const catalogs = Promise.all(
+      ['firms-fires', 'noaa-tsunamis', 'usgs-earthquakes', 'gdacs-floods'].map((id) => page.waitForEvent('requestfinished', (r) => r.url().includes(`/catalogs/${id}.json`)))
+    );
     await appReady(page);
     await page.waitForFunction(() => (window as any).__gsMaps?.a?.getSource?.('ctx'));
     await chooseActivity(page, 'Flood'); // choosing an activity filters the dots: that rebuild is meant
-    // every catalog that is on has arrived: the number of dots has stayed the same for two seconds, floods included
+    await catalogs;
+    // and they are on the map: the number of dots has stayed the same for two seconds, floods included
     await page.waitForFunction(() => {
       const w = window as any;
       const dots = w.__gsMaps.a.getSource('ctx').serialize().data.features as { properties: { category: string } }[];

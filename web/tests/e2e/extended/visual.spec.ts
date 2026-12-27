@@ -79,6 +79,8 @@ test.describe('visual: desktop 1440x900', () => {
     await pop.getByRole('button', { name: /Show Geohazards types/ }).click();
     await expect(pop.locator('.subcats')).toBeVisible();
     await counts(page);
+    // the click may scroll the popover while its list is still growing: compare it from the top
+    await pop.evaluate((el) => [el, ...el.querySelectorAll('*')].forEach((n) => { n.scrollTop = 0; }));
     await shot(page, pop, 'desktop-filters-expanded.png', { mask: [...masks(page), pop.locator('.catalog-meta')] });
   });
 
