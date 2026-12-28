@@ -1,3 +1,4 @@
+import type { EarthLook } from './oldEarth';
 import type { Map as MlMap,  StyleSpecification } from 'maplibre-gl';
 import { HIRES_URL } from './hires';
 import { LENS_RASTER_PAINT, SAR_LENS_SOURCE, lensTileUrls } from './sarLens';
@@ -51,13 +52,32 @@ export const GSAR_GRADE = {
   'raster-hue-rotate': 4,
 } as const;
 
-/** The picture layers in black and white for a year that has no photo of its own, or back in colour. */
-export function gradeBase(map: Pick<MlMap, 'getLayer' | 'setPaintProperty'>, past: boolean): void {
-  for (const id of ['satellite-base', 'satellite', 'satellite-hires']) {
-    if (!map.getLayer(id)) continue;
-    // the close-up photos carry no grade of their own
-    map.setPaintProperty(id, 'raster-saturation', past ? -1 : id === 'satellite-hires' ? 0 : GSAR_GRADE['raster-saturation']);
-  }
+const BACKGROUND = '#0b1d36';
+const PAPER = '#d9c39a';
+
+/**
+ * The globe under the picture of a year. Today's satellite picture is never shown in colour for a year before 2018:
+ *  - map: an old-style map, the relief in sepia on paper with a pale sea;
+ *  - landsat, modis: dark grey where that time has no photo, with a plain blue sea (those pictures hold land only).
+ * Close-up photos and roads are today's, so they are off in all three.
+ */
+export function gradeBase(map: Pick<MlMap, 'getLayer' | 'setPaintProperty' | 'setLayoutProperty'>, look: EarthLook): void {
+  const old = look === 'map' || look === 'landsat' || look === 'modis';
+  const paint = (id: string, props: Record<string, unknown>) => { if (map.getLayer(id)) for (const [k, v] of Object.entries(props)) map.setPaintProperty(id, k as never, v as never); };
+  const show = (id: string, on: boolean) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); };
+  const grade = !old ? GSAR_GRADE
+    : look === 'map' ? { 'raster-saturation': -1, 'raster-contrast': 0.25, 'raster-brightness-min': 0.12, 'raster-brightness-max': 1, 'raster-hue-rotate': 0 }
+      : { 'raster-saturation': -1, 'raster-contrast': 0, 'raster-brightness-min': 0.04, 'raster-brightness-max': 0.5, 'raster-hue-rotate': 0 };
+  paint('background', { 'background-color': look === 'map' ? PAPER : BACKGROUND });
+  // two copies of the picture lie on each other: only one may let the paper through
+  paint('satellite-base', { ...grade, 'raster-opacity': look === 'map' ? 0 : 1 });
+  paint('satellite', { ...grade, 'raster-opacity': look === 'map' ? 0.55 : 1 });
+  show('satellite-hires', !old);
+  show('road-major', !old);
+  paint('ocean-under', { 'fill-color': look === 'map' ? '#9db5ad' : '#0d2a4d' });
+  paint('label-water', look === 'map' ? { 'text-color': '#2f5257', 'text-halo-color': 'rgba(226, 232, 220, 0.8)' } : { 'text-color': '#bcd9f7', 'text-halo-color': 'rgba(2, 10, 24, 0.7)' });
+  show('ocean-under', look === 'map' || look === 'landsat');
+  show('ocean-over', look === 'modis'); // the sea of a MODIS picture is noise: clouds and gaps between orbits
 }
 
 export const STYLE: StyleSpecification = {
@@ -116,7 +136,7 @@ export const STYLE: StyleSpecification = {
   },
   layers: [
     // Deep-ocean blue rather than near-black: the last-resort colour under any not-yet-loaded tile.
-    { id: 'background', type: 'background', paint: { 'background-color': '#0b1d36' } },
+    { id: 'background', type: 'background', paint: { 'background-color': BACKGROUND } },
     // Global SAR colour grade applied to the Sentinel-2 mosaic: richer colour, deeper contrast, lifted shadows
     // and a slight cool shift, so the globe has its own look rather than the stock mosaic's.
     { id: 'satellite-base', type: 'raster', source: 'satellite-base', paint: { 'raster-fade-duration': 0, ...GSAR_GRADE } },
@@ -125,6 +145,9 @@ export const STYLE: StyleSpecification = {
       id: 'satellite-hires', type: 'raster', source: 'satellite-hires', minzoom: 12.5,
       paint: { 'raster-fade-duration': 150, 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 12.5, 0, 14, 1] },
     },
+    // The sea under (or over) the picture of a past year: see gradeBase. That picture goes right below 'ocean-over'.
+    { id: 'ocean-under', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', filter: ['==', ['get', 'class'], 'ocean'], layout: { visibility: 'none' }, paint: { 'fill-color': '#0d2a4d', 'fill-antialias': false } },
+    { id: 'ocean-over', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', filter: ['==', ['get', 'class'], 'ocean'], layout: { visibility: 'none' }, paint: { 'fill-color': '#0d2a4d', 'fill-antialias': false } },
     {
       id: 'road-major', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', minzoom: 8,
       filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false],

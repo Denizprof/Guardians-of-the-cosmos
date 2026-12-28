@@ -71,7 +71,7 @@ async function take(lang, view, run) {
 }
 
 const tut = (id) => `[data-tut="${id}"]`;
-const FILTERS = '.tools-drawer .tool:not(.tool-feature) >> nth=0';
+const FILTERS = tut('filters');
 const GLOBE = { center: [22, 18], zoom: 1.75 };
 const square = ([x, y], s) => [x - s / 2, y - s / 2, s, s];
 const drawer = async (t) => { await t.page.locator(tut('more')).click(); await t.page.waitForTimeout(500); };
@@ -80,8 +80,9 @@ const VIEWS = {
   home: async (t) => {
     await t.open(); await t.look(GLOBE); await t.settled(3500);
     await t.shot('home');
-    await t.mark('investigations', 0, 'home', '.tools .tool >> nth=0');
-    await t.mark('predictions', 0, 'home', '.tools .tool >> nth=1');
+    await t.mark('investigations', 0, 'home', tut('investigations'));
+    await t.mark('filters', 0, 'home', tut('filters'));
+    await t.mark('layers', 0, 'home', tut('layers'));
     await t.mark('ask', 0, 'home', tut('ask'));
     await t.mark('search', 0, 'home', tut('search'));
   },
@@ -100,7 +101,9 @@ const VIEWS = {
   },
   predictions: async (t) => {
     await t.open();
-    await t.page.locator('.tools .tool').nth(1).click();
+    await drawer(t);
+    await t.page.locator(tut('predictions')).click();
+    await t.page.locator(tut('more')).click();
     await t.look({ center: [26.5, 39.6], zoom: 4.7 }); await t.settled(2500);
     await t.shot('predictions-1');
     const p = await t.at([28.6, 40.8]);
@@ -141,12 +144,11 @@ const VIEWS = {
     await t.open(); await t.look(GLOBE); await drawer(t); await t.settled(3000);
     await t.shot('drawer');
     await t.mark('whatif', 0, 'drawer', '.tool-feature');
-    await t.mark('filters', 0, 'drawer', FILTERS);
-    await t.mark('layers', 0, 'drawer', tut('layers'));
+    await t.mark('predictions', 0, 'drawer', tut('predictions'));
     await t.mark('probe', 0, 'drawer', tut('probe'));
   },
   filters: async (t) => {
-    await t.open(); await t.look(GLOBE); await drawer(t);
+    await t.open(); await t.look(GLOBE);
     await t.page.locator(FILTERS).click();
     await t.page.locator('.popover.filters').waitFor();
     await t.settled(2500);
@@ -161,7 +163,7 @@ const VIEWS = {
     t.put('filters', 2, 'filters-2', box([l, u, r, Math.min(b, body.y + body.height - 8)]));
   },
   layers: async (t) => {
-    await t.open(); await t.look({ center: [16, 14], zoom: 2.75 }); await drawer(t);
+    await t.open(); await t.look({ center: [16, 14], zoom: 2.75 });
     await t.page.locator(tut('layers')).click();
     const row = t.page.locator(tut('layer-greenness'));
     await row.waitFor();

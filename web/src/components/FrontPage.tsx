@@ -128,14 +128,14 @@ export default function FrontPage({ map = null, onStart, onTutorial, onIntro }: 
 
         <section className="fp-section" id="fp-how">
           <h2 ref={how} tabIndex={-1}>Eight tools, step by step</h2>
-          <p className="fp-how-text">Press the marked spot in the picture to go on. The first four tools are in the top bar, the other four in More tools.</p>
+          <p className="fp-how-text">Press the marked spot in the picture to go on. Search, Ask, Investigations, Satellite layers and Filters are in the top bar, the others in Tools.</p>
           <Walkthrough />
           <ul className="fp-moves" aria-label="Moving the globe">
             <li>Drag to turn the globe.</li>
             <li>Scroll or pinch to zoom.</li>
             <li>Right-drag, or use two fingers, to tilt.</li>
           </ul>
-          <p className="fp-more">More tools also has map tools: measure a distance, draw a route, check the weather, see a mountain from the side and explore Türkiye. Every explanation has two levels, Simple and Scientific.</p>
+          <p className="fp-more">Tools also has map tools: measure a distance, draw a route, check the weather, see a mountain from the side and explore Türkiye. Every explanation has two levels, Simple and Scientific.</p>
         </section>
 
         <section className="fp-section fp-two">
@@ -164,6 +164,7 @@ export default function FrontPage({ map = null, onStart, onTutorial, onIntro }: 
         </section>
         <footer className="fp-foot">
           <span>Global SAR, started at the NASA Space Apps Challenge 2026</span>
+          <a href="https://github.com/Denizprof/Guardians-of-the-cosmos/issues" target="_blank" rel="noopener">Questions and feedback</a>
           <span>Not affiliated with or endorsed by NASA or ISRO</span>
         </footer>
       </main>

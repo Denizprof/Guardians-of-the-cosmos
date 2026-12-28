@@ -1,24 +1,62 @@
-/** Free, keyless Open-Meteo services: weather at a point and ground height along a line. */
+/** Free services without a key: weather at a point (Open-Meteo, else MET Norway) and ground height along a line (Open-Meteo). */
 
 export interface Weather {
   temp: number;
-  feels: number;
+  /** Null when the service does not give it. */
+  feels: number | null;
   humidity: number;
   wind: number;
   rain: number;
   code: number;
+  source: 'Open-Meteo' | 'MET Norway';
 }
 
-export async function fetchWeather(lat: number, lon: number, signal?: AbortSignal): Promise<Weather> {
-  const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,weather_code`;
-  const r = await fetch(u, { signal });
+async function ask(url: string, signal?: AbortSignal) {
+  const wait = AbortSignal.timeout(8000); // a service that hangs must not keep the visitor waiting
+  const r = await fetch(url, { signal: signal ? AbortSignal.any([signal, wait]) : wait });
   if (!r.ok) throw new Error(`weather ${r.status}`);
-  const c = (await r.json()).current;
-  return { temp: c.temperature_2m, feels: c.apparent_temperature, humidity: c.relative_humidity_2m, wind: c.wind_speed_10m, rain: c.precipitation, code: c.weather_code };
+  return r.json();
+}
+
+async function fromOpenMeteo(lat: number, lon: number, signal?: AbortSignal): Promise<Weather> {
+  const c = (await ask(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation,weather_code`, signal)).current;
+  if (typeof c?.temperature_2m !== 'number') throw new Error('weather: no values');
+  return { temp: c.temperature_2m, feels: c.apparent_temperature, humidity: c.relative_humidity_2m, wind: c.wind_speed_10m, rain: c.precipitation, code: c.weather_code, source: 'Open-Meteo' };
+}
+
+/** MET Norway's name of the sky as the nearest WMO weather code; -1 for a name we do not know. */
+export function metCode(symbol: string): number {
+  const s = symbol.replace(/_.*$/, '');
+  if (s.includes('thunder')) return 95;
+  if (/snowshowers|sleetshowers/.test(s)) return 85;
+  if (/snow|sleet/.test(s)) return 71;
+  if (s.includes('rainshowers')) return 80;
+  if (s.includes('rain')) return 61;
+  return { clearsky: 0, fair: 1, partlycloudy: 2, cloudy: 3, fog: 45 }[s] ?? -1;
+}
+
+async function fromMetNorway(lat: number, lon: number, signal?: AbortSignal): Promise<Weather> {
+  // the service asks for at most 4 decimals
+  const now = (await ask(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`, signal)).properties?.timeseries?.[0]?.data;
+  const d = now?.instant?.details;
+  if (typeof d?.air_temperature !== 'number') throw new Error('weather: no values');
+  const next = now.next_1_hours ?? now.next_6_hours;
+  return { temp: d.air_temperature, feels: null, humidity: Math.round(d.relative_humidity), wind: d.wind_speed * 3.6, rain: next?.details?.precipitation_amount ?? 0, code: metCode(next?.summary?.symbol_code ?? ''), source: 'MET Norway' };
+}
+
+/** The weather now. Open-Meteo has a daily limit per network, which a school shares: then MET Norway answers. */
+export async function fetchWeather(lat: number, lon: number, signal?: AbortSignal): Promise<Weather> {
+  try {
+    return await fromOpenMeteo(lat, lon, signal);
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    return fromMetNorway(lat, lon, signal);
+  }
 }
 
 /** WMO weather code in plain words, with a picture. */
 export function weatherWords(code: number): [string, string] {
+  if (code < 0) return ['🌡️', 'Weather'];
   if (code === 0) return ['☀️', 'Clear sky'];
   if (code <= 2) return ['🌤️', 'A few clouds'];
   if (code === 3) return ['☁️', 'Cloudy'];

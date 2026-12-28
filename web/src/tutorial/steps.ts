@@ -1,6 +1,6 @@
 /**
  * The interactive tutorial as data: three chapters of four or five steps. A step teaches one idea. Its cues are the
- * single actions that lead there ("Press More tools", "Press Measure", "Click İstanbul"): the card shows the
+ * single actions that lead there ("Press Tools", "Press Measure", "Click İstanbul"): the card shows the
  * cue that fits what is on the screen now, and the spotlight or the beacon on the globe shows where.
  */
 import type { View } from './camera';
@@ -118,8 +118,8 @@ const open = (type: string, name: string): Cue[] => [
   { say: 'Press NISAR radar investigation', gesture: 'press', targets: [tut('open-radar')] },
 ];
 const OPEN_ONE = open('flood', 'Flood');
-const MORE: Cue = { say: 'Press More tools', gesture: 'press', targets: [tut('more')] };
-/** The control sits in the More tools drawer: first the button that opens it, then the control itself. */
+const MORE: Cue = { say: 'Press Tools', gesture: 'press', targets: [tut('more')] };
+/** The control sits in the Tools drawer: first the button that opens it, then the control itself. */
 const inDrawer = (id: string, name: string, on: When): Cue[] => [
   { ...MORE, when: (n, b) => !on(n, b) },
   { say: `Press ${name}`, gesture: 'press', targets: [tut(id)], when: (n, b) => !on(n, b) },
@@ -208,7 +208,6 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
         id: 'layers', title: 'Add satellite data',
         text: 'A layer lays one kind of measurement over the whole globe.',
         cues: [
-          MORE,
           { say: 'Press Satellite layers', gesture: 'press', targets: [tut('layers')] },
           { say: 'Tick Vegetation greenness', gesture: 'pick', targets: [tut('layer-greenness')], light: '.layers-panel' },
         ],

@@ -12,7 +12,7 @@ test.describe('mobile 375x812', () => {
     expect(m.bw).toBeLessThanOrEqual(m.iw);
     const canvas = (await page.locator('.maplibregl-canvas').first().boundingBox())!;
     expect(canvas.width).toBeGreaterThanOrEqual(370);
-    await expect(page.getByRole('button', { name: 'More tools' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tools' })).toBeVisible();
     await expect(anyPanel(page)).toHaveCount(0); // no bottom sheet until something is selected
     await expect(page.getByRole('combobox', { name: /Search places/ })).toBeVisible();
     const sb = (await page.getByRole('combobox', { name: /Search places/ }).boundingBox())!;

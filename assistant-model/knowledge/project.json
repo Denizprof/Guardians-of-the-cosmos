@@ -538,8 +538,8 @@
  {
   "slug": "project-open-source",
   "title": "Open source, licence and cost",
-  "text_en": "Global SAR is free to use, with no account and no payment. The code is open source under the MIT licence at github.com/Denizprof/Guardians-of-the-cosmos. Third-party data and imagery keep their own licences: for example the Sentinel-2 cloudless globe imagery by EOX is CC BY-NC-SA 4.0 and may not be used commercially, and Esri World Imagery is used under Esri's terms with attribution.",
-  "text_tr": "Global SAR'ı kullanmak ücretsizdir; hesap ya da ödeme gerekmez. Kod, MIT lisansıyla github.com/Denizprof/Guardians-of-the-cosmos adresinde açık kaynaktır. Üçüncü taraf veriler ve görüntüler kendi lisanslarını korur: örneğin EOX'in Sentinel-2 cloudless küre görüntüsü CC BY-NC-SA 4.0'dır ve ticari amaçla kullanılamaz; Esri World Imagery ise atıf yapılarak Esri'nin koşullarıyla kullanılır.",
+  "text_en": "Global SAR is free to use, with no account and no payment. The code is open source under the Apache 2.0 licence, which requires credit to Global SAR, at github.com/Denizprof/Guardians-of-the-cosmos. Third-party data and imagery keep their own licences: for example the Sentinel-2 cloudless globe imagery by EOX is CC BY-NC-SA 4.0 and may not be used commercially, and Esri World Imagery is used under Esri's terms with attribution.",
+  "text_tr": "Global SAR'ı kullanmak ücretsizdir; hesap ya da ödeme gerekmez. Kod, Global SAR’a atıf gerektiren Apache 2.0 lisansıyla github.com/Denizprof/Guardians-of-the-cosmos adresinde açık kaynaktır. Üçüncü taraf veriler ve görüntüler kendi lisanslarını korur: örneğin EOX'in Sentinel-2 cloudless küre görüntüsü CC BY-NC-SA 4.0'dır ve ticari amaçla kullanılamaz; Esri World Imagery ise atıf yapılarak Esri'nin koşullarıyla kullanılır.",
   "questions_en": [
    "Is Global SAR free?",
    "Is this open source?",

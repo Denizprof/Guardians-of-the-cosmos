@@ -47,6 +47,11 @@ export function onGlobe(map: Pick<MlMap, 'project' | 'getTerrain'>, e: Pick<MapM
 const SRC = 'tools-src';
 const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
+/** A tool's line drawing (16 px, decorative: the button carries the name). */
+const glyph = (d: string) => (
+  <svg className="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={d} /></svg>
+);
+
 export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map: MlMap | null; /** each change switches the tool in use off; drawings stay */ offKey?: number; /** the tool switched on ('' = none); `clicks`: it takes the clicks on the map */ onActive?: (tool: string, clicks: boolean) => void; /** the tool really did something: a distance measured, a place clicked, a mineral chosen */ onUse?: (tool: string) => void; /** points set so far, and whether an answer is still on its way (the tutorial waits for it) */ onProgress?: (points: number, loading: boolean, result: string, failed: boolean) => void }) {
   const [tool, setTool] = useState<Tool>('none');
   const [pts, setPts] = useState<Pt[]>([]);
@@ -57,6 +62,7 @@ export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map
   const [height, setHeight] = useState('');
   const [msg, setMsg] = useState('');
   const drawing = useRef<Pt[] | null>(null);
+  const wxAsk = useRef<AbortController | null>(null);
   const [wx, setWx] = useState<{ at: Pt; w: Weather } | null>(null);
   const [profile, setProfile] = useState<number[] | null>(null);
   const [turkey, setTurkey] = useState(false);
@@ -81,7 +87,8 @@ export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map
       map.addLayer({ id: 'tools-pen', type: 'line', source: SRC, filter: ['==', ['get', 'k'], 'pen'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff4d6d', 'line-width': 3.5 } });
       map.addLayer({ id: 'tools-pt', type: 'circle', source: SRC, filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 5, 'circle-color': ['coalesce', ['get', 'c'], '#ffd23f'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     };
-    if (map.isStyleLoaded()) add();
+    // isStyleLoaded() is false whenever a tile is on its way, and 'style.load' does not come again: ask for a layer
+    if (map.getLayer('satellite')) add();
     map.on('style.load', add);
     return () => { map.off('style.load', add); };
   }, [map]);
@@ -129,7 +136,10 @@ export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map
         onUse?.('weather');
         setMsg('Asking the weather service…');
         setWx(null);
-        fetchWeather(p[1], p[0]).then((w) => { setWx({ at: p, w }); setMsg(''); }).catch(() => setMsg('Weather could not be loaded. Try again.'));
+        wxAsk.current?.abort(); // only the last place clicked may answer
+        const ac = (wxAsk.current = new AbortController());
+        fetchWeather(p[1], p[0], ac.signal).then((w) => { if (!ac.signal.aborted) { setWx({ at: p, w }); setMsg(''); } })
+          .catch(() => { if (!ac.signal.aborted) setMsg('Weather could not be loaded. Try again.'); });
         setMarks([p]);
       } else if (tool === 'mountain') {
         onUse?.('mountain');
@@ -168,7 +178,7 @@ export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map
     };
   }, [map, tool, onUse]);
 
-  const pick = (t: Tool) => { setWx(null); setProfile(null); if (t === 'weather' || t === 'mountain') setMarks([]); setTool((c) => (c === t ? 'none' : t)); if (t !== 'pen') setPts((s) => (t === tool ? s : [])); setMsg(''); };
+  const pick = (t: Tool) => { wxAsk.current?.abort(); setWx(null); setProfile(null); if (t === 'weather' || t === 'mountain') setMarks([]); setTool((c) => (c === t ? 'none' : t)); if (t !== 'pen') setPts((s) => (t === tool ? s : [])); setMsg(''); };
   const locate = () => {
     if (!map) return;
     if (!navigator.geolocation) return setMsg('Location is not available in this browser');
@@ -187,13 +197,14 @@ export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map
   const clear = () => { setPts([]); setStrokes([]); setMarks([]); setHere(null); setMsg(''); };
 
   const total = pathLength(pts);
-  const btn = (t: Tool, label: string, _icon?: string) => (
+  const btn = (t: Tool, label: string, d: string) => (
     <button type="button" data-tut={`tool-${t}`} className={`maptool-btn${tool === t ? ' on' : ''}`} aria-pressed={tool === t} title={label} onClick={() => pick(t)}>
-      {label}
+      {glyph(d)}
+      <span>{label}</span>
     </button>
   );
 
-  // the buttons live in the More tools drawer (App renders #maptools-slot inside it)
+  // the buttons live in the Tools drawer (App renders #maptools-slot inside it)
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
     const find = () => setSlot(document.getElementById('maptools-slot'));
@@ -204,15 +215,15 @@ export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map
   }, []);
   const buttons = (
       <div className="maptools-row" role="toolbar" aria-label="Measuring and drawing tools">
-        {btn('measure', 'Measure', '📏')}
-        {btn('route', 'Route', '🧭')}
-        {btn('pen', 'Pen', '✏️')}
-        {btn('mark', 'Mark', '📍')}
-        {btn('weather', 'Weather', '🌦️')}
-        {btn('mountain', 'Mountain cut', '⛰️')}
-        <button type="button" className={`maptool-btn${turkey ? ' on' : ''}`} data-tut="turkey" aria-pressed={turkey} title="Explore Türkiye" onClick={() => { setTurkey((v) => !v); setTool('none'); }}>Türkiye</button>
-        <button type="button" className="maptool-btn" title="My location" onClick={locate}>My location</button>
-        <button type="button" className="maptool-btn" title="Clear drawings" onClick={clear}>Clear</button>
+        {btn('measure', 'Measure', 'M2 11 11 2l3 3-9 9zM5 8l1.500 1.500M8 5l1.500 1.500')}
+        {btn('route', 'Route', 'M3.500 13.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3M12.500 5.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3M5 12h4.500a2.250 2.250 0 0 0 0-4.500h-3a2.250 2.250 0 0 1 0-3.500H11')}
+        {btn('pen', 'Pen', 'M2.500 13.500l.7-3L11 2.700l2.300 2.300-7.800 7.800zM9.500 4.200l2.300 2.300')}
+        {btn('mark', 'Mark', 'M4 14V2.500h8L10 5.500l2 3H4')}
+        {btn('weather', 'Weather', 'M5 13h6a2.700 2.700 0 0 0 .3-5.400A3.600 3.600 0 0 0 4.500 7.300 2.900 2.900 0 0 0 5 13M8 1.200v1.300M3.300 3.300l.9.900M12.700 3.300l-.9.900')}
+        {btn('mountain', 'Mountain cut', 'M1.500 13 6 4.500l3 5L10.500 7.500l4 5.500z')}
+        <button type="button" className={`maptool-btn${turkey ? ' on' : ''}`} data-tut="turkey" aria-pressed={turkey} title="Explore Türkiye" onClick={() => { setTurkey((v) => !v); setTool('none'); }}>{glyph('M8 14s4.200-3.900 4.200-7.400a4.200 4.200 0 1 0-8.400 0C3.800 10.100 8 14 8 14zM8 8a1.400 1.400 0 1 0 0-2.800A1.400 1.400 0 0 0 8 8')}<span>Türkiye</span></button>
+        <button type="button" className="maptool-btn" title="My location" onClick={locate}>{glyph('M8 12.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9M8 1v2.500M8 12.500V15M1 8h2.500M12.500 8H15')}<span>My location</span></button>
+        <button type="button" className="maptool-btn" title="Clear drawings" onClick={clear}>{glyph('M3 4.500h10M6 4.500V3h4v1.500M4.500 4.500l.6 8.500h5.800l.6-8.500')}<span>Clear</span></button>
       </div>
   );
 
@@ -240,9 +251,10 @@ export function MapTools({ map, offKey = 0, onActive, onUse, onProgress }: { map
           <span className="wx-icon" aria-hidden="true">{weatherWords(wx.w.code)[0]}</span>
           <span className="wx-temp">{Math.round(wx.w.temp)} °C</span>
           <span>{weatherWords(wx.w.code)[1]}</span>
-          <span className="wx-row"><span>Feels like</span> {Math.round(wx.w.feels)} °C</span>
+          {wx.w.feels !== null && <span className="wx-row"><span>Feels like</span> {Math.round(wx.w.feels)} °C</span>}
           <span className="wx-row"><span>Wind</span> {Math.round(wx.w.wind)} km/h</span>
           <span className="wx-row"><span>Humidity</span> {wx.w.humidity}%</span>
+          <span className="wx-row wx-source">{`Source: ${wx.w.source}`}</span>
         </div>
       )}
       {tool === 'mountain' && !profile && !msg && <div className="maptools-info" role="status"><GestureIcon kind="map" />Click on a mountain to see it from the side</div>}

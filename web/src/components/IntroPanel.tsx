@@ -32,6 +32,7 @@ interface Props {
   onClose?: () => void;
   /** Reopen the introduction screen (About view only). */
   onShowIntro?: () => void;
+  onFeedback?: () => void;
   /** Go back to the front page, the full-screen explanation shown on a first visit (About view only). */
   onShowFront?: () => void;
   /** Start the interactive tutorial (About view only). */
@@ -217,6 +218,7 @@ function IntroPanel(p: Props) {
               {p.onShowIntro && (
                 <button type="button" className="btn about-front" onClick={p.onShowIntro}>Show the introduction again</button>
               )}
+              {p.onFeedback && <button type="button" className="btn about-front" onClick={p.onFeedback}>Send feedback</button>}
               </div>
             </div>
             <div className="section">
