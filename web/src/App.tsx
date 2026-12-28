@@ -1198,6 +1198,7 @@ export default function App() {
       ) : panelView === 'about' || panelView === 'probe' ? (
         <IntroPanel
           events={events}
+          onShowEvent={(e) => setFlyTo({ lon: e.lon, lat: e.lat, zoom: 9, nonce: Date.now() })}
           generated={generated}
           coverage={panelView === 'probe' ? coverage : null}
           coverageState={panelView === 'probe' ? coverageState : 'idle'}

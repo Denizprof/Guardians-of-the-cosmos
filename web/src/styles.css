@@ -1155,3 +1155,8 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .city-card p { margin: 0 0 4px; }
 .city-card-name { font-weight: 600; }
 .city-card-how { color: var(--muted); font-size: var(--fs-micro); }
+.nearby-list { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 6px; }
+.nearby-list li { display: flex; flex-direction: column; align-items: flex-start; }
+.nearby-list .link { text-align: left; }
+.trpanel details { margin-top: 8px; }
+.trpanel summary { cursor: pointer; font-weight: 600; }
