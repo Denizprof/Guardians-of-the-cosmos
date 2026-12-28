@@ -1842,7 +1842,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   "What is the sky doing in İzmir right now?": "İzmir’de hava şu an nasıl?",
   "Press Weather": "Hava durumu düğmesine basın",
   "Click İzmir, or any other place": "İzmir’e ya da başka bir yere tıklayın",
-  "These are the conditions now, from the Open-Meteo weather service.": "Bunlar şu anki koşullar. Kaynak: Open-Meteo hava durumu servisi.",
+  "These are the conditions now, from a weather service.": "Bunlar bir hava durumu servisinden şu anki koşullar.",
   "Press Mountain cut": "Dağ kesiti düğmesine basın",
   "Click the mountain": "Dağa tıklayın",
   "Boron, chromium, marble: the map can show where they are mined.": "Bor, krom, mermer: Harita, nerelerden çıkarıldıklarını gösterebilir.",

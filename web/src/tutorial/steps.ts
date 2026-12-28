@@ -262,7 +262,7 @@ export const TUTORIAL_CHAPTERS: TutorialChapter[] = [
         waits: true,
         done: used('weather'),
         result: true,
-        learned: (n) => (n.failed ? 'The weather service does not answer right now. Try again later.' : 'These are the conditions now, from the Open-Meteo weather service.'),
+        learned: (n) => (n.failed ? 'The weather service does not answer right now. Try again later.' : 'These are the conditions now, from a weather service.'),
         keep: 'Weather shows the conditions now at any place you click.',
       },
       {

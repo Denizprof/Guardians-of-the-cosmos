@@ -364,7 +364,7 @@ test.describe('interactive tutorial', () => {
   });
 
   test('says so when the weather service does not answer', async ({ page }) => {
-    await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' }));
+    for (const host of ['api.open-meteo.com', 'api.met.no']) await page.route(`https://${host}/**`, (r) => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' }));
     await start(page, 'Go further');
     await marked(page).click();
     await page.locator('[data-tut="tool-weather"]').click();
