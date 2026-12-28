@@ -1145,7 +1145,7 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 /* ---- 3D city of Türkiye: button over the map and the card of a clicked building */
 .city-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
 .city-ctrl[hidden], .city-ctrl .tool[hidden] { display: none; }
-.city-ctrl .tool { background: var(--panel); }
+.city-ctrl .tool { background: var(--panel); width: auto; min-width: max-content; padding-inline: 10px; white-space: nowrap; }
 .city-ctrl .tool[aria-pressed='true'] { background: var(--glass-active); }
 .city-note { color: var(--text); background: var(--overlay-soft); border-radius: var(--r-2); padding: 4px 8px; font-size: var(--fs-micro); }
 .city-note:empty { display: none; }
