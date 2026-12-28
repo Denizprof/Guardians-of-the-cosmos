@@ -953,7 +953,7 @@ export default function App() {
 
       {historyYear !== null && historyYear < HISTORY_IMAGE_FIRST && !predictOn && (
         <div className="history-badge" role="note">
-          Colourised view: today’s picture, not a real photo of {historyYear}
+          Black and white: today’s picture, not a real photo of {historyYear}
         </div>
       )}
       {activeCat === 'flood' && !predictOn && !panelOpen && catalogEvents['gdacs-floods'] && !mapContext.some((e) => e.category === 'flood' && (historyYear ? new Date(e.date).getUTCFullYear() === historyYear : new Date(e.date).getUTCFullYear() >= 2025)) && (
@@ -1000,6 +1000,7 @@ export default function App() {
         onForecast={(id) => { setForecastId(id); setPanelView('forecast'); setPanelCollapsed(false); }}
         allDots={historyYear !== null}
         regionYear={historyYear}
+        past={historyYear !== null && historyYear < HISTORY_IMAGE_FIRST}
         firePoints={firePoints}
         highlight={panelView === 'context' && ctxSel ? ctxSel.category : activeCat}
         glow={glowEvent}
