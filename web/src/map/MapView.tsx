@@ -578,6 +578,15 @@ function MapView(p: MapViewProps) {
     return () => { a.off('move', redraw); a.off('resize', redraw); cinema.current = null; ov.set(null); };
   }, [loaded]);
   useEffect(() => { cinema.current?.set(p.sim?.cinema ?? null); }, [p.sim?.cinema, loaded]);
+  const quakeRun = p.sim?.cinema?.kind === 'quake';
+  useEffect(() => {
+    if (!quakeRun) return;
+    let live = true;
+    fetch(`${import.meta.env.BASE_URL}data/faults.json`).then((r) => r.json()).then((d: { features: { geometry: { coordinates: [number, number][][] } }[] }) => {
+      if (live) cinema.current?.setFaults(d.features.flatMap((f) => f.geometry.coordinates));
+    }).catch(() => {}); // without the faults the decorative cracks stay
+    return () => { live = false; };
+  }, [quakeRun, loaded]);
 
   // ---- Simulation Lab zones: what the model computed, drawn at the simulation time on the timeline
   useEffect(() => {

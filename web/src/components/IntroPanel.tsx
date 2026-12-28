@@ -264,6 +264,10 @@ function IntroPanel(p: Props) {
               <dd>GEM Global Active Faults database (GEM Foundation), CC BY-SA 4.0. Simplified for display.</dd>
               <dt>Old country borders</dt>
               <dd>Historical Basemaps by Andre Ourednik (GPL-3.0), shown for the years before 2000. Borders are approximate.</dd>
+              <dt>Globe pictures of past years</dt>
+              <dd>1984 to 2001: Landsat (NASA/USGS, WELD mosaics). 2002 to 2017: MODIS on the Terra satellite (NASA). Both served by NASA GIBS and combined by Global SAR.</dd>
+              <dt>Weather tool</dt>
+              <dd>Open-Meteo. When it does not answer: data from MET Norway (CC BY 4.0).</dd>
               <dt>Country outlines</dt>
               <dd>Natural Earth (public domain).</dd>
               <dt>Terrain</dt>

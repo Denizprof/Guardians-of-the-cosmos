@@ -143,7 +143,7 @@ const VIEWS = {
   drawer: async (t) => {
     await t.open(); await t.look(GLOBE); await drawer(t); await t.settled(3000);
     await t.shot('drawer');
-    await t.mark('whatif', 0, 'drawer', '.tool-feature');
+    await t.mark('whatif', 0, 'drawer', '.tool-feature >> nth=0');
     await t.mark('predictions', 0, 'drawer', tut('predictions'));
     await t.mark('probe', 0, 'drawer', tut('probe'));
   },
@@ -197,7 +197,7 @@ const VIEWS = {
   },
   whatif: async (t) => {
     await t.open(); await t.look({ center: [15, 30], zoom: 2.1 }); await drawer(t);
-    await t.page.locator('.tool-feature').click();
+    await t.page.locator('.tool-feature >> nth=0').click();
     await t.page.locator('.sim-lab').waitFor();
     await t.settled(2500);
     await t.shot('whatif-1');
