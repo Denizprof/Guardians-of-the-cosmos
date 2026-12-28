@@ -5,7 +5,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { Map as MlMap, GeoJSONSource, ImageSource, Coordinates } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Category, CompareMode, ContextEvent, SarEvent, SarLayer } from '../types';
-import { FONT } from './style';
+import { FONT, gradeBase } from './style';
 import { historyBordersUrl } from './historyBorders';
 import { layerBounds, CATEGORY_COLOR } from '../lib';
 import type { CoverageResult } from '../services';
@@ -106,6 +106,8 @@ export interface MapViewProps {
   allDots?: boolean;
   /** Flood regions: the chosen year only; null = the latest year (2025 and later). */
   regionYear?: number | null;
+  /** The chosen year has no satellite photo. */
+  past?: boolean;
   /** Real fire detections of the chosen month, drawn as burning regions. */
   firePoints?: { lon: number; lat: number; n?: number }[];
   /** Draw the world's active fault lines. */
@@ -822,7 +824,13 @@ function MapView(p: MapViewProps) {
     for (const id of ['faults-casing', 'faults-line']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   }, [loaded, p.faults]);
 
-  // years without a photo keep today's colourised picture (the App says so); nothing is faded to black
+  // a year without a photo shows today's picture in black and white, so it does not pass for that year
+  useEffect(() => {
+    if (!loaded) return;
+    const { a, b } = maps.current!;
+    gradeBase(a, !!p.past);
+    gradeBase(b, !!p.past);
+  }, [loaded, p.past]);
 
 
   // ---- focus ring: the reported event or probed point the side panel is about

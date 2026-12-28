@@ -1,4 +1,4 @@
-import type { StyleSpecification } from 'maplibre-gl';
+import type { Map as MlMap,  StyleSpecification } from 'maplibre-gl';
 import { HIRES_URL } from './hires';
 import { LENS_RASTER_PAINT, SAR_LENS_SOURCE, lensTileUrls } from './sarLens';
 import { withLensLoader } from './lensTiles';
@@ -50,6 +50,15 @@ export const GSAR_GRADE = {
   'raster-brightness-max': 1,
   'raster-hue-rotate': 4,
 } as const;
+
+/** The picture layers in black and white for a year that has no photo of its own, or back in colour. */
+export function gradeBase(map: Pick<MlMap, 'getLayer' | 'setPaintProperty'>, past: boolean): void {
+  for (const id of ['satellite-base', 'satellite', 'satellite-hires']) {
+    if (!map.getLayer(id)) continue;
+    // the close-up photos carry no grade of their own
+    map.setPaintProperty(id, 'raster-saturation', past ? -1 : id === 'satellite-hires' ? 0 : GSAR_GRADE['raster-saturation']);
+  }
+}
 
 export const STYLE: StyleSpecification = {
   version: 8,

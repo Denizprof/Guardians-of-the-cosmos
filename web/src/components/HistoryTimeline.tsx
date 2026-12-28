@@ -3,8 +3,8 @@ import type { TileOverlay } from '../map/overlays';
 
 /** The slider starts where our event catalogs start (1900); satellite pictures exist only from HISTORY_IMAGE_FIRST. */
 export const HISTORY_FIRST = 1900;
-/** First year with a cloud-free Sentinel-2 world mosaic from EOX. */
-export const HISTORY_IMAGE_FIRST = 2017;
+/** First year with a complete Sentinel-2 world mosaic from EOX (the one of 2017 is largely blank). */
+export const HISTORY_IMAGE_FIRST = 2018;
 export const HISTORY_LAST = 2025;
 
 /**
@@ -156,7 +156,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
         ) : year !== null && year < HISTORY_IMAGE_FIRST ? (
           <>
             <b className="mono history-note-year">{year}</b>
-            <span>No satellite photo of this year exists. The globe shows a colourised view, with the borders and the events recorded in that year.</span>
+            <span>No satellite photo of this year exists. The globe is black and white, with the borders and the events recorded in that year.</span>
           </>
         ) : year !== null ? (
           <>
