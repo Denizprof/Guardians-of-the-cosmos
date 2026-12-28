@@ -43,7 +43,7 @@ test.describe('panels on demand', () => {
     await appReady(page);
     await expect(anyPanel(page)).toHaveCount(0);
     await expect(page.locator('aside.popover')).toHaveCount(0);
-    for (const name of ['Investigations', 'Prediction lens', 'Ask the assistant', 'More tools']) await expect(tool(page, name)).toBeVisible();
+    for (const name of ['Investigations', 'Satellite layers', 'Filters', 'Tools', 'Ask the assistant']) await expect(tool(page, name)).toBeVisible();
     await expect(drawer(page)).toHaveCount(0);
     // the map is not padded for a panel that is not there: the top bar spans the window
     const bar = (await page.locator('header.topbar').boundingBox())!;
@@ -108,7 +108,7 @@ test.describe('panels on demand', () => {
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Limpopo and Incomati floods');
   });
 
-  test('Filters is a popover: opens from the More tools drawer, only one popover at a time, Escape closes it before the panel', async ({ page }) => {
+  test('Filters is a popover: opens from the top bar, only one popover at a time, Escape closes it before the panel', async ({ page }) => {
     await stubExternal(page);
     await appReady(page);
     const filters = page.getByRole('complementary', { name: 'Map filters' });

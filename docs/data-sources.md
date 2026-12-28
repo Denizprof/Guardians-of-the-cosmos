@@ -6,12 +6,16 @@ All sources were checked live on 14 Nov 2026, those of the 3D city on 25 Dec 202
 |--------|-----|--------------------|-------------------|
 | NISAR L2 GUNW (geocoded unwrapped interferogram) | https://nisar-docs.asf.alaska.edu/gunw/ | Venezuela earthquakes: line-of-sight ground motion (cm), coherence | Earthdata Login token (offline pipeline only) |
 | NISAR L2 GCOV (geocoded backscatter, HH/HV) | https://nisar-docs.asf.alaska.edu/gcov/ | Mozambique floods (dB change, water masks); Krasheninnikov time series | Earthdata Login token (offline pipeline only) |
-| NISAR browse images (official PNG quicklooks) | https://nisar.asf.earthdatacloud.nasa.gov/BROWSE/ | Before/after imagery for all three events, no login | None |
+| NISAR browse images (official PNG quicklooks) | https://nisar.asf.earthdatacloud.nasa.gov/BROWSE/ | Before/after imagery for the events measured with NISAR, no login | None |
 | ASF SearchAPI | https://api.daac.asf.alaska.edu/services/search/param | Finding granules; live "what NISAR data exists here?" coverage probe in the app | None |
 | NISAR data availability (BETA / PROVISIONAL / VALIDATED tiers) | https://nisar-docs.asf.alaska.edu/availability-overview/ | Data-tier badges and gap explanations | None |
 | USGS earthquake catalog | https://earthquake.usgs.gov/fdsnws/event/1/ | Context markers (M6.3+, past 12 months) | None |
 | NASA EONET v3 | https://eonet.gsfc.nasa.gov/docs/v3 | Context markers (volcanoes, floods, landslides, wildfires) | None |
 | EOX Sentinel-2 cloudless 2024 | https://s2maps.eu | Photoreal globe imagery (CC BY-NC-SA 4.0, non-commercial) | None |
+| Landsat WELD global mosaics (NASA GIBS) | https://gibs.earthdata.nasa.gov | Globe pictures for the years 1984 to 2001, from the nearest of three sets (1984-86, 1989-91, 1999-2001) | None |
+| MODIS Terra 8-day surface reflectance (NASA GIBS) | https://gibs.earthdata.nasa.gov | Globe pictures for the years 2002 to 2017: the middle value of three summer dates, which removes most clouds | None |
+| Open-Meteo | https://open-meteo.com | Weather tool, wind and ground heights (daily limit per network) | None |
+| MET Norway Locationforecast | https://api.met.no | Weather tool, only when Open-Meteo does not answer (CC BY 4.0) | None |
 | Esri World Imagery | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | Close-up photo imagery; roof colours and tree positions in the 3D city | None |
 | AWS Terrain Tiles (Terrarium) | https://registry.opendata.aws/terrain-tiles/ | 3D terrain; ground height under the 3D city | None |
 | OpenFreeMap / OpenStreetMap | https://openfreemap.org | Borders and place labels; streets, railways and water in the 3D city | None |

@@ -97,11 +97,13 @@ export async function openInvestigation(page: Page, title: RegExp | string) {
   await chooseActivity(page, TYPE_OF.find(([re]) => re.test(String(title)))![1]);
   await page.locator('.cat-featured').click();
 }
-/** The drawer behind "More tools": Filters, Satellite layers, Coverage probe, Inspect area. */
+/** The drawer behind "Tools": What if?, Predictions, Coverage probe, Inspect area and the map tools. */
 export const drawer = (page: Page) => page.locator('aside.tools-drawer');
-/** Press a tool in the drawer, opening the drawer first if it is closed. */
+/** Press a tool in the top bar, or in the drawer, which is opened first if it is closed. */
 export async function pressTool(page: Page, name: RegExp | string) {
-  if (!(await drawer(page).count())) await page.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: 'More tools' }).click();
+  const top = page.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name });
+  if (await top.count()) return top.click();
+  if (!(await drawer(page).count())) await page.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: 'Tools' }).click();
   await drawer(page).getByRole('button', { name }).click();
 }
 /** The assistant, the NASA Earthdata search and the references of an investigation sit in its closed "More details" part. */

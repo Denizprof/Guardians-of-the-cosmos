@@ -40,6 +40,14 @@ export const IconProbe = () => (
     <circle cx="8" cy="6.700" r="1.500" />
   </Svg>
 );
+export const IconTools = () => (
+  <Svg>
+    <rect x="2.500" y="2.500" width="4.500" height="4.500" rx="1" />
+    <rect x="9" y="2.500" width="4.500" height="4.500" rx="1" />
+    <rect x="2.500" y="9" width="4.500" height="4.500" rx="1" />
+    <path d="M11.250 9v4.500M9 11.250h4.500" />
+  </Svg>
+);
 export const IconInspect = () => (
   <Svg>
     <path d="M2.500 5.500v-3h3M10.500 2.500h3v3M13.500 10.500v3h-3M5.500 13.500h-3v-3" />

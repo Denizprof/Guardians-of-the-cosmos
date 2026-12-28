@@ -94,7 +94,9 @@ export function syncTileOverlays(map: MlMap, wanted: TileOverlay[]) {
   for (const [id, o] of want) {
     if (!map.getSource(id)) {
       map.addSource(id, { type: 'raster', tiles: [o.url], tileSize: o.tileSize, minzoom: o.minzoom, maxzoom: o.maxzoom, attribution: o.attribution });
-      map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': o.opacity, 'raster-fade-duration': 150, ...(o.paint ?? {}) } }, beforeId);
+      // the picture of a year is ground: every other layer stays above it, whichever was switched on first
+      const under = o.id.startsWith('history-') && map.getLayer('ocean-over') ? 'ocean-over' : beforeId;
+      map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': o.opacity, 'raster-fade-duration': 150, ...(o.paint ?? {}) } }, under);
       urls.set(id, o.url);
     } else {
       map.setPaintProperty(id, 'raster-opacity', o.opacity);

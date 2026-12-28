@@ -5,7 +5,9 @@
 //   • earthquake / tsunami source: lightning-like cracks spread over the surface from the epicentre while the rupture
 //     runs (≈3 km/s along its real length), then fade.
 // The picture is cinematic: the direction the meteor comes from is arbitrary, and crack paths are decorative (their
-// length and, for a tsunami, their orientation come from the model; for an earthquake the orientation is arbitrary).
+// length and, for a tsunami, their orientation come from the model). For an earthquake next to a mapped fault the main
+// crack runs along that fault; with no fault near, its orientation is arbitrary.
+import { faultPath, type FaultPath, type LonLat } from './faultPath';
 import { destination } from '../sim/geo';
 import type { SimResult } from '../sim/types';
 
@@ -189,11 +191,20 @@ export function crackAlpha(t: number, durationS: number, seed: number): number {
 export class CinemaOverlay {
   private state: CinemaState | null = null;
   private cache: { key: string; cracks: Crack[] } | null = null;
+  private lines: LonLat[][] = [];
+  private fault: { key: string; path: FaultPath | null } | null = null;
 
   constructor(private canvas: HTMLCanvasElement, private project: (lon: number, lat: number) => Pt) {}
 
   set(state: CinemaState | null): void {
     this.state = state;
+    this.draw();
+  }
+
+  /** The mapped faults (GEM), once they have arrived. */
+  setFaults(lines: LonLat[][]): void {
+    this.lines = lines;
+    this.fault = null;
     this.draw();
   }
 
@@ -297,7 +308,14 @@ export class CinemaOverlay {
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(o.x, o.y, 90, 0, Math.PI * 2); ctx.fill();
     }
-    for (const c of this.cache.cracks) {
+    // a tsunami source has its own direction; an earthquake takes the real fault where there is one
+    const fk = `${s.lat}|${s.lon}|${s.lengthKm}`;
+    if (this.fault?.key !== fk) this.fault = { key: fk, path: s.strikeDeg === null ? faultPath(this.lines, s.lat, s.lon, s.lengthKm) : null };
+    const real = this.fault.path;
+    const drawn: Crack[] = real
+      ? [real.west, real.east].map((side) => ({ pts: side.map(([lon, lat]) => { const q = this.project(lon, lat); return { x: q.x - o.x, y: q.y - o.y }; }), start: 0, order: 0 }))
+      : this.cache.cracks;
+    for (const c of drawn) {
       const p = crackProgress(c, s.t, grow);
       if (p <= 0) continue;
       const pts = truncate(c.pts, p);

@@ -33,6 +33,8 @@ const pressBeacon = async (page: Page, place: string) => {
   // the camera may still be on its way
   let p = await at();
   await expect(async () => { const q = await at(); const still = q.x === p.x && q.y === p.y; p = q; expect(still).toBe(true); }).toPass({ intervals: [400] });
+  // the card glides aside once a control gives way to the globe: it must be off the beacon, or it takes the press
+  await expect.poll(() => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName, [p.x, p.y]), { message: `nothing lies on ${place}` }).toBe('CANVAS');
   await page.mouse.click(p.x, p.y);
 };
 const start = async (page: Page, chapter?: 'See a change' | 'Use the tools' | 'Go further') => {
@@ -157,18 +159,18 @@ test.describe('interactive tutorial', () => {
     await cue(page, 'Choose a result');
     await box.press('Enter');
 
-    // the control is in the closed drawer: More tools is marked first
     await onStep(page, 'Add satellite data');
-    await cue(page, 'Press More tools');
-    await expect(marked(page)).toHaveAttribute('data-tut', 'more');
-    await marked(page).click();
     await cue(page, 'Press Satellite layers');
     await expect(marked(page)).toHaveAttribute('data-tut', 'layers');
     await marked(page).click();
     await cue(page, 'Tick Vegetation greenness');
     await page.getByRole('checkbox', { name: /Vegetation greenness/ }).check();
 
+    // the control is in the closed drawer: Tools is marked first
     await onStep(page, 'Ask what NISAR recorded');
+    await cue(page, 'Press Tools');
+    await expect(marked(page)).toHaveAttribute('data-tut', 'more');
+    await marked(page).click();
     await cue(page, 'Press Coverage probe');
     await marked(page).click();
     await pressBeacon(page, 'Mount Etna');
@@ -196,7 +198,7 @@ test.describe('interactive tutorial', () => {
     await openMeteo(page);
     await start(page, 'Go further');
     await onStep(page, 'Check the weather');
-    await marked(page).click(); // More tools
+    await marked(page).click(); // Tools
     await page.locator('[data-tut="tool-weather"]').click();
     await pressBeacon(page, 'İzmir');
     await expect(card(page).locator('.tut-result')).toHaveText('16 °C');
@@ -299,8 +301,6 @@ test.describe('interactive tutorial', () => {
       await begun(page);
       await check('search');
       await skip(page);
-      await check('open the drawer');
-      await marked(page).click();
       await cue(page, 'Press Satellite layers');
       await check('layers');
       await marked(page).click();
@@ -319,13 +319,13 @@ test.describe('interactive tutorial', () => {
     await start(page, 'Go further');
     await skip(page);
     await onStep(page, 'See a mountain from the side');
-    await marked(page).click(); // More tools
+    await marked(page).click(); // Tools
     await page.locator('[data-tut="tool-mountain"]').click();
     await expect(page.locator('.tools-drawer')).toHaveCount(0); // the globe is free to click
     await pressBeacon(page, 'Mount Ağrı');
     await expect(page.locator('.mprofile')).toBeVisible();
     await onStep(page, 'Find what Türkiye mines');
-    await marked(page).click(); // More tools
+    await marked(page).click(); // Tools
     await expect(marked(page)).toHaveAttribute('data-tut', 'turkey');
     await marked(page).click();
     await expect(page.locator('.trpanel')).toBeVisible();
@@ -366,7 +366,7 @@ test.describe('interactive tutorial', () => {
   });
 
   test('says so when the weather service does not answer', async ({ page }) => {
-    await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' }));
+    for (const host of ['api.open-meteo.com', 'api.met.no']) await page.route(`https://${host}/**`, (r) => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '' }));
     await start(page, 'Go further');
     await marked(page).click();
     await page.locator('[data-tut="tool-weather"]').click();

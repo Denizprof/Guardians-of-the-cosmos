@@ -26,7 +26,7 @@ async function start(page: Page) {
   });
   await appReady(page);
   await page.waitForFunction(() => (window as any).__gsMaps?.a?.getSource?.('ctx') && (window as any).__gsMaps.a.getSource('sar'));
-  await page.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: 'More tools' }).click(); // the probe is in this drawer
+  await page.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: 'Tools' }).click(); // the probe is in this drawer
   await expect(probeButton(page)).toBeVisible();
   return asf;
 }

@@ -40,7 +40,7 @@ export const WALK: WalkTool[] = [
     id: 'predictions', name: 'Predictions', icon: <IconLens />,
     text: 'Where scientists expect big events in the coming years. Nobody can say the exact date.',
     steps: [
-      'Press Predictions. Circles appear on the globe.',
+      'Open Tools and press Predictions. Circles appear on the globe.',
       'Click a circle.',
       'Read the chance, the time window and the source.',
     ],
@@ -69,7 +69,7 @@ export const WALK: WalkTool[] = [
     id: 'whatif', name: 'What if?', icon: <IconSim />,
     text: 'Try out an event that has not happened and see its effects on the map. The result is a simulation, not a forecast.',
     steps: [
-      'Open More tools and press What if?',
+      'Open Tools and press What if?',
       'Choose an event and pick a place on the globe.',
       'Set its size and speed, then press Validate and run.',
       'Play it back and see how far each effect reaches.',
@@ -80,7 +80,7 @@ export const WALK: WalkTool[] = [
     id: 'filters', name: 'Filters', icon: <IconFilters />,
     text: 'Choose which events you see on the globe.',
     steps: [
-      'Open More tools and press Filters.',
+      'Press Filters in the top bar.',
       'Tick the kinds of event you want to see.',
       'Switch event catalogs on or off: earthquakes, tsunamis, active fires, eruptions, flood alerts and landslides.',
     ],
@@ -90,7 +90,7 @@ export const WALK: WalkTool[] = [
     id: 'layers', name: 'Satellite layers', icon: <IconLayers />,
     text: 'Any of 20 global datasets over the globe, from daily true-colour imagery to flood water, night lights and crop types.',
     steps: [
-      'Open More tools and press Satellite layers.',
+      'Press Satellite layers in the top bar.',
       'Tick a layer.',
       'Move the slider to see the globe through it.',
       'Read the legend: it says what each colour means.',
@@ -101,7 +101,7 @@ export const WALK: WalkTool[] = [
     id: 'probe', name: 'Coverage probe', icon: <IconProbe />,
     text: 'What NISAR recorded at any point on Earth.',
     steps: [
-      'Open More tools and press Coverage probe.',
+      'Open Tools and press Coverage probe.',
       'Click a point on the globe.',
       'The panel lists the radar images taken there, with their dates.',
       'Press Prev and Next to see each one on the map.',

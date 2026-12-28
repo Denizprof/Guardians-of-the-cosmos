@@ -5,8 +5,8 @@ import { appReady, drawer, expect, pressTool, stubExternal, test } from './helpe
 import type { Page } from '@playwright/test';
 
 const layersPanel = (p: Page) => p.getByRole('complementary', { name: 'Satellite layers' });
-// The button in the More tools drawer is named "Satellite layers" or "Satellite layers (n)"; the popover has its own "Close satellite layers".
-const layersButton = (p: Page) => drawer(p).getByRole('button', { name: /^Satellite layers/ });
+// The button in the top bar is named "Satellite layers" or "Satellite layers (n)"; the popover has its own "Close satellite layers".
+const layersButton = (p: Page) => p.getByRole('toolbar', { name: 'Map tools' }).getByRole('button', { name: /^Satellite layers/ });
 const openLayers = async (p: Page) => {
   await pressTool(p, /^Satellite layers/);
   await expect(layersPanel(p)).toBeVisible();

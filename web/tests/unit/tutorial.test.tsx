@@ -53,7 +53,7 @@ describe('tutorial chapters and steps', () => {
 
   it('name each button exactly as it appears on screen, in both languages', () => {
     const names: [string, string[]][] = [
-      ['investigation', ['Investigations', 'Flood']], ['level', ['Scientific']], ['layers', ['More tools', 'Satellite layers']], ['probe', ['Coverage probe']],
+      ['investigation', ['Investigations', 'Flood']], ['level', ['Scientific']], ['layers', ['Satellite layers']], ['probe', ['Tools']], ['probe', ['Coverage probe']],
       ['measure', ['Measure']], ['weather', ['Weather']], ['mountain', ['Mountain cut']], ['turkey', ['Türkiye', 'Boron']], ['ask', ['Ask']], ['motion', ['Investigations', 'Earthquake']],
     ];
     for (const [id, labels] of names) for (const l of labels) {
@@ -137,11 +137,11 @@ describe('tutorial chapters and steps', () => {
     expect(cue('investigation', {}, tut('investigations'))).toBe('Press Investigations');
     expect(cue('investigation', {}, tut('investigations'), tut('type-flood'))).toBe('Choose Flood');
     expect(cue('investigation', {}, tut('investigations'), tut('open-radar'))).toBe('Press NISAR radar investigation');
-    expect(cue('measure', {}, tut('more'))).toBe('Press More tools');
+    expect(cue('measure', {}, tut('more'))).toBe('Press Tools');
     expect(cue('measure', {}, tut('more'), tut('tool-measure'))).toBe('Press Measure');
     expect(cue('measure', { activeTool: 'measure' }, tut('more'), tut('tool-measure'))).toBe('Click İstanbul');
     expect(cue('measure', { activeTool: 'measure', toolPoints: 1 }, tut('more'))).toBe('Now click Ankara');
-    expect(cue('measure', {}, tut('more'))).toBe('Press More tools'); // the drawer was closed again
+    expect(cue('measure', {}, tut('more'))).toBe('Press Tools'); // the drawer was closed again
     expect(cue('wipe', {}, tut('investigations'), '.swipe-handle .grip')).toBe('Press Investigations'); // the panel was closed
     expect(cue('wipe', { selectedId: FLOOD }, tut('investigations'), '.swipe-handle .grip')).toBe('Drag the handle left and right');
   });
@@ -598,17 +598,17 @@ describe('the control to press', () => {
     expect(marked()).toEqual([]);
   });
 
-  it('is the More tools button while the drawer that holds the control is closed, then the control, then the globe', () => {
+  it('is the Tools button while the drawer that holds the control is closed, then the control, then the globe', () => {
     const app = (open: boolean, s: Partial<TutorialState> = {}) => (
       <div>
-        <button data-tut="more">More tools</button>
+        <button data-tut="more">Tools</button>
         {open && <aside className="tools-drawer"><button data-tut="tool-weather">Weather</button></aside>}
         {ui(s)}
       </div>
     );
     const { rerender } = render(app(false));
     chapter(2);
-    expect([marked(), cueText()]).toEqual([['more'], 'Press More tools']);
+    expect([marked(), cueText()]).toEqual([['more'], 'Press Tools']);
     rerender(app(true));
     settle(300);
     expect([marked(), cueText()]).toEqual([['tool-weather'], 'Press Weather']);

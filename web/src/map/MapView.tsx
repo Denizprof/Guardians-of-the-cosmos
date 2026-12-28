@@ -12,6 +12,7 @@ import type { CoverageResult } from '../services';
 import type { Pin } from '../content/explain';
 import { registerNodataProtocol } from './nodataKey';
 import { registerCropProtocol } from './cropTiles';
+import { registerOldEarthProtocol, type EarthLook } from './oldEarth';
 import { lensDayUnpublished, onLensDayUnpublished, registerLensTileProtocol } from './lensTiles';
 import { createTileErrorPolicy } from './tileErrors';
 import { browseBounds, coverageFeatures, trimmedBrowseUrl } from './coverageSelect';
@@ -48,6 +49,8 @@ maplibregl.setWorkerUrl(new URL('vendor/maplibre-gl-worker.mjs', document.baseUR
 registerNodataProtocol(maplibregl as unknown as Parameters<typeof registerNodataProtocol>[0]);
 // the farmland and crop-type layer is four WorldCereal maps stacked into one tile; see cropTiles.ts
 registerCropProtocol(maplibregl as unknown as Parameters<typeof registerCropProtocol>[0]);
+// the year bar's old pictures: several NASA pictures merged into one tile
+registerOldEarthProtocol(maplibregl as unknown as Parameters<typeof registerOldEarthProtocol>[0]);
 // SAR lens radar tiles: a one-off server error is asked for again, and failures keep their HTTP status; see lensTiles.ts
 registerLensTileProtocol(maplibregl as unknown as Parameters<typeof registerLensTileProtocol>[0]);
 // Up to three maps (A, B, SAR lens) share one image queue; the lens alone stacks twelve raster sources (two products x six days).
@@ -108,8 +111,10 @@ export interface MapViewProps {
   allDots?: boolean;
   /** Flood regions: the chosen year only; null = the latest year (2025 and later). */
   regionYear?: number | null;
-  /** The chosen year has no satellite photo. */
-  past?: boolean;
+  /** The ground of the chosen year: a real picture of that time, or an old-style map. */
+  look?: EarthLook;
+  /** The same for the right-hand map while two years are compared. */
+  lookB?: EarthLook;
   /** Real fire detections of the chosen month, drawn as burning regions. */
   firePoints?: { lon: number; lat: number; n?: number }[];
   /** Draw the world's active fault lines. */
@@ -573,6 +578,15 @@ function MapView(p: MapViewProps) {
     return () => { a.off('move', redraw); a.off('resize', redraw); cinema.current = null; ov.set(null); };
   }, [loaded]);
   useEffect(() => { cinema.current?.set(p.sim?.cinema ?? null); }, [p.sim?.cinema, loaded]);
+  const quakeRun = p.sim?.cinema?.kind === 'quake';
+  useEffect(() => {
+    if (!quakeRun) return;
+    let live = true;
+    fetch(`${import.meta.env.BASE_URL}data/faults.json`).then((r) => r.json()).then((d: { features: { geometry: { coordinates: [number, number][][] } }[] }) => {
+      if (live) cinema.current?.setFaults(d.features.flatMap((f) => f.geometry.coordinates));
+    }).catch(() => {}); // without the faults the decorative cracks stay
+    return () => { live = false; };
+  }, [quakeRun, loaded]);
 
   // ---- Simulation Lab zones: what the model computed, drawn at the simulation time on the timeline
   useEffect(() => {
@@ -826,13 +840,13 @@ function MapView(p: MapViewProps) {
     for (const id of ['faults-casing', 'faults-line']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   }, [loaded, p.faults]);
 
-  // a year without a photo shows today's picture in black and white, so it does not pass for that year
+  // the ground of the chosen year, so today's picture never passes for an old one
   useEffect(() => {
     if (!loaded) return;
     const { a, b } = maps.current!;
-    gradeBase(a, !!p.past);
-    gradeBase(b, !!p.past);
-  }, [loaded, p.past]);
+    gradeBase(a, p.look ?? 'now');
+    gradeBase(b, p.lookB ?? p.look ?? 'now');
+  }, [loaded, p.look, p.lookB]);
 
 
   // ---- focus ring: the reported event or probed point the side panel is about

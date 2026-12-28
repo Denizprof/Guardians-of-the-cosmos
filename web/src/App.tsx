@@ -18,10 +18,12 @@ import ContextPanel from './components/ContextPanel';
 import InspectPanel from './components/InspectPanel';
 import type { Box } from './inspect';
 import CategoryExplorer, { CATALOG_FOR } from './components/CategoryExplorer';
-import HistoryTimeline, { HISTORY_IMAGE_FIRST, historyOverlay, radarOverlays, FIRE_PIXEL_FIRST, FIRE_PIXEL_LAST } from './components/HistoryTimeline';
+import { PHOTO_FIRST, lookOf } from './map/oldEarth';
+import Feedback from './components/Feedback';
+import HistoryTimeline, { historyOverlay, radarOverlays, FIRE_PIXEL_FIRST, FIRE_PIXEL_LAST } from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
-import { IconAsk, IconFilters, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim } from './components/icons';
+import { IconAsk, IconFilters, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim, IconTools } from './components/icons';
 import SimLab from './components/sim/SimLab';
 import SimTimeline from './components/sim/SimTimeline';
 import SimHelp from './components/sim/SimHelp';
@@ -211,6 +213,7 @@ export default function App() {
   const [historyYear, setHistoryYear] = useState<number | null>(null);
   const [radarView, setRadarView] = useState(false);
   const [compareYear, setCompareYear] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState(false);
   const [activeCat, setActiveCat] = useState<Category | null>(null);
   const [fireMonth, setFireMonth] = useState(8);
   const [firePoints, setFirePoints] = useState<FirePoint[]>([]);
@@ -223,17 +226,17 @@ export default function App() {
   }, [activeCat, historyYear, fireMonth]);
   const tileOverlays = useMemo(
     () => [
-      ...(historyYear && historyYear >= HISTORY_IMAGE_FIRST ? [historyOverlay(Math.min(historyYear, 2025))] : []),
+      ...[historyYear && historyOverlay(Math.min(historyYear, 2025))].filter((o) => !!o),
       ...(radarView ? radarOverlays() : []),
       ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
     ],
     [catalogLayers, layerState, historyYear, radarView]
   );
 
-  const comparing = compareYear !== null && historyYear !== null && historyYear >= HISTORY_IMAGE_FIRST && !radarView && !selectedId;
+  const comparing = compareYear !== null && historyYear !== null && historyYear >= PHOTO_FIRST && !radarView && !selectedId;
   /** The right-hand map while two years are compared: the same layers with the other year's picture. */
   const tileOverlaysB = useMemo(
-    () => (comparing ? [historyOverlay(compareYear!), ...tileOverlays.filter((o) => o.id !== 'history-truecolor')] : null),
+    () => (comparing ? [historyOverlay(compareYear!)!, ...tileOverlays.filter((o) => o.id !== 'history-truecolor')] : null),
     [comparing, compareYear, tileOverlays]
   );
 
@@ -516,7 +519,7 @@ export default function App() {
   const categoryEvent = events.find((e) => e.id === categoryId) ?? null;
   const glowEvent = useMemo(() => (panelView === 'context' && ctxSel ? { id: ctxSel.id, category: ctxSel.category } : null), [panelView, ctxSel]);
 
-  /** Simple mode (default): only the tools a first-time student needs. "More tools" reveals the rest. */
+  /** Simple mode (default): only the tools a first-time student needs. "Tools" holds the rest. */
   const [advanced, setAdvanced] = useState<boolean>(false); // always starts closed: the first view stays simple
   const toggleAdvanced = useCallback(() => {
     setAdvanced((v) => {
@@ -727,7 +730,7 @@ export default function App() {
   const cleanForTutorial = useCallback(() => {
     keepFocus.current = true;
     dropTutorialLayers();
-    setAdvanced(false); // the tutorial shows where More tools is
+    setAdvanced(false); // the tutorial shows where Tools is
     setActiveCat(null);
     setCategoryId(null);
     setInspectMode(false);
@@ -885,20 +888,25 @@ export default function App() {
           </button>
           <button
             className="tool"
-            aria-pressed={predictOn}
-            onClick={() => {
-              if (predictOn) { setPredictOn(false); setForecastId(null); if (panelView === 'forecast') closePanel(); return; }
-              setHistoryYear(null);
-              setRadarView(false);
-              setPredictOn(true);
-              setForecastId(null);
-            }}
-            title="Prediction lens: where scientists expect big events, shown as forecasts"
-            aria-label="Prediction lens"
+            aria-expanded={popover === 'layers'}
+            onClick={() => toggle('layers')}
+            title="Global satellite layers (NASA, ESA, partners)"
+            data-tut="layers"
+            aria-label={`Satellite layers${layerCount ? ` (${layerCount})` : ''}`}
           >
-            <IconLens />
-            <span className="tool-label">Predictions</span>
+            <IconLayers />
+            <span className="tool-label">Satellite layers</span>
+            {layerCount > 0 && <span className="tool-count">{layerCount}</span>}
           </button>
+          <button className="tool" aria-expanded={popover === 'filters'} onClick={() => toggle('filters')} title="Categories, event catalogs and years" aria-label="Filters" data-tut="filters">
+            <IconFilters />
+            <span className="tool-label">Filters</span>
+          </button>
+          <button className="tool tools-open" data-tut="more" aria-expanded={advanced} onClick={toggleAdvanced} title="What if?, predictions, coverage probe and map tools" aria-label="Tools">
+            <IconTools />
+            <span className="tool-label">Tools</span>
+          </button>
+          <LangSwitch />
           <button
             className="tool"
             aria-pressed={!selected && panelView === 'assistant'}
@@ -910,23 +918,18 @@ export default function App() {
             <IconAsk />
             <span className="tool-label">Ask</span>
           </button>
-          <button className="tool" data-tut="more" aria-pressed={advanced} onClick={toggleAdvanced} title={advanced ? 'Hide extra tools' : 'Show extra tools: What if?, filters, satellite layers, coverage probe'} aria-label={advanced ? 'Fewer tools' : 'More tools'}>
-            <span aria-hidden="true">{advanced ? '−' : '+'}</span>
-            <span className="tool-label">{advanced ? 'Fewer tools' : 'More tools'}</span>
-          </button>
-          <LangSwitch />
         </div>
       </header>
       {advanced && (
-        <aside className="tools-drawer" aria-label="More tools">
+        <aside className="tools-drawer" aria-label="Tools">
           <div className="tools-drawer-head">
-            <h2>More tools</h2>
+            <h2>Tools</h2>
             <button className="close" onClick={toggleAdvanced} aria-label="Close tools">
               ×
             </button>
           </div>
-          <div id="maptools-slot" className="tools-drawer-maptools" />
-          <div className="tools-drawer-body" role="toolbar" aria-orientation="vertical">
+          <div className="tools-drawer-body" role="group" aria-labelledby="tools-explore">
+          <h3 id="tools-explore">Explore the future</h3>
           <button
             className="tool tool-feature"
             aria-pressed={!selected && panelView === 'sim'}
@@ -947,44 +950,52 @@ export default function App() {
             <span className="tool-label">What if?</span>
             <span className="tool-sub">Simulate an asteroid impact or an earthquake anywhere</span>
           </button>
-          <button className="tool" aria-expanded={popover === 'filters'} onClick={() => toggle('filters')} title="Categories, event catalogs and years" aria-label="Filters">
-            <IconFilters />
-            <span className="tool-label">Filters</span>
-          </button>
           <button
-            className="tool"
-            aria-expanded={popover === 'layers'}
-            onClick={() => toggle('layers')}
-            title="Global satellite layers (NASA, ESA, partners)"
-            data-tut="layers"
-            aria-label={`Satellite layers${layerCount ? ` (${layerCount})` : ''}`}
+            className="tool tool-feature"
+            aria-pressed={predictOn}
+            onClick={() => {
+              if (predictOn) { setPredictOn(false); setForecastId(null); if (panelView === 'forecast') closePanel(); return; }
+              setHistoryYear(null);
+              setRadarView(false);
+              setPredictOn(true);
+              setForecastId(null);
+            }}
+            title="Prediction lens: where scientists expect big events, shown as forecasts"
+            aria-label="Prediction lens"
+            data-tut="predictions"
           >
-            <IconLayers />
-            <span className="tool-label">Satellite layers</span>
-            {layerCount > 0 && <span className="tool-count">{layerCount}</span>}
+            <IconLens />
+            <span className="tool-label">Predictions</span>
+            <span className="tool-sub">Where scientists expect big events</span>
           </button>
+          </div>
           {!selected && (
+          <div className="tools-drawer-body" role="group" aria-labelledby="tools-place">
+          <h3 id="tools-place">Check a place</h3>
             <button className="tool" aria-pressed={coverageMode} onClick={() => { setInspectMode(false); setCoverageMode((v) => !v); setToolsOff((k) => k + 1); if (isMobile) setAdvanced(false); }} title="Click the map to list real NISAR acquisitions there" aria-label="Coverage probe" data-tut="probe">
               <IconProbe />
               <span className="tool-label">Coverage probe</span>
             </button>
-          )}
-          {!selected && (
             <button className="tool" aria-pressed={inspectMode} onClick={toggleInspect} title="Drag a box on the globe to see what is known inside it" aria-label="Inspect area" data-tut="inspect">
               <IconInspect />
               <span className="tool-label">Inspect area</span>
             </button>
+          </div>
           )}
+          <div className="tools-drawer-body">
+            <h3>Measure and draw</h3>
+            <div id="maptools-slot" className="tools-drawer-maptools" />
+          </div>
+          <div className="tools-drawer-body">
+            <button type="button" className="tool" onClick={() => { setAdvanced(false); setFeedback(true); }}>
+              <IconAsk />
+              <span className="tool-label">Send feedback</span>
+            </button>
           </div>
         </aside>
       )}
 
 
-      {historyYear !== null && historyYear < HISTORY_IMAGE_FIRST && !predictOn && (
-        <div className="history-badge" role="note">
-          Black and white: today’s picture, not a real photo of {historyYear}
-        </div>
-      )}
       {activeCat === 'flood' && !predictOn && !panelOpen && catalogEvents['gdacs-floods'] && !mapContext.some((e) => e.category === 'flood' && (historyYear ? new Date(e.date).getUTCFullYear() === historyYear : new Date(e.date).getUTCFullYear() >= 2025)) && (
         <div className="history-badge history-badge-2" role="status">
           {historyYear ? `No flood data found for ${historyYear}` : 'No flood data found for this year'}
@@ -1030,7 +1041,8 @@ export default function App() {
         allDots={historyYear !== null}
         regionYear={historyYear}
         tileOverlaysB={tileOverlaysB}
-        past={historyYear !== null && historyYear < HISTORY_IMAGE_FIRST}
+        look={lookOf(historyYear)}
+        lookB={comparing ? lookOf(compareYear) : undefined}
         firePoints={firePoints}
         highlight={panelView === 'context' && ctxSel ? ctxSel.category : activeCat}
         glow={glowEvent}
@@ -1175,6 +1187,7 @@ export default function App() {
         />
       )}
 
+      {feedback && <Feedback onClose={() => setFeedback(false)} />}
       {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} maxYear={dataMaxYear} minYear={dataMinYear} fireMonth={activeCat === 'wildfire' ? fireMonth : undefined} onFireMonth={setFireMonth} compare={compareYear} onCompare={selected ? undefined : setCompareYear} onClose={() => { setCompareYear(null); setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
       {!panelOpen && !predictOn && !timelineOpen && (
         <button type="button" className="history-open" onClick={() => setTimelineOpen(true)} aria-label="Open the year bar" title="Open the year bar">⌃</button>
@@ -1251,7 +1264,8 @@ export default function App() {
           onToggleCollapsed={toggleCollapsed}
           onClose={closePanel}
           onShowIntro={showIntro}
-          onShowFront={showFront}
+          onFeedback={() => setFeedback(true)}
+              onShowFront={showFront}
           onShowTutorial={startTutorial}
         />
       ) : null}

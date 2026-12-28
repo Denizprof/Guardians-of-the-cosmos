@@ -13,7 +13,7 @@
   --panel-2: #171b22;
   --panel-3: #1e242d;
   --panel-4: #2a3340;
-  --glass: rgba(13, 16, 21, 0.84);
+  --glass: rgba(13, 16, 21, 0.93);
   --glass-hover: rgba(22, 27, 34, 0.94);
   --glass-active: rgba(22, 30, 42, 0.92);
   --glass-card: rgba(13, 17, 23, 0.74);
@@ -82,8 +82,8 @@
   --ev-model-line: #6b2c2c;
   --ev-reported: #d5dae1;
   /* type: one scale */
-  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --display: 'Saira Semi Condensed', 'IBM Plex Sans', system-ui, sans-serif; /* headings only */
+  --sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Figtree', system-ui, sans-serif; /* headings only */
   --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --fs-micro: 12px; /* labels, mono metadata, badges */
   --fs-small: 13px; /* secondary text, dense lists */
@@ -932,37 +932,8 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .cat-courses th { color: var(--muted); font-weight: 500; }
 
 /* ---------- Earth's history timeline (bottom) ---------- */
-.history {
-  position: absolute; left: 50%; bottom: var(--sp-3); transform: translateX(-50%); z-index: 6;
-  width: min(760px, calc(100% - 140px)); display: flex; align-items: center; gap: var(--sp-2);
-  padding: 6px var(--sp-3); background: var(--glass); border: 1px solid var(--line); border-radius: var(--r-3); backdrop-filter: blur(8px);
-}
-.history-play {
-  flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--panel-2);
-  color: var(--text); cursor: pointer; font-size: 12px; line-height: 1;
-}
-.history-play:hover { background: var(--panel-3); }
-.history-range { flex: 1; min-width: 60px; accent-color: var(--accent); cursor: pointer; }
-.history-edge { flex: none; font-size: var(--fs-micro); color: var(--muted); }
-.history-now { flex: none; display: grid; line-height: 1.1; min-width: 92px; text-align: right; }
-.history-now b { font-size: var(--fs-title); }
-.history-count { font-size: var(--fs-micro); color: var(--muted); }
-.app:has(.history) .inv-strip { bottom: 72px; }
-.app:has(.history) .maplibregl-ctrl-bottom-left,
-.app:has(.history) .maplibregl-ctrl-bottom-right { bottom: 176px; }
-@media (max-width: 700px) {
-  .history { width: calc(100% - 24px); }
-  .history-edge { display: none; }
-}
-.history { flex-wrap: wrap; }
-.history-key { flex: 1 0 100%; list-style: none; margin: 0; padding: 2px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; font-size: var(--fs-micro); color: var(--muted); }
-.history-key li { display: flex; align-items: center; gap: 5px; }
-.history-key .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
-.app:has(.history) .inv-strip { bottom: 96px; }
-.app:has(.history) .maplibregl-ctrl-bottom-left,
-.app:has(.history) .maplibregl-ctrl-bottom-right { bottom: 200px; }
 
-/* ---------- "More tools" side drawer ---------- */
+/* ---------- the Tools drawer ---------- */
 .tools-drawer {
   position: absolute; left: var(--sp-3); top: var(--under-bar); z-index: 8; width: 240px;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-3); box-shadow: var(--shadow);
@@ -980,26 +951,7 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
   position: absolute; right: 6px; bottom: 2px; z-index: 4; margin: 0; pointer-events: none;
   font-size: 9px; line-height: 1.2; color: var(--faint); text-shadow: 0 0 3px var(--black); max-width: 60%; text-align: right;
 }
-.history-step {
-  flex: none; min-width: 28px; height: 28px; padding: 0 6px; border-radius: var(--r-2); border: 1px solid var(--line-2);
-  background: var(--panel-2); color: var(--text); cursor: pointer; font-size: 13px;
-}
-.history-step:hover { background: var(--panel-3); }
-.history-date { flex: none; height: 28px; padding: 0 6px; border-radius: var(--r-2); border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); color-scheme: dark; }
-.history-note { flex: 1 0 100%; text-align: center; font-size: var(--fs-micro); color: var(--muted); }
-.history-today { font-size: var(--fs-micro); }
-.history-radar { font-size: var(--fs-micro); white-space: nowrap; }
-.history-radar.on { background: var(--sar); color: var(--on-sar); border-color: var(--sar); }
-.app:has(.history) .inv-strip { bottom: 108px; }
-.app:has(.history) .maplibregl-ctrl-bottom-left,
-.app:has(.history) .maplibregl-ctrl-bottom-right { bottom: 212px; }
-@media (max-width: 700px) { .app:has(.history) .inv-strip { bottom: 160px; } }
-.history-year { flex: none; min-width: 44px; text-align: center; font-size: var(--fs-title); }
 
-.history-track { flex: 1; min-width: 60px; display: flex; flex-direction: column; gap: 2px; }
-.history-track .history-range { flex: none; width: 100%; margin: 0; }
-.history-ends { display: flex; justify-content: space-between; font-size: var(--fs-micro); color: var(--muted); }
-.history-note-year { color: var(--text); font-size: var(--fs-small); margin-right: 8px; }
 
 /* about + feature tool + brand button */
 .brand-btn { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 10px; border-radius: 6px; line-height: var(--bar-h); }
@@ -1010,10 +962,6 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .tool.tool-feature { flex-wrap: wrap; border: 1px solid var(--line-3); background: var(--panel-2); padding: 12px; }
 .tool.tool-feature .tool-sub { flex-basis: 100%; font-size: 12px; opacity: 0.8; text-align: left; white-space: normal; }
 
-.history { padding-right: 44px; }
-.history-x { position: absolute; top: 50%; transform: translateY(-50%); right: 10px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--pressed); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
-.history-x:hover { background: var(--line-3); }
-.history-open { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; width: 44px; height: 26px; border-radius: 13px; border: 1px solid var(--line-3); background: var(--glass); color: var(--white); font-size: 18px; line-height: 1; cursor: pointer; }
 
 /* About: opens at the left, right under the GLOBAL SAR name (like the Activities list) */
 .panel.panel-left { left: var(--sp-3); right: auto; top: var(--under-bar); bottom: auto; width: min(360px, calc(100% - 24px)); max-height: calc(100% - var(--under-bar) - var(--sp-4)); }
@@ -1024,7 +972,6 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 
 .history-badge-2 { top: calc(var(--under-bar) + 40px); border-color: var(--danger-line); color: var(--danger); }
 
-.history-month select { background: var(--panel-2); color: var(--warn); border: 1px solid var(--warn-line); border-radius: var(--r-2); padding: 4px 6px; font-size: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .maptools { position: absolute; left: 12px; bottom: 96px; z-index: 6; display: flex; flex-direction: column; gap: 6px; max-width: min(560px, calc(100vw - 24px)); pointer-events: none; }
@@ -1057,19 +1004,17 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .trpanel-places li { display: flex; flex-direction: column; }
 .trpanel-places span { color: var(--muted); }
 .trpanel .link { background: none; border: 0; color: var(--focus); cursor: pointer; padding: 0; text-align: left; font-size: 12px; text-decoration: underline; }
-/* map tools: buttons inside the More tools drawer; zoom row bottom right; status line at the very bottom */
+/* map tools: buttons inside the Tools drawer; zoom row bottom right; status line at the very bottom */
 .tools-drawer-maptools .maptools-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: flex; flex-direction: row; }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button + button { border-top: 0 !important; border-left: 1px solid var(--line) !important; }
 .maptools { bottom: 120px; }
 .maptools-status { position: fixed; left: 50%; transform: translateX(-50%); bottom: 2px; z-index: 7; pointer-events: none; background: var(--overlay-soft); }
 /* the coordinates / camera height line owns the bottom 26px: whatever sits at the bottom starts above it */
-.history, .history-open, .timeline { bottom: 30px; }
+.timeline { bottom: 30px; }
 .maptools { bottom: 138px; }
-.app:has(.history) .inv-strip { bottom: 126px; }
-@media (max-width: 700px) { .app:has(.history) .inv-strip { bottom: 178px; } }
 .maptools-status { white-space: nowrap; }
-/* the More tools drawer keeps its place on the left: whatever it opens starts to its right, never behind it */
+/* the Tools drawer keeps its place on the left: whatever it opens starts to its right, never behind it */
 @media (min-width: 701px) {
   .app:has(.tools-drawer) .popover,
   .app:has(.tools-drawer) .panel.panel-left,
@@ -1117,9 +1062,6 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 /* a panel's close button sits at the right edge, also where the phone-only fold button before it is hidden */
 @media (min-width: 821px) { .kicker .close.mobile-only + .close { margin-left: auto; } }
 /* on wide screens the scale and the zoom buttons use the free corners beside the year bar */
-@media (min-width: 1100px) {
-  .app:has(.history):not(.has-panel) .maplibregl-ctrl-bottom-left, .app:has(.history):not(.has-panel) .maplibregl-ctrl-bottom-right { bottom: 26px; }
-}
 /* with nothing else at the bottom, they still start above the camera height line */
 .app:not(:has(.history)):not(:has(.timeline)):not(:has(.panel)) .maplibregl-ctrl-bottom-left,
 .app:not(:has(.history)):not(:has(.timeline)):not(:has(.panel)) .maplibregl-ctrl-bottom-right { bottom: 26px; }
@@ -1163,3 +1105,117 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .trpanel select { width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--line-2); border-radius: var(--r-2); padding: 4px 6px; }
 .trpanel-timeline { display: flex; align-items: center; gap: 8px; }
 .trpanel-timeline input { flex: 1; min-width: 0; }
+
+/* ---------- year bar and zoom buttons: one row at the bottom ----------
+   The bar and the buttons are centred together: --bar-w for the bar, --zoom-w for the buttons. */
+.app { --bar-w: min(860px, calc(100vw - 360px)); --zoom-w: 108px; --bar-h2: 92px; --bar-left: calc((100vw - var(--bar-w) - var(--zoom-w) - 8px) / 2); }
+.history {
+  position: absolute; left: var(--bar-left); bottom: 30px; z-index: 6; width: var(--bar-w); min-height: var(--bar-h2);
+  display: grid; align-content: center; gap: 2px; padding: var(--sp-2) var(--sp-3);
+  background: var(--glass); border: 1px solid var(--line-2); border-radius: var(--r-3); box-shadow: var(--shadow); backdrop-filter: blur(12px);
+}
+.history-head { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+.history-year { flex: none; font: 700 22px/1.2 var(--display); font-variant-numeric: tabular-nums; color: var(--white); }
+.history-note { flex: 1; min-width: 0; font-size: var(--fs-micro); line-height: 1.3; color: var(--text-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.history-actions { flex: none; display: flex; align-items: center; gap: var(--sp-1); }
+.history-btn, .history-month select { min-height: var(--ctl-sm); padding: 0 10px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel-2); color: var(--text-2); font-size: var(--fs-micro); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.history-btn:hover, .history-month select:hover { background: var(--panel-3); border-color: var(--line-3); color: var(--text); }
+.history-btn[aria-pressed='true'] { border-color: var(--focus); background: var(--glass-active); color: var(--white); }
+.history-btn.sar[aria-pressed='true'] { border-color: var(--sar); background: var(--sar); color: var(--on-sar); }
+.history-x { flex: none; display: grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.history-x:hover { background: var(--panel-3); color: var(--text); }
+.history-main { display: flex; align-items: flex-start; gap: var(--sp-2); }
+.history-step { flex: none; width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--panel-2); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
+.history-step:hover { background: var(--panel-3); border-color: var(--line-3); }
+.history-track { position: relative; flex: 1; min-width: 0; }
+/* the coloured track: paper = old map, then the three kinds of satellite photo */
+.history-eras { position: absolute; left: 0; right: 0; top: calc(var(--ctl-sm) / 2 - 3px); height: 6px; display: flex; gap: 2px; border-radius: 999px; overflow: hidden; pointer-events: none; }
+.history-eras span { flex: 0 1 0; }
+.era-map { background: #b59a6a; } .era-landsat { background: #3f7f8c; } .era-modis { background: #4b97c2; } .era-sharp { background: var(--focus); }
+.history-range { -webkit-appearance: none; appearance: none; position: relative; display: block; width: 100%; height: var(--ctl-sm); min-height: 0; margin: 0; background: none; cursor: pointer; }
+.history-range::-webkit-slider-runnable-track { height: var(--ctl-sm); background: none; }
+.history-range::-moz-range-track { height: var(--ctl-sm); background: none; }
+.history-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: calc((var(--ctl-sm) - 18px) / 2); border: 3px solid var(--panel); border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px var(--white), 0 2px 6px rgba(0, 0, 0, 0.5); }
+.history-range::-moz-range-thumb { width: 12px; height: 12px; border: 3px solid var(--panel); border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px var(--white); }
+.history-ticks { position: relative; height: 18px; }
+.history-ticks button { position: absolute; top: 0; left: calc(9px + (100% - 18px) * var(--at)); transform: translateX(-50%); height: 18px; padding: 0 4px; border: 0; border-radius: var(--r-1); background: none; color: var(--muted); font-size: var(--fs-micro); line-height: 18px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.history-ticks button:hover { background: var(--panel-3); color: var(--text); }
+.history-ticks button.key { color: var(--text); font-weight: 600; }
+.history-open { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 6; width: 44px; height: 26px; border-radius: 13px; border: 1px solid var(--line-3); background: var(--glass); color: var(--white); font-size: 18px; line-height: 1; cursor: pointer; }
+.app:has(.history) .inv-strip { bottom: calc(var(--bar-h2) + 42px); }
+.app:has(.history) .maptools { bottom: calc(var(--bar-h2) + 66px); }
+.app:has(.history) .maplibregl-ctrl-bottom-left, .app:has(.history) .maplibregl-ctrl-bottom-right { bottom: calc(var(--bar-h2) + 36px); }
+@media (min-width: 821px) {
+  /* zoom in, zoom out and compass: beside the bar, as tall as a button row */
+  .app:has(.history):not(.has-panel) .maplibregl-ctrl-group { position: fixed; z-index: 6; left: calc(var(--bar-left) + var(--bar-w) + 8px); bottom: 30px; margin: 0; background: var(--glass) !important; border-color: var(--line-2) !important; border-radius: var(--r-3) !important; }
+  .app:has(.history):not(.has-panel) .maplibregl-ctrl-group button { width: 35px; height: calc(var(--bar-h2) - 2px); }
+}
+@media (min-width: 1240px) {
+  .app:has(.history):not(.has-panel) .maplibregl-ctrl-bottom-left, .app:has(.history):not(.has-panel) .maplibregl-ctrl-bottom-right { bottom: 26px; }
+  .app:has(.history):not(.has-panel) .maplibregl-ctrl-bottom-right { max-width: calc(var(--bar-left) - 8px); }
+}
+@media (max-width: 820px) {
+  .app { --bar-w: calc(100vw - 16px); --bar-left: 8px; --bar-h2: 176px; }
+  .history-head { flex-wrap: wrap; gap: 2px var(--sp-2); }
+  .history-note { flex: 1 1 60%; }
+  .history-actions { flex: 1 1 100%; }
+  .history-actions .history-x { margin-left: auto; }
+  .history-ticks button:nth-child(2), .history-ticks button:nth-child(4), .history-ticks button:nth-child(6) { display: none; }
+}
+
+/* ---------- order, December 2026: one font, calmer top bar, grouped tools ---------- */
+.brand, .tool, .search input, .lang-switch { border-color: var(--line-2); }
+.brand b { font-weight: 700; letter-spacing: 0.04em; }
+.brand .mono { font-family: var(--sans); }
+.tool { font-weight: 500; }
+.tools .tools-open { margin-left: var(--sp-2); background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.tools .tools-open .icon, .tools .tools-open:hover .icon { color: inherit; }
+.tools .tools-open:hover, .tools .tools-open[aria-expanded='true'] { background: var(--white); border-color: var(--white); color: var(--on-accent); }
+.tools .tools-open[aria-expanded='true'] .icon { color: inherit; }
+.lang-btn { font-family: var(--sans); }
+.panel h3, .popover h3, .lens-info h3, .tools-drawer h3 { font-size: var(--fs-small); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); }
+.tools-drawer { width: 280px; }
+.tools-drawer-head { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+.tools-drawer-body { padding: var(--sp-3); gap: 6px; }
+.tools-drawer-body + .tools-drawer-body { border-top: 1px solid var(--line); }
+.tools-drawer h3 { color: var(--muted); margin: 0 0 2px; }
+.tools-drawer .tool { background: var(--panel-2); border-color: var(--line); color: var(--text); }
+.tools-drawer .tool:hover { background: var(--panel-3); border-color: var(--line-3); }
+.tools-drawer .tool[aria-pressed='true'] { background: var(--glass-active); border-color: var(--focus); }
+.tools-drawer .tool.tool-feature .tool-sub { padding-left: 24px; opacity: 1; color: var(--muted); font-weight: 400; }
+.tools-drawer-maptools .maptools-row { padding: 0; border: 0; gap: 6px; }
+.tools-drawer-maptools .maptool-btn { display: flex; align-items: center; gap: var(--sp-2); padding: 0 10px; border-color: var(--line); color: var(--text); }
+.tools-drawer-maptools .maptool-btn .icon { color: var(--muted); }
+.tools-drawer-maptools .maptool-btn.on .icon { color: var(--focus); }
+@media (min-width: 701px) {
+  .app:has(.tools-drawer) .popover, .app:has(.tools-drawer) .panel.panel-left, .app:has(.tools-drawer) .maptools { left: calc(var(--sp-3) + 280px + var(--sp-2)); }
+  .app:has(.tools-drawer):has(.history) .popover { max-height: calc(100% - var(--under-bar) - var(--bar-h2) - 44px); }
+}
+@media (min-width: 821px) { .app:has(.history) .tools-drawer { max-height: calc(100% - var(--under-bar) - var(--bar-h2) - 44px); } }
+@media (max-width: 700px) { .tools-drawer { width: calc(100% - 24px); } }
+@media (max-width: 820px) { .tools .tools-open { margin-left: 0; } }
+
+/* ---------- feedback box ---------- */
+.feedback { width: min(460px, calc(100vw - 24px)); padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-3); background: var(--panel); color: var(--text); box-shadow: var(--shadow-3); }
+.feedback::backdrop { background: var(--overlay); backdrop-filter: blur(6px); }
+.feedback form { display: grid; gap: var(--sp-3); padding: var(--sp-4); }
+.feedback-head { display: flex; align-items: center; }
+.feedback-head h2 { font: 700 var(--fs-title)/1.2 var(--display); }
+.feedback-kinds { display: flex; gap: var(--sp-2); margin: 0; padding: 0; border: 0; }
+.feedback-kinds label { position: relative; flex: 1; }
+.feedback-kinds input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.feedback-kinds span { display: grid; place-items: center; min-height: var(--ctl); border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--panel-2); color: var(--text-2); }
+.feedback-kinds input:checked + span { border-color: var(--focus); background: var(--selected); color: var(--white); }
+.feedback-kinds input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.feedback-text { display: grid; gap: var(--sp-1); font-weight: 500; }
+.feedback-text textarea { width: 100%; resize: vertical; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line-3); border-radius: var(--r-2); background: var(--panel-2); font-weight: 400; }
+.feedback-note { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.feedback-actions { display: flex; justify-content: flex-end; gap: var(--sp-2); }
+.feedback-all { justify-self: end; font-size: var(--fs-small); }
+.wx-source { flex-basis: 100%; color: var(--muted); font-size: var(--fs-micro); }
+.app:has(.tools-drawer) .maplibregl-ctrl-scale { display: none; } /* the drawer would lie on it */
+@media (max-width: 820px) {
+  /* a small screen shows one thing at a time: the drawer, or the year bar with the zoom buttons */
+  .app:has(.tools-drawer) .history, .app:has(.tools-drawer) .history-open, .app:has(.tools-drawer) .maplibregl-ctrl-group, .app:has(.tools-drawer) .maptools-status { visibility: hidden; }
+}
+@media (max-width: 520px) { .history:has(.history-month) .history-btn.sar { display: none; } }
