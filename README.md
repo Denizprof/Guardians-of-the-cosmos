@@ -14,7 +14,7 @@
 ![Tests](https://img.shields.io/badge/tests-1%2C811_passing-2E7D32)
 ![Vulnerabilities](https://img.shields.io/badge/npm_audit-0_vulnerabilities-2E7D32)
 ![Stack](https://img.shields.io/badge/stack-React_19_·_TypeScript_·_MapLibre_GL-3178C6)
-![License](https://img.shields.io/badge/license-MIT-blue)
+![License](https://img.shields.io/badge/license-Apache--2.0%20%2B%20CC%20BY%204.0-blue)
 
 **[Open the live demo](https://globalsar.earth)** · [Screenshots](#screenshots) · [Results](#results-on-real-nisar-data) · [How it works](#how-it-works) · [Run it locally](#run-it-locally)
 
@@ -343,7 +343,11 @@ Development started at the **NASA Space Apps Challenge 2026** (challenge *Dancin
 
 ## License
 
-The code in this repository is released under the [MIT License](LICENSE).
+Global SAR is open source, and using it requires credit:
+
+- **Code:** [Apache License 2.0](LICENSE). Keep the [NOTICE](NOTICE) file, which names Global SAR and links to it.
+- **Our texts, tutorials, drawings and results:** [CC BY 4.0](LICENSE-CONTENT.md). Credit them as: *Source: Global SAR (https://globalsar.earth), Guardians of the Cosmos team, CC BY 4.0*.
+- **Ideas:** no license can cover an idea, but if ours inspired your project, please name us and link to the site.
 
 Third-party data and imagery keep their own licences, listed under Credits. For example, the Sentinel-2 cloudless imagery by EOX is CC BY-NC-SA 4.0 and may not be used commercially. The building data of the 3D city is under the Open Database License (ODbL). Esri World Imagery is used under Esri's terms with attribution; a commercial deployment needs its own Esri agreement.
 
