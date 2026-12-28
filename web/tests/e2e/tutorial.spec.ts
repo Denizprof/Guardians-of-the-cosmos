@@ -33,6 +33,8 @@ const pressBeacon = async (page: Page, place: string) => {
   // the camera may still be on its way
   let p = await at();
   await expect(async () => { const q = await at(); const still = q.x === p.x && q.y === p.y; p = q; expect(still).toBe(true); }).toPass({ intervals: [400] });
+  // the card glides aside once a control gives way to the globe: it must be off the beacon, or it takes the press
+  await expect.poll(() => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName, [p.x, p.y]), { message: `nothing lies on ${place}` }).toBe('CANVAS');
   await page.mouse.click(p.x, p.y);
 };
 const start = async (page: Page, chapter?: 'See a change' | 'Use the tools' | 'Go further') => {
