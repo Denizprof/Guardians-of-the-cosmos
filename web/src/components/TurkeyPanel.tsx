@@ -1,6 +1,7 @@
 import { stopSpin } from '../map/placeData';
 import { useEffect, useState } from 'react';
 import type { Map as MlMap } from 'maplibre-gl';
+import TurkeyExtras from './TurkeyExtras';
 import { MINERALS } from '../data/turkeyMinerals';
 import { MORE_PLACES, TURKEY_FACTS, TURKEY_SECTIONS } from '../data/turkeyInfo';
 
@@ -79,6 +80,7 @@ export default function TurkeyPanel({ map, onClose, onMineral }: { map: MlMap | 
           </dl>
         </details>
       ))}
+      <TurkeyExtras map={map} />
       <h3>Mines and rocks</h3>
       <p className="trpanel-small">Choose one: the map glows where there is a lot of it.</p>
       <div className="trpanel-chips">

@@ -249,6 +249,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   "Area (approximate)": "Yüzölçümü (yaklaşık)",
   "Recorded events": "Kayıtlı olaylar",
   "No records in our lists. That does not mean nothing happened.": "Listelerimizde kayıt yok. Bu, hiçbir şey olmadığı anlamına gelmez.",
+  "Province pages": "İl sayfaları",
   "Old country borders": "Eski ülke sınırları",
   "Historical Basemaps by Andre Ourednik (GPL-3.0), shown for the years before 2000. Borders are approximate.": "Andre Ourednik'in Historical Basemaps verisi (GPL-3.0), 2000 öncesi yıllar için gösterilir. Sınırlar yaklaşıktır.",
   "Choose other dates": "Başka tarihler seç",

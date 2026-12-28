@@ -10,6 +10,11 @@ export default function NearbyEvents({ lat, lon, onShow }: { lat: number; lon: n
   const [all, setAll] = useState<ContextEvent[] | null>(null);
   const [missing, setMissing] = useState(false);
   const [shown, setShown] = useState(PAGE);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const share = () => {
+    const url = `${location.origin}${location.pathname}#/p/${lat.toFixed(4)},${lon.toFixed(4)}`;
+    Promise.resolve(navigator.clipboard?.writeText(url)).then(() => setCopied(!!navigator.clipboard), () => setCopied(false));
+  };
 
   useEffect(() => {
     let live = true;
@@ -25,6 +30,8 @@ export default function NearbyEvents({ lat, lon, onShow }: { lat: number; lon: n
   return (
     <div className="section nearby">
       <h3>Events near this place</h3>
+      <button type="button" className="link small" onClick={share}>Share this place</button>
+      {copied !== null && <p className="muted small" role="status">{copied ? 'Link copied.' : 'Copy the address from the address bar.'}</p>}
       {!all ? (
         <p className="muted small" role="status">Loading the event lists…</p>
       ) : (

@@ -210,6 +210,7 @@ export default function App() {
   const [forecastId, setForecastId] = useState<string | null>(null);
   const [historyYear, setHistoryYear] = useState<number | null>(null);
   const [radarView, setRadarView] = useState(false);
+  const [compareYear, setCompareYear] = useState<number | null>(null);
   const [activeCat, setActiveCat] = useState<Category | null>(null);
   const [fireMonth, setFireMonth] = useState(8);
   const [firePoints, setFirePoints] = useState<FirePoint[]>([]);
@@ -227,6 +228,13 @@ export default function App() {
       ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
     ],
     [catalogLayers, layerState, historyYear, radarView]
+  );
+
+  const comparing = compareYear !== null && historyYear !== null && historyYear >= HISTORY_IMAGE_FIRST && !radarView && !selectedId;
+  /** The right-hand map while two years are compared: the same layers with the other year's picture. */
+  const tileOverlaysB = useMemo(
+    () => (comparing ? [historyOverlay(compareYear!), ...tileOverlays.filter((o) => o.id !== 'history-truecolor')] : null),
+    [comparing, compareYear, tileOverlays]
   );
 
   const { activeCatalogs, catalogEvents, catalogErrors, catalogRetrieved, catalogLimits, catalogCounts, onToggleCatalog } = useCatalogs();
@@ -333,6 +341,7 @@ export default function App() {
       if (h.mode) setMode(h.mode);
       if (h.lvl) setLevel(h.lvl);
       setActivePin(null);
+      if (h.place) openPlace(h.place);
       if (h.event) {
         // a linked investigation takes the side panel over, exactly like opening it from the UI
         setPanelView('none');
@@ -349,19 +358,38 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  // a shared place link (#/p/lat,lon): open it once the data is there
+  const linkedPlace = useRef(init.place);
+  const runCoverageRef = useRef<(lon: number, lat: number) => unknown>(() => undefined);
+  const openPlace = useCallback((at: { lat: number; lon: number }) => {
+    setFrontOpen(false);
+    setIntroOpen(false);
+    setFlyTo({ lon: at.lon, lat: at.lat, zoom: 8, nonce: Date.now() });
+    runCoverageRef.current(at.lon, at.lat);
+  }, []);
+  useEffect(() => {
+    if (!events.length || !linkedPlace.current) return;
+    openPlace(linkedPlace.current);
+    linkedPlace.current = null;
+  }, [events.length, openPlace]);
+
   // write URL state
   useEffect(() => {
     if (!events.length) return;
     const hash = selected
       ? `#/e/${selected.id}?${new URLSearchParams({ mode, b: beforeId ?? '', a: afterId ?? '', lvl: level })}`
-      : '#/';
+      : panelView === 'probe' && probe
+        ? `#/p/${probe.lat.toFixed(4)},${probe.lon.toFixed(4)}`
+        : '#/';
+    // a place link that is still waiting to be opened stays as it is
+    if (!selected && linkedPlace.current) return;
     if (window.location.hash === hash) return;
     // Opening/closing an investigation is a navigation (Back returns to the globe);
     // mode/layer/level tweaks only replace the current entry.
     const curEvent = readHash().event;
     if (curEvent !== (selected?.id ?? null)) history.pushState(null, '', hash);
     else history.replaceState(null, '', hash);
-  }, [events.length, selected, mode, beforeId, afterId, level]);
+  }, [events.length, selected, mode, beforeId, afterId, level, panelView, probe]);
 
   const covAbort = useRef<AbortController | null>(null);
   const clearCoverage = useCallback(() => {
@@ -424,6 +452,7 @@ export default function App() {
       setCoverageError(`Could not reach the ASF search service (${e.message}). The curated investigations still work offline.`);
     }
   }, []);
+  runCoverageRef.current = runCoverage;
 
   const selectContext = useCallback(
     (id: string) => {
@@ -558,7 +587,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [closePanel]);
 
-  const { demoSwipe, freeWidth, swipeX, handleRef, swipePct, swipes, onSwipeKey, onSwipeDown, onSwipeMove, onSwipeUp } = useSwipe(appRef, isMobile, selectedId);
+  const { demoSwipe, freeWidth, swipeX, handleRef, swipePct, swipes, onSwipeKey, onSwipeDown, onSwipeMove, onSwipeUp } = useSwipe(appRef, isMobile, selectedId ?? (compareYear !== null ? 'years' : null));
 
   const pins = (selected && EVENT_CONTENT[selected.id]?.pins) || NO_PINS;
   const sheet = Math.round(viewportH * 0.52); // matches the 52vh mobile sheet in styles.css
@@ -1000,6 +1029,7 @@ export default function App() {
         onForecast={(id) => { setForecastId(id); setPanelView('forecast'); setPanelCollapsed(false); }}
         allDots={historyYear !== null}
         regionYear={historyYear}
+        tileOverlaysB={tileOverlaysB}
         past={historyYear !== null && historyYear < HISTORY_IMAGE_FIRST}
         firePoints={firePoints}
         highlight={panelView === 'context' && ctxSel ? ctxSel.category : activeCat}
@@ -1022,7 +1052,13 @@ export default function App() {
         </div>
       )}
 
-      {selected && mode === 'swipe' && (
+      {comparing && (
+        <>
+          <div className="map-tag swipe-before">{historyYear}</div>
+          <div className="map-tag swipe-after">{compareYear}</div>
+        </>
+      )}
+      {((selected && mode === 'swipe') || comparing) && (
         <>
           <div
             ref={handleRef}
@@ -1054,8 +1090,8 @@ export default function App() {
           >
             <div className="grip">⇔</div>
           </div>
-          {before && <div className="map-tag swipe-before">BEFORE · {layerLabel(before)}</div>}
-          {after && <div className="map-tag swipe-after">AFTER · {layerLabel(after)}</div>}
+          {selected && before && <div className="map-tag swipe-before">BEFORE · {layerLabel(before)}</div>}
+          {selected && after && <div className="map-tag swipe-after">AFTER · {layerLabel(after)}</div>}
         </>
       )}
       {selected && mode === 'side' && (
@@ -1139,7 +1175,7 @@ export default function App() {
         />
       )}
 
-      {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} maxYear={dataMaxYear} minYear={dataMinYear} fireMonth={activeCat === 'wildfire' ? fireMonth : undefined} onFireMonth={setFireMonth} onClose={() => { setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
+      {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} maxYear={dataMaxYear} minYear={dataMinYear} fireMonth={activeCat === 'wildfire' ? fireMonth : undefined} onFireMonth={setFireMonth} compare={compareYear} onCompare={selected ? undefined : setCompareYear} onClose={() => { setCompareYear(null); setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
       {!panelOpen && !predictOn && !timelineOpen && (
         <button type="button" className="history-open" onClick={() => setTimelineOpen(true)} aria-label="Open the year bar" title="Open the year bar">⌃</button>
       )}

@@ -86,6 +86,8 @@ export interface MapViewProps {
   onPin: (id: string) => void;
   flyTo: { lon: number; lat: number; zoom?: number; bbox?: [number, number, number, number]; nonce: number } | null;
   tileOverlays?: TileOverlay[];
+  /** Layers of the right-hand map while two years are compared (a swipe), or null. */
+  tileOverlaysB?: TileOverlay[] | null;
   /** The point the side panel is about (reported event or coverage probe): drawn as a ring. */
   focus: { lon: number; lat: number } | null;
   /** SAR lens: null = off. `nisar` is the investigation layer to draw over the SAR basemap, if any. */
@@ -237,7 +239,7 @@ function MapView(p: MapViewProps) {
     if (p.probing) maps.current?.a.getCanvas().style.removeProperty('cursor');
   }, [p.probing]);
 
-  const layoutClass = !p.selected || p.mode === 'overlay' ? 'single' : p.mode;
+  const layoutClass = p.tileOverlaysB ? 'swipe' : !p.selected || p.mode === 'overlay' ? 'single' : p.mode;
   // Map B is only kept in sync (and therefore only re-rendered) while it is on screen.
   const bActive = useRef(false);
   bActive.current = layoutClass !== 'single';
@@ -845,8 +847,8 @@ function MapView(p: MapViewProps) {
     if (!loaded) return;
     const { a, b } = maps.current!;
     syncTileOverlays(a, p.tileOverlays ?? []);
-    if (layoutClass !== 'single') syncTileOverlays(b, p.tileOverlays ?? []);
-  }, [loaded, p.tileOverlays, layoutClass]);
+    if (layoutClass !== 'single') syncTileOverlays(b, p.tileOverlaysB ?? p.tileOverlays ?? []);
+  }, [loaded, p.tileOverlays, p.tileOverlaysB, layoutClass]);
 
   // ---- SAR imagery (raster layers, so they drape over the 3D terrain on both maps)
   useEffect(() => {
@@ -911,7 +913,7 @@ function MapView(p: MapViewProps) {
       lensMap.current?.resize();
       syncing.current = false;
     });
-  }, [p.mode, p.selected]);
+  }, [p.mode, p.selected, layoutClass]);
 
   // ---- cinematic camera: tilt into the selected event's imagery, ease back out to the globe on close
   useEffect(() => {
