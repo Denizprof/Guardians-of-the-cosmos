@@ -5,7 +5,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { Map as MlMap, GeoJSONSource, ImageSource, Coordinates } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Category, CompareMode, ContextEvent, SarEvent, SarLayer } from '../types';
-import { FONT } from './style';
+import { FONT, gradeBase } from './style';
 import { historyBordersUrl } from './historyBorders';
 import { layerBounds, CATEGORY_COLOR } from '../lib';
 import type { CoverageResult } from '../services';
@@ -86,6 +86,8 @@ export interface MapViewProps {
   onPin: (id: string) => void;
   flyTo: { lon: number; lat: number; zoom?: number; bbox?: [number, number, number, number]; nonce: number } | null;
   tileOverlays?: TileOverlay[];
+  /** Layers of the right-hand map while two years are compared (a swipe), or null. */
+  tileOverlaysB?: TileOverlay[] | null;
   /** The point the side panel is about (reported event or coverage probe): drawn as a ring. */
   focus: { lon: number; lat: number } | null;
   /** SAR lens: null = off. `nisar` is the investigation layer to draw over the SAR basemap, if any. */
@@ -106,6 +108,8 @@ export interface MapViewProps {
   allDots?: boolean;
   /** Flood regions: the chosen year only; null = the latest year (2025 and later). */
   regionYear?: number | null;
+  /** The chosen year has no satellite photo. */
+  past?: boolean;
   /** Real fire detections of the chosen month, drawn as burning regions. */
   firePoints?: { lon: number; lat: number; n?: number }[];
   /** Draw the world's active fault lines. */
@@ -235,7 +239,7 @@ function MapView(p: MapViewProps) {
     if (p.probing) maps.current?.a.getCanvas().style.removeProperty('cursor');
   }, [p.probing]);
 
-  const layoutClass = !p.selected || p.mode === 'overlay' ? 'single' : p.mode;
+  const layoutClass = p.tileOverlaysB ? 'swipe' : !p.selected || p.mode === 'overlay' ? 'single' : p.mode;
   // Map B is only kept in sync (and therefore only re-rendered) while it is on screen.
   const bActive = useRef(false);
   bActive.current = layoutClass !== 'single';
@@ -822,7 +826,13 @@ function MapView(p: MapViewProps) {
     for (const id of ['faults-casing', 'faults-line']) if (a.getLayer(id)) a.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   }, [loaded, p.faults]);
 
-  // years without a photo keep today's colourised picture (the App says so); nothing is faded to black
+  // a year without a photo shows today's picture in black and white, so it does not pass for that year
+  useEffect(() => {
+    if (!loaded) return;
+    const { a, b } = maps.current!;
+    gradeBase(a, !!p.past);
+    gradeBase(b, !!p.past);
+  }, [loaded, p.past]);
 
 
   // ---- focus ring: the reported event or probed point the side panel is about
@@ -837,8 +847,8 @@ function MapView(p: MapViewProps) {
     if (!loaded) return;
     const { a, b } = maps.current!;
     syncTileOverlays(a, p.tileOverlays ?? []);
-    if (layoutClass !== 'single') syncTileOverlays(b, p.tileOverlays ?? []);
-  }, [loaded, p.tileOverlays, layoutClass]);
+    if (layoutClass !== 'single') syncTileOverlays(b, p.tileOverlaysB ?? p.tileOverlays ?? []);
+  }, [loaded, p.tileOverlays, p.tileOverlaysB, layoutClass]);
 
   // ---- SAR imagery (raster layers, so they drape over the 3D terrain on both maps)
   useEffect(() => {
@@ -903,7 +913,7 @@ function MapView(p: MapViewProps) {
       lensMap.current?.resize();
       syncing.current = false;
     });
-  }, [p.mode, p.selected]);
+  }, [p.mode, p.selected, layoutClass]);
 
   // ---- cinematic camera: tilt into the selected event's imagery, ease back out to the globe on close
   useEffect(() => {

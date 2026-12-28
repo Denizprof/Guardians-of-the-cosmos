@@ -3,8 +3,8 @@ import type { TileOverlay } from '../map/overlays';
 
 /** The slider starts where our event catalogs start (1900); satellite pictures exist only from HISTORY_IMAGE_FIRST. */
 export const HISTORY_FIRST = 1900;
-/** First year with a cloud-free Sentinel-2 world mosaic from EOX. */
-export const HISTORY_IMAGE_FIRST = 2017;
+/** First year with a complete Sentinel-2 world mosaic from EOX (the one of 2017 is largely blank). */
+export const HISTORY_IMAGE_FIRST = 2018;
 export const HISTORY_LAST = 2025;
 
 /**
@@ -94,10 +94,13 @@ interface Props {
   /** First year of the slider: the earliest year that has data for the chosen activity. */
   minYear?: number;
   onFireMonth?: (m: number) => void;
+  /** The year on the right of the divider while two years are compared, or null. */
+  compare?: number | null;
+  onCompare?: (y: number | null) => void;
 }
 
 /** "Earth through the years": step through yearly cloud-free pictures of the whole planet. */
-export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose, gapNote, fireMonth, onFireMonth, maxYear = HISTORY_LAST, minYear = HISTORY_FIRST }: Props) {
+export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose, gapNote, fireMonth, onFireMonth, maxYear = HISTORY_LAST, minYear = HISTORY_FIRST, compare = null, onCompare }: Props) {
   const [last, setLast] = useState(HISTORY_LAST);
   const cur = Math.max(minYear, Math.min(maxYear, year ?? last));
   const go = (y: number) => { const v = Math.min(maxYear, Math.max(minYear, y)); setLast(v); onYear(v); };
@@ -132,6 +135,21 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
       >
         SAR view
       </button>
+      {onCompare && year !== null && year >= HISTORY_IMAGE_FIRST && !radar && (
+        <>
+          <button type="button" className={'history-step history-radar' + (compare !== null ? ' on' : '')} aria-pressed={compare !== null} onClick={() => onCompare(compare !== null ? null : year === HISTORY_LAST ? HISTORY_IMAGE_FIRST : HISTORY_LAST)}>
+            Compare years
+          </button>
+          {compare !== null && (
+            <label className="history-month">
+              <span className="sr-only">Year on the right side</span>
+              <select value={compare} onChange={(e) => onCompare(Number(e.target.value))} aria-label="Year on the right side">
+                {Array.from({ length: HISTORY_LAST - HISTORY_IMAGE_FIRST + 1 }, (_, i) => HISTORY_IMAGE_FIRST + i).map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </label>
+          )}
+        </>
+      )}
       {fireMonth !== undefined && onFireMonth && year !== null && year >= FIRE_PIXEL_FIRST && year <= FIRE_PIXEL_LAST && (
         <label className="history-month" title="Real satellite fire detections of this month">
           <span className="sr-only">Month of the fire detections</span>
@@ -156,7 +174,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
         ) : year !== null && year < HISTORY_IMAGE_FIRST ? (
           <>
             <b className="mono history-note-year">{year}</b>
-            <span>No satellite photo of this year exists. The globe shows a colourised view, with the borders and the events recorded in that year.</span>
+            <span>No satellite photo of this year exists. The globe is black and white, with the borders and the events recorded in that year.</span>
           </>
         ) : year !== null ? (
           <>

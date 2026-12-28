@@ -1,7 +1,9 @@
 import { stopSpin } from '../map/placeData';
 import { useEffect, useState } from 'react';
 import type { Map as MlMap } from 'maplibre-gl';
-import { MINERALS, TURKEY_FACTS } from '../data/turkeyMinerals';
+import TurkeyExtras from './TurkeyExtras';
+import { MINERALS } from '../data/turkeyMinerals';
+import { MORE_PLACES, TURKEY_FACTS, TURKEY_SECTIONS } from '../data/turkeyInfo';
 
 const SRC = 'tr-minerals';
 const PLACES: { name: string; lat: number; lon: number; zoom: number; note: string }[] = [
@@ -70,6 +72,15 @@ export default function TurkeyPanel({ map, onClose, onMineral }: { map: MlMap | 
       <dl className="trpanel-facts">
         {TURKEY_FACTS.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
       </dl>
+      {TURKEY_SECTIONS.map((s) => (
+        <details key={s.id}>
+          <summary>{s.title}</summary>
+          <dl className="trpanel-facts">
+            {s.rows.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
+          </dl>
+        </details>
+      ))}
+      <TurkeyExtras map={map} />
       <h3>Mines and rocks</h3>
       <p className="trpanel-small">Choose one: the map glows where there is a lot of it.</p>
       <div className="trpanel-chips">
@@ -88,7 +99,7 @@ export default function TurkeyPanel({ map, onClose, onMineral }: { map: MlMap | 
       )}
       <h3>Go and look (3D)</h3>
       <ul className="trpanel-places">
-        {PLACES.map((p) => (
+        {[...PLACES, ...MORE_PLACES].map((p) => (
           <li key={p.name}><button type="button" className="link" onClick={() => fly(p)}>{p.name}</button><span>{p.note}</span></li>
         ))}
       </ul>

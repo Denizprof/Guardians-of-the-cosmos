@@ -1145,7 +1145,7 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 /* ---- 3D city of Türkiye: button over the map and the card of a clicked building */
 .city-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
 .city-ctrl[hidden], .city-ctrl .tool[hidden] { display: none; }
-.city-ctrl .tool { background: var(--panel); }
+.city-ctrl .tool { background: var(--panel); width: auto; min-width: max-content; padding-inline: 10px; white-space: nowrap; }
 .city-ctrl .tool[aria-pressed='true'] { background: var(--glass-active); }
 .city-note { color: var(--text); background: var(--overlay-soft); border-radius: var(--r-2); padding: 4px 8px; font-size: var(--fs-micro); }
 .city-note:empty { display: none; }
@@ -1155,3 +1155,11 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .city-card p { margin: 0 0 4px; }
 .city-card-name { font-weight: 600; }
 .city-card-how { color: var(--muted); font-size: var(--fs-micro); }
+.nearby-list { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 6px; }
+.nearby-list li { display: flex; flex-direction: column; align-items: flex-start; }
+.nearby-list .link { text-align: left; }
+.trpanel details { margin-top: 8px; }
+.trpanel summary { cursor: pointer; font-weight: 600; }
+.trpanel select { width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--line-2); border-radius: var(--r-2); padding: 4px 6px; }
+.trpanel-timeline { display: flex; align-items: center; gap: 8px; }
+.trpanel-timeline input { flex: 1; min-width: 0; }

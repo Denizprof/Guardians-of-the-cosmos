@@ -1,3 +1,5 @@
+import NearbyEvents from './NearbyEvents';
+import type { ContextEvent } from '../types';
 import { memo } from 'react';
 import type { SarEvent } from '../types';
 import { CATEGORY_COLOR, CATEGORY_LABEL, fmtCoord, fmtDate } from '../lib';
@@ -12,6 +14,8 @@ const loadEarthdataPanel = () => import('./EarthdataPanel');
 
 interface Props {
   events: SarEvent[];
+  /** Fly to an event picked from the list around the searched place. */
+  onShowEvent?: (e: ContextEvent) => void;
   generated: string;
   coverage: CoverageResult | null;
   coverageState: 'idle' | 'loading' | 'error';
@@ -166,6 +170,7 @@ function IntroPanel(p: Props) {
         <h2>{probing ? 'What satellites recorded here' : 'Watch how the Earth changes'}</h2>
       </header>
       <div className="panel-body">
+        {p.probe && p.onShowEvent && <NearbyEvents key={`${p.probe.lon},${p.probe.lat}`} lat={p.probe.lat} lon={p.probe.lon} onShow={p.onShowEvent} />}
         {p.coverageState === 'loading' && (
           <div className="section muted" role="status">Searching the ASF archive for NISAR products…</div>
         )}
