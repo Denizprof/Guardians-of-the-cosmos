@@ -1231,3 +1231,13 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 /* a panel on the right takes the corner: the legend moves beside it */
 .app:has(.panel:not(.collapsed)) .weather-card { right: auto; left: 12px; }
 @media (max-width: 820px) { .weather-card { top: auto; bottom: 262px; left: 8px; right: auto; width: 180px; } .app:has(.tools-drawer) .weather-card { visibility: hidden; } .weather-card p:not([role]):not(.weather-scale-words) { display: none; } }
+
+/* ---- geography class */
+.geo-card { width: 270px; max-height: calc(100vh - 250px); overflow: auto; }
+.geo-card input[type='range'] { display: block; width: 100%; }
+.geo-card label { display: block; margin: 8px 0; }
+.geo-card svg { display: block; width: 100%; height: auto; }
+.geo-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.geo-big { font-size: 18px; font-weight: 700; color: var(--text) !important; }
+.geo-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+@media (max-width: 820px) { .weather-card.geo-card { width: min(300px, calc(100vw - 16px)); max-height: 34vh; bottom: auto; top: 108px; left: 8px; right: auto; } .geo-card p:not([role]):not(.weather-scale-words) { display: block; } }

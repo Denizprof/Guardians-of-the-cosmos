@@ -269,6 +269,7 @@ function IntroPanel(p: Props) {
               <dt>Weather tool</dt>
               <dd>Open-Meteo. When it does not answer: data from MET Norway (CC BY 4.0).</dd>
               <dd>Rain and snow on the weather map: IMERG (NASA GPM), served by NASA GIBS.</dd>
+              <dd>Geography class: climate averages from NASA POWER; plate boundaries by Peter Bird (2003), digitised by Hugo Ahlenius (ODC-By).</dd>
               <dt>Country outlines</dt>
               <dd>Natural Earth (public domain).</dd>
               <dt>Terrain</dt>

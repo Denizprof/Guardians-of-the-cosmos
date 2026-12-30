@@ -51,6 +51,7 @@ import { nisarCoverage, type CoverageResult, type GeocodeHit } from './services'
 import { EVENT_CONTENT, type Pin } from './content/explain';
 import { radarOverlay } from './map/radarView';
 import WeatherMap from './map/WeatherMap';
+import GeoLesson, { type GeoTool } from './geo/GeoLesson';
 import { rainOverlay } from './map/weatherMap';
 import { SAR_LENS_SOURCE, lensDateLabel } from './map/sarLens';
 import type { Category, CompareMode, ContextEvent, SarEvent } from './types';
@@ -216,6 +217,7 @@ export default function App() {
   const [historyYear, setHistoryYear] = useState<number | null>(null);
   const [radarView, setRadarView] = useState(false);
   const [weatherMap, setWeatherMap] = useState(false);
+  const [geo, setGeo] = useState<GeoTool | null>(null);
   const [compareYear, setCompareYear] = useState<number | null>(null);
   const [feedback, setFeedback] = useState(false);
   const [activeCat, setActiveCat] = useState<Category | null>(null);
@@ -977,7 +979,7 @@ export default function App() {
           {!selected && (
           <div className="tools-drawer-body" role="group" aria-labelledby="tools-place">
           <h3 id="tools-place">Check a place</h3>
-            <button className="tool" aria-pressed={weatherMap} onClick={() => { setWeatherMap((v) => !v); if (isMobile) setAdvanced(false); }} title="Rain from satellites, and temperature and wind over big cities" data-tut="weather-map">
+            <button className="tool" aria-pressed={weatherMap} onClick={() => { setWeatherMap((v) => !v); setGeo(null); if (isMobile) setAdvanced(false); }} title="Rain from satellites, and temperature and wind over big cities" data-tut="weather-map">
               <IconWeather />
               <span className="tool-label">Weather map</span>
             </button>
@@ -992,7 +994,19 @@ export default function App() {
           </div>
           )}
           <div className="tools-drawer-body">
-            <h3>Measure and draw</h3>
+            <h3>Geography class</h3>
+          <div className="geo-buttons">
+            {([['sun', 'Day and night'], ['climate', 'Climate chart'], ['quiz', 'Find it on the map'], ['plates', 'Plate boundaries'], ['coords', 'Coordinates and time']] as [GeoTool, string][]).map(([id, name]) => (
+              <button key={id} type="button" className="tool" aria-pressed={geo === id} data-tut={`geo-${id}`} onClick={() => {
+                if (geo === id) { setGeo(null); return; }
+                // one thing at a time: other tools that listen to the globe are put down
+                closePanel(); setCoverageMode(false); setInspectMode(false); setToolsOff((k) => k + 1); setWeatherMap(false); setAdvanced(false); setPopover(null); setGeo(id);
+              }}>
+                <span className="tool-label">{name}</span>
+              </button>
+            ))}
+          </div>
+          <h3>Measure and draw</h3>
             <div id="maptools-slot" className="tools-drawer-maptools" />
           </div>
           <div className="tools-drawer-body">
@@ -1197,6 +1211,7 @@ export default function App() {
       )}
 
       {weatherMap && <WeatherMap map={mainMap} onClose={() => setWeatherMap(false)} />}
+      {geo && <GeoLesson tool={geo} map={mainMap} onClose={() => setGeo(null)} />}
       {feedback && <Feedback onClose={() => setFeedback(false)} />}
       {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} maxYear={dataMaxYear} minYear={dataMinYear} fireMonth={activeCat === 'wildfire' ? fireMonth : undefined} onFireMonth={setFireMonth} compare={compareYear} onCompare={selected ? undefined : setCompareYear} onClose={() => { setCompareYear(null); setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
       {!panelOpen && !predictOn && !timelineOpen && (
