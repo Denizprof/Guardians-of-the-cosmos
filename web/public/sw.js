@@ -4,7 +4,7 @@ const TILES = 'gsar-tiles-1';
 const TILE_LIMIT = 1500;
 const TILE_HOSTS = ['tiles.maps.eox.at', 'tiles.openfreemap.org', 'cloudless.eox.at'];
 // the geography class works without a connection once these are in
-const LESSON = ['./', 'data/events.json', 'data/layers.json', 'data/context.json', 'data/countries.json', 'data/landforms.json', 'data/plates.json', 'data/koppen.png'];
+const LESSON = ['./', 'data/events.json', 'data/layers.json', 'data/context.json', 'data/countries.json', 'data/landforms.json', 'data/plates.json', 'data/koppen.png', 'data/tr-provinces.json'];
 
 self.strategy = (url, navigate) => {
   const u = new URL(url);

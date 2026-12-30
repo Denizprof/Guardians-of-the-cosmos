@@ -1263,3 +1263,23 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
   .weather-card, .geo-card { top: 64px; max-height: calc(100vh - 210px); overflow: auto; }
   .weather-card p { margin: 2px 0; }
 }
+
+/* ---- lesson tasks, game answers, the printed result sheet */
+.geo-card progress { width: 100%; }
+.geo-tasks { margin: 6px 0; padding-left: 18px; }
+.geo-tasks li { margin: 4px 0; }
+.geo-tasks li.done .link-btn { color: var(--muted); text-decoration: line-through; }
+.geo-tasks .link-btn { text-align: left; white-space: normal; }
+.geo-card input[type='text'] { display: block; width: 100%; margin-top: 4px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel-2); color: inherit; }
+.geo-options { display: grid; gap: 4px; margin-bottom: 6px; }
+.geo-options .history-btn.right { border-color: #35d07f; background: rgba(53, 208, 127, 0.25); }
+.geo-options .history-btn.wrong { border-color: #ff6b8a; background: rgba(255, 107, 138, 0.25); }
+.result-sheet { display: none; }
+@media print {
+  html, body, .app, #root { background: #fff !important; }
+  .app * { background: transparent !important; box-shadow: none !important; }
+  body * { visibility: hidden; }
+  .result-sheet, .result-sheet * { display: revert; visibility: visible; color: #000 !important; }
+  .result-sheet { position: fixed; left: 0; top: 0; width: 100%; padding: 24px; font-size: 14px; }
+  .result-sheet ul { list-style: none; padding: 0; }
+}

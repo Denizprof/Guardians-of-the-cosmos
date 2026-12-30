@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { LayerSpecification, Map as MlMap, MapMouseEvent, MapTouchEvent, SourceSpecification } from 'maplibre-gl';
 import { getLang } from '../i18n';
 import { FONT } from '../map/style';
+import { record } from './course';
 import { fc, useClick, useMapData, type Layer, type Pt } from './mapHooks';
 import { KOPPEN_COLORS, centroid, climateCode, climateName, languageName, moveShape } from './world';
 
@@ -39,7 +40,7 @@ export function CountriesTool({ map }: { map: MlMap | null }) {
     area('#4ea1ff', 0.35, ['==', ['get', 'role'], 'near']),
     edge('#ffffff88', 0.8),
   ]);
-  useClick(map, (_, e) => { const c = under(map!, e, 'geo-countries-0'); if (c) setCode(c); });
+  useClick(map, (_, e) => { const c = under(map!, e, 'geo-countries-0'); if (c) { setCode(c); record({ kind: 'country', value: c }); } });
   const row = (label: string, value: string) => (<p><span>{label}</span>: <b>{value}</b></p>);
   return (
     <>
@@ -48,6 +49,7 @@ export function CountriesTool({ map }: { map: MlMap | null }) {
         <div role="status">
           <p className="geo-big">{picked[lang]}</p>
           {picked.cap && row('Capital', picked.cap[lang === 'tr' ? 1 : 0])}
+          {(picked.c === 'ISR' || picked.c === 'PSE') && <p>The status of Jerusalem is disputed internationally.</p>}
           {row('Population', `${picked.pop.toLocaleString(lang)}${picked.year ? ` (${picked.year})` : ''}`)}
           {picked.area && row('Surface area', `${picked.area.toLocaleString(lang)} km²`)}
           {picked.lang.length > 0 && row('Official languages', picked.lang.map((l) => languageName(l, lang)).join(', '))}
@@ -126,7 +128,9 @@ export function ClimateMapTool({ map }: { map: MlMap | null }) {
     const top = Math.log(Math.tan(Math.PI / 4 + (85 * Math.PI) / 360));
     const y = ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / top) / 2) * c.canvas.height;
     const [r, g, b, a] = c.getImageData(Math.floor(((lon + 180) / 360) * c.canvas.width), Math.floor(y), 1, 1).data;
-    setCode(a ? climateCode(r, g, b) : null);
+    const found = a ? climateCode(r, g, b) : null;
+    setCode(found);
+    if (found) record({ kind: 'climateclass', value: found });
   });
   const legend: [string, string][] = [['Af', 'Tropical'], ['BWh', 'Desert'], ['BSk', 'Steppe'], ['Csa', 'Mediterranean'], ['Cfb', 'Oceanic'], ['Dfb', 'Continental'], ['ET', 'Tundra'], ['EF', 'Ice']];
   return (
@@ -186,7 +190,7 @@ export function TrueSizeTool({ map }: { map: MlMap | null }) {
       const lat = Math.max(-80, Math.min(80, grab.at[1] + e.lngLat.lat - grab.start[1]));
       setMoved({ shape: grab.shape, from: grab.from, to: [grab.at[0] + e.lngLat.lng - grab.start[0], lat] });
     };
-    const up = () => { grab = null; };
+    const up = () => { if (grab && latest.current.moved) record({ kind: 'size', value: grab.shape.properties.c }); grab = null; };
     const events = [['mousedown', down], ['touchstart', down], ['mousemove', move], ['touchmove', move], ['mouseup', up], ['touchend', up]] as const;
     for (const [name, f] of events) map.on(name, f);
     map.getCanvas().style.cursor = 'grab';
