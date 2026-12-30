@@ -23,7 +23,7 @@ import Feedback from './components/Feedback';
 import HistoryTimeline, { historyOverlay, FIRE_PIXEL_FIRST, FIRE_PIXEL_LAST } from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
-import { IconAsk, IconFilters, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim, IconTools } from './components/icons';
+import { IconAsk, IconFilters, IconInspect, IconInvestigations, IconLayers, IconLesson, IconLens, IconProbe, IconSim, IconTools, IconWeather } from './components/icons';
 import SimLab from './components/sim/SimLab';
 import SimTimeline from './components/sim/SimTimeline';
 import SimHelp from './components/sim/SimHelp';
@@ -50,6 +50,10 @@ import LayersPanel, { type LayerState } from './components/LayersPanel';
 import { nisarCoverage, type CoverageResult, type GeocodeHit } from './services';
 import { EVENT_CONTENT, type Pin } from './content/explain';
 import { radarOverlay } from './map/radarView';
+import { chooseLite, isLite } from './app/perf';
+import WeatherMap from './map/WeatherMap';
+import GeoLesson, { type GeoTool } from './geo/GeoLesson';
+import { rainOverlay } from './map/weatherMap';
 import { SAR_LENS_SOURCE, lensDateLabel } from './map/sarLens';
 import type { Category, CompareMode, ContextEvent, SarEvent } from './types';
 
@@ -65,7 +69,12 @@ const GAP_NOTE: Partial<Record<Category, { before: number; text: string }>> = {
 };
 
 type PanelView = 'forecast' | 'none' | 'about' | 'probe' | 'context' | 'assistant' | 'inspect' | 'sim' | 'category';
-type Popover = null | 'investigations' | 'filters' | 'layers';
+const LESSONS: [string, [GeoTool, string][]][] = [
+  ['See the whole Earth', [['sun', 'Day and night'], ['climatemap', 'Climate zones'], ['population', 'Population map'], ['plates', 'Plate boundaries']]],
+  ['Explore a place', [['countries', 'Countries'], ['climate', 'Climate chart'], ['landforms', 'Mountains and rivers'], ['coords', 'Coordinates and time'], ['size', 'True size'], ['regions', 'Regions of Türkiye']]],
+  ['Game', [['quiz', 'Find it on the map']]],
+];
+type Popover = null | 'investigations' | 'filters' | 'layers' | 'lesson';
 
 export default function App() {
   const [events, setEvents] = useState<SarEvent[]>([]);
@@ -213,6 +222,8 @@ export default function App() {
   const [forecastId, setForecastId] = useState<string | null>(null);
   const [historyYear, setHistoryYear] = useState<number | null>(null);
   const [radarView, setRadarView] = useState(false);
+  const [weatherMap, setWeatherMap] = useState(false);
+  const [geo, setGeo] = useState<GeoTool | null>(null);
   const [compareYear, setCompareYear] = useState<number | null>(null);
   const [feedback, setFeedback] = useState(false);
   const [activeCat, setActiveCat] = useState<Category | null>(null);
@@ -229,9 +240,10 @@ export default function App() {
     () => [
       ...[historyYear && historyOverlay(Math.min(historyYear, 2025))].filter((o) => !!o),
       ...(radarView ? [radarOverlay()] : []),
+      ...(weatherMap ? [rainOverlay()] : []),
       ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
     ],
-    [catalogLayers, layerState, historyYear, radarView]
+    [catalogLayers, layerState, historyYear, radarView, weatherMap]
   );
 
   const comparing = compareYear !== null && historyYear !== null && historyYear >= PHOTO_FIRST && !radarView && !selectedId;
@@ -523,6 +535,7 @@ export default function App() {
   /** Simple mode (default): only the tools a first-time student needs. "Tools" holds the rest. */
   const [advanced, setAdvanced] = useState<boolean>(false); // always starts closed: the first view stays simple
   const toggleAdvanced = useCallback(() => {
+    setPopover((p) => (p === 'lesson' ? null : p));
     setAdvanced((v) => {
       try {
         window.localStorage.setItem('gsar-advanced', v ? '0' : '1');
@@ -781,7 +794,7 @@ export default function App() {
   const probeKey = probe ? `${probe.lon},${probe.lat}` : null;
   const flyNonce = flyTo?.nonce ?? 0;
   /** Layers the visitor switched on (the history picture is not one of them). */
-  const layerCount = tileOverlays.filter((o) => o.id !== 'history-truecolor' && !o.id.startsWith('radar-view-')).length;
+  const layerCount = tileOverlays.filter((o) => o.id !== 'history-truecolor' && !o.id.startsWith('radar-view-') && o.id !== 'weather-rain').length;
   const layersOn = layerCount;
   const tutorialState = useMemo<TutorialState>(
     () => ({ selectedId, mode, level, layersOn, probing: coverageMode, probeKey, flyNonce, swipes, asked, activeTool, toolPoints: toolProgress.points, toolUses, busy: coverageState === 'loading' || toolProgress.loading, result: toolProgress.result, failed: coverageState === 'error' || toolProgress.failed }),
@@ -903,6 +916,10 @@ export default function App() {
             <IconFilters />
             <span className="tool-label">Filters</span>
           </button>
+          <button className="tool" aria-expanded={popover === 'lesson'} aria-pressed={!!geo} onClick={() => { setAdvanced(false); toggle('lesson'); }} title="Geography class: maps, charts and a quiz" aria-label="Lesson" data-tut="lesson">
+            <IconLesson />
+            <span className="tool-label">Lesson</span>
+          </button>
           <button className="tool tools-open" data-tut="more" aria-expanded={advanced} onClick={toggleAdvanced} title="What if?, predictions, coverage probe and map tools" aria-label="Tools">
             <IconTools />
             <span className="tool-label">Tools</span>
@@ -921,6 +938,33 @@ export default function App() {
           </button>
         </div>
       </header>
+      {popover === 'lesson' && (
+        <aside className="tools-drawer lesson-drawer" aria-label="Geography class">
+          <div className="tools-drawer-head">
+            <h2>Geography class</h2>
+            <button className="close" onClick={closePopover} aria-label="Close">
+              ×
+            </button>
+          </div>
+          {LESSONS.map(([group, tools]) => (
+            <div key={group} className="tools-drawer-body" role="group" aria-label={group}>
+              <h3>{group}</h3>
+              <div className="geo-buttons">
+                {tools.map(([id, name]) => (
+                  <button key={id} type="button" className="tool" aria-pressed={geo === id} data-tut={`geo-${id}`} onClick={() => {
+                    setPopover(null);
+                    if (geo === id) { setGeo(null); return; }
+                    // one thing at a time: other tools that listen to the globe are put down
+                    closePanel(); setCoverageMode(false); setInspectMode(false); setToolsOff((k) => k + 1); setWeatherMap(false); setGeo(id);
+                  }}>
+                    <span className="tool-label">{name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </aside>
+      )}
       {advanced && (
         <aside className="tools-drawer" aria-label="Tools">
           <div className="tools-drawer-head">
@@ -973,6 +1017,10 @@ export default function App() {
           {!selected && (
           <div className="tools-drawer-body" role="group" aria-labelledby="tools-place">
           <h3 id="tools-place">Check a place</h3>
+            <button className="tool" aria-pressed={weatherMap} onClick={() => { setWeatherMap((v) => !v); setGeo(null); if (isMobile) setAdvanced(false); }} title="Rain from satellites, and temperature and wind over big cities" data-tut="weather-map">
+              <IconWeather />
+              <span className="tool-label">Weather map</span>
+            </button>
             <button className="tool" aria-pressed={coverageMode} onClick={() => { setInspectMode(false); setCoverageMode((v) => !v); setToolsOff((k) => k + 1); if (isMobile) setAdvanced(false); }} title="Click the map to list real NISAR acquisitions there" aria-label="Coverage probe" data-tut="probe">
               <IconProbe />
               <span className="tool-label">Coverage probe</span>
@@ -984,10 +1032,14 @@ export default function App() {
           </div>
           )}
           <div className="tools-drawer-body">
-            <h3>Measure and draw</h3>
+          <h3>Measure and draw</h3>
             <div id="maptools-slot" className="tools-drawer-maptools" />
           </div>
           <div className="tools-drawer-body">
+            <button type="button" className="tool" aria-pressed={isLite()} onClick={() => chooseLite(!isLite())} title="For old computers and slow connections: simpler graphics. The page reloads." data-tut="lite">
+              <IconTools />
+              <span className="tool-label">Light mode</span>
+            </button>
             <button type="button" className="tool" onClick={() => { setAdvanced(false); setFeedback(true); }}>
               <IconAsk />
               <span className="tool-label">Send feedback</span>
@@ -1188,6 +1240,8 @@ export default function App() {
         />
       )}
 
+      {weatherMap && <WeatherMap map={mainMap} onClose={() => setWeatherMap(false)} />}
+      {geo && <GeoLesson tool={geo} map={mainMap} onClose={() => setGeo(null)} />}
       {feedback && <Feedback onClose={() => setFeedback(false)} />}
       {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} maxYear={dataMaxYear} minYear={dataMinYear} fireMonth={activeCat === 'wildfire' ? fireMonth : undefined} onFireMonth={setFireMonth} compare={compareYear} onCompare={selected ? undefined : setCompareYear} onClose={() => { setCompareYear(null); setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
       {!panelOpen && !predictOn && !timelineOpen && (
@@ -1289,7 +1343,7 @@ export default function App() {
         />
       )}
     </div>
-    {frontOpen && <FrontPage map={mainMap} onStart={startFromFront} onTutorial={startTutorial} onIntro={introFromFront} />}
+    {frontOpen && <FrontPage map={mainMap} onStart={startFromFront} onTutorial={startTutorial} onIntro={introFromFront} onLesson={() => { startFromFront(); setPopover('lesson'); }} />}
     {helpTopic && (
       <SimHelp
         topic={helpTopic}

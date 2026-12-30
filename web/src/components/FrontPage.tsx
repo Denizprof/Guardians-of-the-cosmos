@@ -18,6 +18,7 @@ interface Props {
   onTutorial: () => void;
   /** Leave the front page and open the introduction (components/Welcome.tsx): how radar sees, hands-on. */
   onIntro?: () => void;
+  onLesson?: () => void;
 }
 
 const Arrow = () => <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9h12M10 4l5 5-5 5" /></svg>;
@@ -33,7 +34,7 @@ const IDEAS: { id: string; title: string; text: string; scene: ReactNode }[] = [
  * itself, moved aside for the title; below it come three ideas that play once as they scroll into view, the
  * walkthrough of the tools, and where the data comes from. Leaving it brings the globe back to the middle.
  */
-export default function FrontPage({ map = null, onStart, onTutorial, onIntro }: Props) {
+export default function FrontPage({ map = null, onStart, onTutorial, onIntro, onLesson }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const how = useRef<HTMLHeadingElement>(null);
@@ -102,6 +103,7 @@ export default function FrontPage({ map = null, onStart, onTutorial, onIntro }: 
           <div className="fp-actions">
             <button type="button" className="btn tut-primary fp-start" onClick={leave(onTutorial)}>Start the tutorial<Arrow /></button>
             <button type="button" className="btn fp-start" onClick={leave(onStart)}>Explore the globe</button>
+            {onLesson && <button type="button" className="btn" onClick={leave(onLesson)}>Geography lesson</button>}
           </div>
           <a className="fp-jump" href="#fp-ideas" onClick={(e) => { e.preventDefault(); document.getElementById('fp-ideas')?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); }}>See how it works<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3v12M4 10l5 5 5-5" /></svg></a>
         </div>
@@ -159,6 +161,7 @@ export default function FrontPage({ map = null, onStart, onTutorial, onIntro }: 
           <div className="fp-actions">
             <button type="button" className="btn tut-primary fp-start" onClick={leave(onTutorial)}>Start the tutorial<Arrow /></button>
             <button type="button" className="btn fp-start" onClick={leave(onStart)}>Explore the globe</button>
+            {onLesson && <button type="button" className="btn" onClick={leave(onLesson)}>Geography lesson</button>}
           </div>
           <p className="fp-fine">Runs in your browser. No account and nothing to install.</p>
         </section>
