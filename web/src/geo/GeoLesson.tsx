@@ -4,13 +4,13 @@ import { IconClose } from '../components/icons';
 import { getLang, onLangChange } from '../i18n';
 import { FONT } from '../map/style';
 import { dot, dots, fc, useClick, useMapData, type Layer, type Pt } from './mapHooks';
-import { RegionsTool, TasksTool } from './CourseTools';
-import { TURKEY_QUIZ, capitalQuestion, lessonLink, record, type Capital, type LessonTool } from './course';
+import { RegionsTool } from './CourseTools';
+import { TURKEY_QUIZ, capitalQuestion, type Capital } from './course';
 import { ClimateMapTool, CountriesTool, LandformsTool, PopulationTool, TrueSizeTool } from './WorldTools';
 import { QUIZ, SPECIAL_LINES, distanceKm, fetchClimate, graticule, nightPolygon, parallel, points, sunPosition, zoneTime, type Climate, type Question } from './lesson';
 
-export type GeoTool = 'sun' | 'climate' | 'quiz' | 'plates' | 'coords' | 'countries' | 'landforms' | 'climatemap' | 'population' | 'size' | 'regions' | 'tasks';
-const TITLES: Record<GeoTool, string> = { sun: 'Day and night', climate: 'Climate chart', quiz: 'Find it on the map', plates: 'Plate boundaries', coords: 'Coordinates and time', countries: 'Countries', landforms: 'Mountains and rivers', climatemap: 'Climate zones', population: 'Population map', size: 'True size', regions: 'Regions of Türkiye', tasks: 'Lesson tasks' };
+export type GeoTool = 'sun' | 'climate' | 'quiz' | 'plates' | 'coords' | 'countries' | 'landforms' | 'climatemap' | 'population' | 'size' | 'regions';
+const TITLES: Record<GeoTool, string> = { sun: 'Day and night', climate: 'Climate chart', quiz: 'Find it on the map', plates: 'Plate boundaries', coords: 'Coordinates and time', countries: 'Countries', landforms: 'Mountains and rivers', climatemap: 'Climate zones', population: 'Population map', size: 'True size', regions: 'Regions of Türkiye' };
 /** Takes every written name off the map while the component is there: the quiz must not show its answers. */
 function useNoNames(map: MlMap | null) {
   useEffect(() => {
@@ -50,7 +50,6 @@ function Sun({ map }: { map: MlMap | null }) {
     ]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day, hour, lang]);
-  useEffect(() => { record({ kind: 'sun', value: when.toISOString().slice(5, 10) }); }, [day]); // eslint-disable-line react-hooks/exhaustive-deps
   useMapData(map, 'geo-sun', data, [
     { type: 'fill', filter: ['has', 'night'], paint: { 'fill-color': '#020616', 'fill-opacity': 0.55 } } as Layer,
     { type: 'line', filter: ['has', 'name'], paint: { 'line-color': '#ffd23f', 'line-width': 1.2, 'line-dasharray': [3, 2] } } as Layer,
@@ -95,7 +94,7 @@ function ClimateTool({ map }: { map: MlMap | null }) {
   useClick(map, (at) => {
     setPlaces((s) => [...s.slice(-1), { at, c: null }]);
     const done = (patch: { c?: Climate; failed?: boolean }) => setPlaces((s) => s.map((p) => (p.at === at ? { ...p, ...patch } : p)));
-    fetchClimate(at[1], at[0]).then((c) => { done({ c }); record({ kind: 'climatechart', value: `${at}` }); }).catch(() => done({ failed: true }));
+    fetchClimate(at[1], at[0]).then((c) => done({ c })).catch(() => done({ failed: true }));
   });
   const [data, setData] = useState<GeoJSON.FeatureCollection>(fc([]));
   useEffect(() => setData(fc(places.map((p, i) => dot(p.at, PLACE_COLORS[i])))), [places]);
@@ -121,7 +120,7 @@ function ClimateTool({ map }: { map: MlMap | null }) {
 
 const ROUND = 8;
 const shuffled = (all: Question[]) => [...all].sort(() => Math.random() - 0.5).slice(0, ROUND);
-function PlaceQuiz({ map, all, mode }: { map: MlMap | null; all: Question[]; mode: string }) {
+function PlaceQuiz({ map, all }: { map: MlMap | null; all: Question[] }) {
   const lang = getLang();
   const [set, setSet] = useState<Question[]>(() => shuffled(all));
   const [n, setN] = useState(0);
@@ -141,7 +140,6 @@ function PlaceQuiz({ map, all, mode }: { map: MlMap | null; all: Question[]; mod
     dot(guess.at, '#ff6b8a'), dot([q.lon, q.lat], '#35d07f'),
   ] : [])), [guess, q]);
   useMapData(map, 'geo-quiz', data, [{ type: 'line', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#fff', 'line-width': 2, 'line-dasharray': [2, 1] } } as Layer, dots]);
-  useEffect(() => { if (!q) record({ kind: 'score', value: mode, score }); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!q) return (
     <>
       <p><span>Your score</span> <b className="geo-big">{`${score} / ${ROUND * 100}`}</b></p>
@@ -176,7 +174,6 @@ function CapitalQuiz() {
       setQuestion(capitalQuestion(list, getLang()));
     }).catch(() => {});
   }, []);
-  useEffect(() => { if (n === ROUND) record({ kind: 'score', value: 'capitals', score }); }, [n, score]);
   if (n === ROUND) return (
     <>
       <p><span>Your score</span> <b className="geo-big">{`${score} / ${ROUND * 100}`}</b></p>
@@ -208,7 +205,7 @@ function Quiz({ map }: { map: MlMap | null }) {
           <button key={id} type="button" className="history-btn" aria-pressed={mode === id} onClick={() => setMode(id)}>{name}</button>
         ))}
       </div>
-      {mode === 'capitals' ? <CapitalQuiz /> : <PlaceQuiz key={mode} map={map} mode={mode} all={mode === 'turkey' ? TURKEY_QUIZ : QUIZ} />}
+      {mode === 'capitals' ? <CapitalQuiz /> : <PlaceQuiz key={mode} map={map} all={mode === 'turkey' ? TURKEY_QUIZ : QUIZ} />}
     </>
   );
 }
@@ -247,7 +244,7 @@ function Coords({ map }: { map: MlMap | null }) {
   );
 }
 
-const BODY: Record<Exclude<GeoTool, 'tasks'>, (p: { map: MlMap | null }) => ReactNode> = { regions: RegionsTool, sun: Sun, climate: ClimateTool, quiz: Quiz, plates: Plates, coords: Coords, countries: CountriesTool, landforms: LandformsTool, climatemap: ClimateMapTool, population: PopulationTool, size: TrueSizeTool };
+const BODY: Record<GeoTool, (p: { map: MlMap | null }) => ReactNode> = { regions: RegionsTool, sun: Sun, climate: ClimateTool, quiz: Quiz, plates: Plates, coords: Coords, countries: CountriesTool, landforms: LandformsTool, climatemap: ClimateMapTool, population: PopulationTool, size: TrueSizeTool };
 
 /** The globe as it is now, as a PNG file (for homework). */
 function savePicture(map: MlMap | null) {
@@ -261,25 +258,18 @@ function savePicture(map: MlMap | null) {
   map.triggerRepaint();
 }
 
-export default function GeoLesson({ tool, map, onClose, onOpen }: { tool: GeoTool; map: MlMap | null; onClose: () => void; onOpen: (t: LessonTool) => void }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => setCopied(false), [tool]);
+export default function GeoLesson({ tool, map, onClose }: { tool: GeoTool; map: MlMap | null; onClose: () => void }) {
   const [, setLang] = useState(getLang);
   useEffect(() => onLangChange(setLang), []);
-  const Body = tool === 'tasks' ? null : BODY[tool];
+  const Body = BODY[tool];
   return (
     <section className="weather-card geo-card" aria-label={TITLES[tool]}>
       <div className="weather-card-head">
         <b>{TITLES[tool]}</b>
         <button type="button" className="history-x" onClick={onClose} aria-label="Close" title="Close"><IconClose size={12} /></button>
       </div>
-      {Body ? <Body key={tool} map={map} /> : <TasksTool map={map} open={onOpen} />}
+      <Body key={tool} map={map} />
       <div className="geo-row">
-        {tool !== 'tasks' && (
-          <button type="button" className="history-btn" title="A link that opens this tool: send it to your class" onClick={() => { navigator.clipboard?.writeText(lessonLink(location.href, tool)).then(() => setCopied(true)).catch(() => {}); }}>
-            {copied ? 'Link copied' : 'Copy lesson link'}
-          </button>
-        )}
         <button type="button" className="history-btn" onClick={() => savePicture(map)}>Save the map as a picture</button>
       </div>
     </section>

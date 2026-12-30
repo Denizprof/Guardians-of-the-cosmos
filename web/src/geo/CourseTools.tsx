@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import type { Map as MlMap } from 'maplibre-gl';
-import { getLang } from '../i18n';
-import { TASKS, onResults, record, reset, results, taskDone, type LessonTool } from './course';
 import { fc, useClick, useMapData, type Layer } from './mapHooks';
 
 const REGIONS: Record<string, [color: string, name: string]> = {
@@ -23,7 +21,6 @@ export function RegionsTool({ map }: { map: MlMap | null }) {
     const region = map.queryRenderedFeatures(e.point, { layers: ['geo-regions-0'] })[0]?.properties?.region as string | undefined;
     if (!region) return;
     setPicked({ region, provinces: data.features.filter((f) => f.properties?.region === region).map((f) => f.properties!.name as string) });
-    record({ kind: 'region', value: region });
   });
   return (
     <>
@@ -36,47 +33,6 @@ export function RegionsTool({ map }: { map: MlMap | null }) {
       )}
       <div className="geo-legend">
         {Object.values(REGIONS).map(([color, name]) => <span key={name}><i className="geo-swatch" style={{ background: color }} /><span>{name}</span></span>)}
-      </div>
-    </>
-  );
-}
-
-const useResults = () => {
-  const [, set] = useState(0);
-  useEffect(() => onResults(() => set((n) => n + 1)), []);
-  return results();
-};
-
-const GAMES: Record<string, string> = { places: 'Places of the world', turkey: 'Türkiye', capitals: 'Capitals' };
-
-export function TasksTool({ open }: { map: MlMap | null; open: (t: LessonTool) => void }) {
-  const r = useResults();
-  const [name, setName] = useState('');
-  const done = TASKS.filter(taskDone).length;
-  return (
-    <>
-      <p><span>Done</span>{`: ${done} / ${TASKS.length}`}</p>
-      <progress max={TASKS.length} value={done} />
-      <ol className="geo-tasks">
-        {TASKS.map((t) => (
-          <li key={t.id} className={taskDone(t) ? 'done' : ''}>
-            <button type="button" className="link-btn" onClick={() => open(t.tool)}>{t.text}</button>
-            {taskDone(t) && <span aria-label="Done"> ✓</span>}
-          </li>
-        ))}
-      </ol>
-      <label><span>Your name (for the result sheet)</span><input type="text" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /></label>
-      <div className="geo-row">
-        <button type="button" className="history-btn" onClick={() => window.print()}>Print the result sheet</button>
-        <button type="button" className="history-btn" onClick={reset}>Start again</button>
-      </div>
-      <p>Your progress stays on this computer only.</p>
-      <div className="result-sheet" aria-hidden="true">
-        <h1>Global SAR</h1>
-        <h2>Geography lesson: result sheet</h2>
-        <p><b>{name || '........................'}</b> · {new Date().toLocaleDateString(getLang())}</p>
-        <ul>{TASKS.map((t) => <li key={t.id}><span>{taskDone(t) ? '☑' : '☐'}</span> <span>{t.text}</span></li>)}</ul>
-        {Object.entries(r.scores).map(([k, v]) => <p key={k}><span>{GAMES[k] ?? k}</span>: <b>{v}</b></p>)}
       </div>
     </>
   );

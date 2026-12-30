@@ -53,7 +53,6 @@ import { radarOverlay } from './map/radarView';
 import { chooseLite, isLite } from './app/perf';
 import WeatherMap from './map/WeatherMap';
 import GeoLesson, { type GeoTool } from './geo/GeoLesson';
-import { lessonFromUrl } from './geo/course';
 import { rainOverlay } from './map/weatherMap';
 import { SAR_LENS_SOURCE, lensDateLabel } from './map/sarLens';
 import type { Category, CompareMode, ContextEvent, SarEvent } from './types';
@@ -73,7 +72,7 @@ type PanelView = 'forecast' | 'none' | 'about' | 'probe' | 'context' | 'assistan
 const LESSONS: [string, [GeoTool, string][]][] = [
   ['See the whole Earth', [['sun', 'Day and night'], ['climatemap', 'Climate zones'], ['population', 'Population map'], ['plates', 'Plate boundaries']]],
   ['Explore a place', [['countries', 'Countries'], ['climate', 'Climate chart'], ['landforms', 'Mountains and rivers'], ['coords', 'Coordinates and time'], ['size', 'True size'], ['regions', 'Regions of Türkiye']]],
-  ['Game and tasks', [['quiz', 'Find it on the map'], ['tasks', 'Lesson tasks']]],
+  ['Game', [['quiz', 'Find it on the map']]],
 ];
 type Popover = null | 'investigations' | 'filters' | 'layers' | 'lesson';
 
@@ -118,7 +117,7 @@ export default function App() {
   const init = useMemo(readHash, []);
   const [selectedId, setSelectedId] = useState<string | null>(init.event);
   // Front page: a screen of its own on a first visit to the landing view (a link to an investigation skips it).
-  const [frontOpen, setFrontOpen] = useState(() => !lessonFromUrl(location.search) && shouldShowIntro(init));
+  const [frontOpen, setFrontOpen] = useState(() => shouldShowIntro(init));
   // Guided tour: opened from the front page or from About.
   const [introOpen, setIntroOpen] = useState(false);
   // Interactive tutorial: a coach card over the live tool (from the front page or About).
@@ -224,7 +223,7 @@ export default function App() {
   const [historyYear, setHistoryYear] = useState<number | null>(null);
   const [radarView, setRadarView] = useState(false);
   const [weatherMap, setWeatherMap] = useState(false);
-  const [geo, setGeo] = useState<GeoTool | null>(() => lessonFromUrl(location.search)); // a teacher's link opens its tool
+  const [geo, setGeo] = useState<GeoTool | null>(null);
   const [compareYear, setCompareYear] = useState<number | null>(null);
   const [feedback, setFeedback] = useState(false);
   const [activeCat, setActiveCat] = useState<Category | null>(null);
@@ -333,7 +332,7 @@ export default function App() {
     setAfterId(null);
     if (readHash().event === selectedId) history.replaceState(null, '', '#/');
     // the link named nothing after all: a first visit gets the front page, as on the landing view
-    if (first && !lessonFromUrl(location.search) && shouldShowIntro({ event: null })) setFrontOpen(true);
+    if (first && shouldShowIntro({ event: null })) setFrontOpen(true);
   }, [events.length, selectedId, selected]);
 
   // default before/after when an event opens (or the URL names unknown layers)
@@ -1242,7 +1241,7 @@ export default function App() {
       )}
 
       {weatherMap && <WeatherMap map={mainMap} onClose={() => setWeatherMap(false)} />}
-      {geo && <GeoLesson tool={geo} map={mainMap} onClose={() => setGeo(null)} onOpen={setGeo} />}
+      {geo && <GeoLesson tool={geo} map={mainMap} onClose={() => setGeo(null)} />}
       {feedback && <Feedback onClose={() => setFeedback(false)} />}
       {!panelOpen && !predictOn && timelineOpen && <HistoryTimeline year={historyYear} onYear={onHistoryYear} radar={radarView} onRadar={setRadarView} gapNote={activeCat ? GAP_NOTE[activeCat] : undefined} maxYear={dataMaxYear} minYear={dataMinYear} fireMonth={activeCat === 'wildfire' ? fireMonth : undefined} onFireMonth={setFireMonth} compare={compareYear} onCompare={selected ? undefined : setCompareYear} onClose={() => { setCompareYear(null); setHistoryYear(null); setRadarView(false); setTimelineOpen(false); }} />}
       {!panelOpen && !predictOn && !timelineOpen && (

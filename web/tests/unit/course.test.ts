@@ -1,51 +1,6 @@
 import fs from 'node:fs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { TASKS, capitalQuestion, lessonFromUrl, lessonLink, record, reset, results, taskDone, TURKEY_QUIZ } from '../../src/geo/course';
-
-const store = new Map<string, string>();
-beforeEach(() => {
-  store.clear();
-  vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
-  reset();
-});
-const task = (id: string) => TASKS.find((t) => t.id === id)!;
-
-describe('lesson tasks', () => {
-  it('ticks a task by itself when the student has done the thing', () => {
-    expect(taskDone(task('mediterranean'))).toBe(false);
-    record({ kind: 'climateclass', value: 'Dfb' });
-    expect(taskDone(task('mediterranean'))).toBe(false);
-    record({ kind: 'climateclass', value: 'Csa' });
-    expect(taskDone(task('mediterranean'))).toBe(true);
-  });
-  it('wants different things where it says so: three regions, not one region three times', () => {
-    for (let i = 0; i < 3; i++) record({ kind: 'region', value: 'Aegean' });
-    expect(taskDone(task('regions'))).toBe(false);
-    record({ kind: 'region', value: 'Marmara' });
-    record({ kind: 'region', value: 'Black Sea' });
-    expect(taskDone(task('regions'))).toBe(true);
-  });
-  it('wants both solstices', () => {
-    record({ kind: 'sun', value: '06-21' });
-    expect(taskDone(task('solstice'))).toBe(false);
-    record({ kind: 'sun', value: '12-21' });
-    expect(taskDone(task('solstice'))).toBe(true);
-  });
-  it('keeps the best score of each game and survives a reload of the page', () => {
-    record({ kind: 'score', value: 'places', score: 500 });
-    record({ kind: 'score', value: 'places', score: 300 });
-    expect(results().scores).toEqual({ places: 500 });
-  });
-});
-
-describe('lesson link', () => {
-  it('carries the tool in the address, and nothing else is accepted', () => {
-    expect(lessonLink('https://globalsar.earth/?lite=1', 'climatemap')).toBe('https://globalsar.earth/?lesson=climatemap');
-    expect(lessonFromUrl('?lesson=quiz')).toBe('quiz');
-    expect(lessonFromUrl('?lesson=<script>')).toBeNull();
-    expect(lessonFromUrl('')).toBeNull();
-  });
-});
+import { describe, expect, it } from 'vitest';
+import { capitalQuestion, TURKEY_QUIZ } from '../../src/geo/course';
 
 describe('quiz modes', () => {
   it('asks for a capital with four different answers, the right one among them', () => {
