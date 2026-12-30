@@ -29,13 +29,6 @@ export function historyOverlay(year: number): TileOverlay | null {
   };
 }
 
-const GIBS_RTC =
-  'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/OPERA_L2_Radiometric_Terrain_Corrected_SAR_Sentinel-1/default';
-
-/**
- * Radar view: the last 10 days of Sentinel-1 radar passes (OPERA RTC-S1 via NASA GIBS), oldest first so the newest
- * day draws on top. Daily swaths do not cover the whole Earth, so the optical map shows through the gaps.
- */
 export const FIRE_PIXEL_FIRST = 2003;
 export const FIRE_PIXEL_LAST = 2025;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -57,26 +50,6 @@ export function fireOverlays(year: number, month: number): TileOverlay[] {
       maxzoom: 9,
       opacity: 1,
       attribution: 'MODIS fire detections (NASA FIRMS) via NASA GIBS',
-    });
-  }
-  return out;
-}
-
-export function radarOverlays(now = new Date()): TileOverlay[] {
-  const out: TileOverlay[] = [];
-  for (let back = 10; back >= 1; back--) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - back));
-    const day = d.toISOString().slice(0, 10);
-    out.push({
-      id: `radar-view-${back}`,
-      url: `${GIBS_RTC}/${day}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`,
-      tileSize: 256,
-      minzoom: 0,
-      maxzoom: 12,
-      opacity: 1,
-      // grey like a radar picture: the colour channels of the product look like noise on a globe
-      paint: { 'raster-saturation': -1, 'raster-contrast': 0.25, 'raster-brightness-min': 0.05 },
-      attribution: 'OPERA RTC-S1 (Copernicus Sentinel-1) via NASA GIBS',
     });
   }
   return out;
@@ -167,7 +140,7 @@ export default function HistoryTimeline({ year, onYear, radar, onRadar, onClose,
               )}
             </>
           )}
-          <button type="button" className="history-btn sar" aria-pressed={radar} onClick={() => onRadar(!radar)} title="Show the Earth as the Sentinel-1 radar sees it (last 10 days of passes)">
+          <button type="button" className="history-btn sar" aria-pressed={radar} onClick={() => onRadar(!radar)} title="Show the Earth as the Sentinel-1 radar sees it (last 24 days of passes)">
             SAR view
           </button>
           {year !== null && <button type="button" className="history-btn" onClick={() => { onCompare?.(null); onYear(null); }} title="Back to the map of today">Today</button>}

@@ -36,7 +36,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Earth through the years': 'Yıllar içinde Dünya',
   'Choose a year': 'Bir yıl seç',
   'SAR view': 'SAR görünümü',
-  'Show the Earth as the Sentinel-1 radar sees it (last 10 days of passes)': "Dünya'yı Sentinel-1 radarının gördüğü gibi göster (son 10 günün geçişleri)",
+  'Show the Earth as the Sentinel-1 radar sees it (last 24 days of passes)': "Dünya'yı Sentinel-1 radarının gördüğü gibi göster (son 24 günün geçişleri)",
   'Radar picture: bright = rough or built-up ground, dark = calm water. Gaps are places the satellite has not passed yet.': 'Radar görüntüsü: parlak = engebeli ya da yapılaşmış zemin, koyu = durgun su. Boşluklar uydunun henüz geçmediği yerler.',
   'No satellite picture of this year exists. Showing the earthquakes, eruptions and tsunamis recorded in it.': 'Bu yıla ait uydu fotoğrafı yok. O yıl kaydedilen depremler, yanardağ patlamaları ve tsunamiler gösteriliyor.',
   'Cloud-free satellite picture of the whole Earth in this year': 'Bu yılın bulutsuz, tüm Dünya uydu görüntüsü',
