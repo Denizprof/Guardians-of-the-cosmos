@@ -996,7 +996,7 @@ export default function App() {
           <div className="tools-drawer-body">
             <h3>Geography class</h3>
           <div className="geo-buttons">
-            {([['sun', 'Day and night'], ['climate', 'Climate chart'], ['quiz', 'Find it on the map'], ['plates', 'Plate boundaries'], ['coords', 'Coordinates and time']] as [GeoTool, string][]).map(([id, name]) => (
+            {([['sun', 'Day and night'], ['climate', 'Climate chart'], ['quiz', 'Find it on the map'], ['plates', 'Plate boundaries'], ['coords', 'Coordinates and time'], ['countries', 'Countries'], ['landforms', 'Mountains and rivers'], ['climatemap', 'Climate zones'], ['population', 'Population map'], ['size', 'True size']] as [GeoTool, string][]).map(([id, name]) => (
               <button key={id} type="button" className="tool" aria-pressed={geo === id} data-tut={`geo-${id}`} onClick={() => {
                 if (geo === id) { setGeo(null); return; }
                 // one thing at a time: other tools that listen to the globe are put down

@@ -19,6 +19,9 @@ All sources were checked live on 14 Nov 2026, those of the 3D city on 25 Dec 202
 | IMERG half-hour precipitation, NASA GPM (NASA GIBS) | https://gibs.earthdata.nasa.gov | Weather map: rain and snow, a few hours behind | None |
 | NASA POWER climatology | https://power.larc.nasa.gov | Climate chart: monthly means 2001–2025 of one clicked place | None |
 | Plate boundaries, Peter Bird (2003) via fraxen/tectonicplates, ODC-By | https://github.com/fraxen/tectonicplates | Geography class: plate lines (`web/public/data/plates.json`) | None |
+| Natural Earth (public domain) and mledoze/countries (ODbL) | https://www.naturalearthdata.com, https://github.com/mledoze/countries | Countries, true size, mountains and rivers (`web/scripts/build-geo-data.py`) | None |
+| Köppen-Geiger map, Kottek et al. (2006) | https://koeppen-geiger.vu-wien.ac.at | Climate zones | None |
+| GPWv4 population density 2020 (NASA SEDAC, via NASA GIBS) | https://gibs.earthdata.nasa.gov | Population map | None |
 | Esri World Imagery | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | Close-up photo imagery; roof colours and tree positions in the 3D city | None |
 | AWS Terrain Tiles (Terrarium) | https://registry.opendata.aws/terrain-tiles/ | 3D terrain; ground height under the 3D city | None |
 | OpenFreeMap / OpenStreetMap | https://openfreemap.org | Borders and place labels; streets, railways and water in the 3D city | None |

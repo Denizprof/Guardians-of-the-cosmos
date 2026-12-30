@@ -1,54 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { GeoJSONSource, LayerSpecification, Map as MlMap, MapMouseEvent } from 'maplibre-gl';
+import { useEffect, useState, type ReactNode } from 'react';
+import type { Map as MlMap } from 'maplibre-gl';
 import { IconClose } from '../components/icons';
 import { getLang, onLangChange } from '../i18n';
 import { FONT } from '../map/style';
+import { dot, dots, fc, useClick, useMapData, type Layer, type Pt } from './mapHooks';
+import { ClimateMapTool, CountriesTool, LandformsTool, PopulationTool, TrueSizeTool } from './WorldTools';
 import { QUIZ, SPECIAL_LINES, distanceKm, fetchClimate, graticule, nightPolygon, parallel, points, sunPosition, zoneTime, type Climate, type Question } from './lesson';
 
-export type GeoTool = 'sun' | 'climate' | 'quiz' | 'plates' | 'coords';
-const TITLES: Record<GeoTool, string> = { sun: 'Day and night', climate: 'Climate chart', quiz: 'Find it on the map', plates: 'Plate boundaries', coords: 'Coordinates and time' };
-type Pt = [number, number];
-const fc = (features: GeoJSON.Feature[]): GeoJSON.FeatureCollection => ({ type: 'FeatureCollection', features });
-const dot = (p: Pt, color: string): GeoJSON.Feature => ({ type: 'Feature', properties: { color }, geometry: { type: 'Point', coordinates: p } });
-type Layer = Omit<LayerSpecification, 'id' | 'source'> & { id?: string };
-const dots = { type: 'circle', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 6, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } } as Layer;
-
-/** Keeps one GeoJSON source and its layers on the map while the component is there. */
-function useMapData(map: MlMap | null, id: string, data: GeoJSON.FeatureCollection | string, layers: Layer[]) {
-  useEffect(() => {
-    if (!map) return;
-    const draw = () => {
-      if (!map.getLayer('satellite')) return;
-      const src = map.getSource(id) as GeoJSONSource | undefined;
-      if (src) { src.setData(data as GeoJSON.FeatureCollection); return; }
-      map.addSource(id, { type: 'geojson', data: data as GeoJSON.FeatureCollection });
-      layers.forEach((l, i) => map.addLayer({ ...l, id: `${id}-${i}`, source: id } as LayerSpecification));
-    };
-    draw();
-    map.on('style.load', draw);
-    return () => { map.off('style.load', draw); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, data]);
-  useEffect(() => () => {
-    if (!map?.getSource(id)) return;
-    layers.forEach((_, i) => map.removeLayer(`${id}-${i}`));
-    map.removeSource(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map]);
-}
-
-function useClick(map: MlMap | null, on: (p: Pt) => void) {
-  const latest = useRef(on);
-  latest.current = on;
-  useEffect(() => {
-    if (!map) return;
-    const click = (e: MapMouseEvent) => latest.current([e.lngLat.wrap().lng, e.lngLat.lat]);
-    map.on('click', click);
-    map.getCanvas().style.cursor = 'crosshair';
-    return () => { map.off('click', click); map.getCanvas().style.cursor = ''; };
-  }, [map]);
-}
-
+export type GeoTool = 'sun' | 'climate' | 'quiz' | 'plates' | 'coords' | 'countries' | 'landforms' | 'climatemap' | 'population' | 'size';
+const TITLES: Record<GeoTool, string> = { sun: 'Day and night', climate: 'Climate chart', quiz: 'Find it on the map', plates: 'Plate boundaries', coords: 'Coordinates and time', countries: 'Countries', landforms: 'Mountains and rivers', climatemap: 'Climate zones', population: 'Population map', size: 'True size' };
 /** Takes every written name off the map while the component is there: the quiz must not show its answers. */
 function useNoNames(map: MlMap | null) {
   useEffect(() => {
@@ -232,7 +192,7 @@ function Coords({ map }: { map: MlMap | null }) {
   );
 }
 
-const BODY: Record<GeoTool, (p: { map: MlMap | null }) => ReactNode> = { sun: Sun, climate: ClimateTool, quiz: Quiz, plates: Plates, coords: Coords };
+const BODY: Record<GeoTool, (p: { map: MlMap | null }) => ReactNode> = { sun: Sun, climate: ClimateTool, quiz: Quiz, plates: Plates, coords: Coords, countries: CountriesTool, landforms: LandformsTool, climatemap: ClimateMapTool, population: PopulationTool, size: TrueSizeTool };
 
 export default function GeoLesson({ tool, map, onClose }: { tool: GeoTool; map: MlMap | null; onClose: () => void }) {
   const [, setLang] = useState(getLang);
