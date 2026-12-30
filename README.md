@@ -11,7 +11,7 @@
 [![Challenge](https://img.shields.io/badge/Challenge-Dancing_with_the_SARs-9B4F82?style=for-the-badge)](https://www.spaceappschallenge.org)
 
 ![Data](https://img.shields.io/badge/data-real_NISAR_L--band-1A1424)
-![Tests](https://img.shields.io/badge/tests-1%2C924_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-1%2C931_passing-2E7D32)
 ![Vulnerabilities](https://img.shields.io/badge/npm_audit-0_vulnerabilities-2E7D32)
 ![Stack](https://img.shields.io/badge/stack-React_19_·_TypeScript_·_MapLibre_GL-3178C6)
 ![License](https://img.shields.io/badge/license-Apache--2.0%20%2B%20CC%20BY%204.0-blue)
@@ -32,7 +32,7 @@
 | **Solution** | **Global SAR**, a photoreal 3D globe. Select an earthquake, flood, fire or volcano, compare *before* and *after* radar images, read a plain-language explanation in real units, and ask the AI assistant about what you see. |
 | **Evidence** | Four investigations on genuine NISAR data: 45 cm of earthquake ground motion, 322–379 km² of new flood water, 68 km² of burned canopy and an 11-date volcano time series. |
 | **Trust** | Every layer records its mission, product, data tier, track, frame, dates and processing steps. NASA imagery is labelled *NASA browse*; our computations are labelled *derived by team*. Forecasts and *What if?* simulations are kept apart and labelled as such. |
-| **Quality** | 1,924 automated tests (1,617 web, 184 Python, 88 pipeline JS, 35 gateway), accessibility checks and 0 known dependency vulnerabilities. |
+| **Quality** | 1,931 automated tests (1,624 web, 184 Python, 88 pipeline JS, 35 gateway), accessibility checks and 0 known dependency vulnerabilities. |
 
 ---
 

@@ -50,6 +50,7 @@ import LayersPanel, { type LayerState } from './components/LayersPanel';
 import { nisarCoverage, type CoverageResult, type GeocodeHit } from './services';
 import { EVENT_CONTENT, type Pin } from './content/explain';
 import { radarOverlay } from './map/radarView';
+import { chooseLite, isLite } from './app/perf';
 import WeatherMap from './map/WeatherMap';
 import GeoLesson, { type GeoTool } from './geo/GeoLesson';
 import { rainOverlay } from './map/weatherMap';
@@ -1035,6 +1036,10 @@ export default function App() {
             <div id="maptools-slot" className="tools-drawer-maptools" />
           </div>
           <div className="tools-drawer-body">
+            <button type="button" className="tool" aria-pressed={isLite()} onClick={() => chooseLite(!isLite())} title="For old computers and slow connections: simpler graphics. The page reloads." data-tut="lite">
+              <IconTools />
+              <span className="tool-label">Light mode</span>
+            </button>
             <button type="button" className="tool" onClick={() => { setAdvanced(false); setFeedback(true); }}>
               <IconAsk />
               <span className="tool-label">Send feedback</span>

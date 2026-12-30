@@ -27,6 +27,16 @@ export function softwareRenderer(): boolean {
 /** An old school laptop: two cores or 2 GB, or four of both. */
 export const weakDevice = (cores: number, gb: number): boolean => cores <= 2 || gb <= 2 || (cores <= 4 && gb <= 4);
 
+type Connection = { effectiveType?: string; saveData?: boolean };
+export const slowNetwork = (c: Connection | undefined): boolean => !!c && (!!c.saveData || /2g|3g/.test(c.effectiveType ?? ''));
+
+/** The visitor's own choice; the page reloads so that the globe is built that way. */
+export function chooseLite(on: boolean) {
+  const url = new URL(location.href);
+  url.searchParams.set('lite', on ? '1' : '0');
+  location.assign(url);
+}
+
 function detect(): boolean {
   const q = new URLSearchParams(location.search).get('lite');
   if (q === '1' || q === '0') {
@@ -36,7 +46,7 @@ function detect(): boolean {
   const saved = stored();
   if (saved !== null) return saved;
   const nav = navigator as Navigator & { deviceMemory?: number };
-  return softwareRenderer() || weakDevice(nav.hardwareConcurrency ?? 8, nav.deviceMemory ?? 8);
+  return softwareRenderer() || weakDevice(nav.hardwareConcurrency ?? 8, nav.deviceMemory ?? 8) || slowNetwork((navigator as { connection?: Connection }).connection);
 }
 
 let cached: boolean | null = null;

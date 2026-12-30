@@ -524,6 +524,8 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   "Weather tool": "Hava durumu aracı",
   "Weather map": "Hava haritası",
   "Geography class": "Coğrafya dersi",
+  "Light mode": "Hafif mod",
+  "For old computers and slow connections: simpler graphics. The page reloads.": "Eski bilgisayarlar ve yavaş bağlantı için: daha sade görüntü. Sayfa yeniden yüklenir.",
   "Strongest earthquake": "En güçlü deprem",
   "NISAR event analysis": "NISAR olay incelemesi",
   "Geography lesson": "Coğrafya dersi",
