@@ -54,6 +54,11 @@ export const IconInspect = () => (
     <circle cx="8" cy="8" r="1.500" />
   </Svg>
 );
+export const IconWeather = () => (
+  <Svg>
+    <path d="M5 13h6a2.700 2.700 0 0 0 .3-5.400A3.600 3.600 0 0 0 4.500 7.300 2.900 2.900 0 0 0 5 13M8 1.200v1.300M3.300 3.300l.9.900M12.700 3.300l-.9.900" />
+  </Svg>
+);
 export const IconAsk = () => (
   <Svg>
     <path d="M2.500 3.500h11v7.500H7.500L4.500 13.500v-2.500h-2z" />

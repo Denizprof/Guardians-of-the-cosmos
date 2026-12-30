@@ -268,6 +268,7 @@ function IntroPanel(p: Props) {
               <dd>1984 to 2001: Landsat (NASA/USGS, WELD mosaics). 2002 to 2017: MODIS on the Terra satellite (NASA). Both served by NASA GIBS and combined by Global SAR.</dd>
               <dt>Weather tool</dt>
               <dd>Open-Meteo. When it does not answer: data from MET Norway (CC BY 4.0).</dd>
+              <dd>Rain and snow on the weather map: IMERG (NASA GPM), served by NASA GIBS.</dd>
               <dt>Country outlines</dt>
               <dd>Natural Earth (public domain).</dd>
               <dt>Terrain</dt>

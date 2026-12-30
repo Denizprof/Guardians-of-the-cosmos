@@ -1219,3 +1219,15 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
   .app:has(.tools-drawer) .history, .app:has(.tools-drawer) .history-open, .app:has(.tools-drawer) .maplibregl-ctrl-group, .app:has(.tools-drawer) .maptools-status { visibility: hidden; }
 }
 @media (max-width: 520px) { .history:has(.history-month) .history-btn.sar { display: none; } }
+
+/* ---- weather map legend */
+.weather-card { position: absolute; z-index: 5; right: 12px; top: 72px; width: 230px; padding: 10px 12px; background: var(--glass); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; font-size: var(--fs-micro); }
+.weather-card p { margin: 4px 0; color: var(--muted); }
+.weather-card-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.weather-scale { height: 8px; border-radius: 4px; margin-top: 8px; }
+.weather-scale.rain { background: linear-gradient(90deg, #00733a, #00a600, #a3dc00, #f0f000, #ff9b1a, #ff2a2a, #8b0000, #300000); }
+.weather-scale.snow { background: linear-gradient(90deg, #b0fff0, #84dded, #5a8fd0, #4040d0, #7010e0, #780878, #38003c); }
+.weather-scale-words { display: flex; justify-content: space-between; }
+/* a panel on the right takes the corner: the legend moves beside it */
+.app:has(.panel:not(.collapsed)) .weather-card { right: auto; left: 12px; }
+@media (max-width: 820px) { .weather-card { top: auto; bottom: 262px; left: 8px; right: auto; width: 180px; } .app:has(.tools-drawer) .weather-card { visibility: hidden; } .weather-card p:not([role]):not(.weather-scale-words) { display: none; } }

@@ -35,7 +35,7 @@ export function metCode(symbol: string): number {
   return { clearsky: 0, fair: 1, partlycloudy: 2, cloudy: 3, fog: 45 }[s] ?? -1;
 }
 
-async function fromMetNorway(lat: number, lon: number, signal?: AbortSignal): Promise<Weather> {
+export async function fetchMetNorway(lat: number, lon: number, signal?: AbortSignal): Promise<Weather> {
   // the service asks for at most 4 decimals
   const now = (await ask(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`, signal)).properties?.timeseries?.[0]?.data;
   const d = now?.instant?.details;
@@ -50,7 +50,7 @@ export async function fetchWeather(lat: number, lon: number, signal?: AbortSigna
     return await fromOpenMeteo(lat, lon, signal);
   } catch (e) {
     if (signal?.aborted) throw e;
-    return fromMetNorway(lat, lon, signal);
+    return fetchMetNorway(lat, lon, signal);
   }
 }
 

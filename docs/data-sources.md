@@ -16,6 +16,7 @@ All sources were checked live on 14 Nov 2026, those of the 3D city on 25 Dec 202
 | MODIS Terra 8-day surface reflectance (NASA GIBS) | https://gibs.earthdata.nasa.gov | Globe pictures for the years 2002 to 2017: the middle value of three summer dates, which removes most clouds | None |
 | Open-Meteo | https://open-meteo.com | Weather tool, wind and ground heights (daily limit per network) | None |
 | MET Norway Locationforecast | https://api.met.no | Weather tool, only when Open-Meteo does not answer (CC BY 4.0) | None |
+| IMERG half-hour precipitation, NASA GPM (NASA GIBS) | https://gibs.earthdata.nasa.gov | Weather map: rain and snow, a few hours behind | None |
 | Esri World Imagery | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | Close-up photo imagery; roof colours and tree positions in the 3D city | None |
 | AWS Terrain Tiles (Terrarium) | https://registry.opendata.aws/terrain-tiles/ | 3D terrain; ground height under the 3D city | None |
 | OpenFreeMap / OpenStreetMap | https://openfreemap.org | Borders and place labels; streets, railways and water in the 3D city | None |
