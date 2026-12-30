@@ -524,7 +524,6 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   "Weather tool": "Hava durumu aracı",
   "Weather map": "Hava haritası",
   "Geography class": "Coğrafya dersi",
-  "Surface area": "Yüzölçümü",
   "Countries, mountains, rivers and climate zones: Natural Earth, mledoze/countries (ODbL), Kottek et al. (2006); population: GPWv4 (NASA SEDAC).": "Ülkeler, dağlar, nehirler ve iklim kuşakları: Natural Earth, mledoze/countries (ODbL), Kottek ve ark. (2006); nüfus: GPWv4 (NASA SEDAC).",
   "Countries": "Ülkeler",
   "Mountains and rivers": "Dağlar ve nehirler",
