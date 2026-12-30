@@ -1244,3 +1244,14 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .geo-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
 .geo-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; color: var(--muted); }
 .geo-scale { height: 8px; border-radius: 4px; margin-top: 8px; background: linear-gradient(90deg, #fff1cc, #fed98e, #feb24c, #fd8d3c, #f03b20, #bd0026); }
+.geo-buttons { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.geo-buttons .tool { height: auto; min-height: var(--ctl); white-space: normal; text-align: left; line-height: 1.25; }
+.lesson-drawer { width: 320px; }
+@media (max-width: 700px) { .lesson-drawer { width: calc(100% - 24px); } }
+/* seven buttons on a narrow phone: all stay on the screen */
+@media (max-width: 420px) {
+  .tools { gap: 3px; }
+  .tools .tool, .tools .tool:has(.tool-count) { min-width: 0; width: auto; flex: 1 1 0; padding: 0; justify-content: center; }
+  .tools > .lang-switch, .tools > .lang { flex: 0 0 auto; }
+  .tools .lang-btn { min-width: 0; padding: 0 7px; }
+}

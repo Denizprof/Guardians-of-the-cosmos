@@ -23,7 +23,7 @@ import Feedback from './components/Feedback';
 import HistoryTimeline, { historyOverlay, FIRE_PIXEL_FIRST, FIRE_PIXEL_LAST } from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
-import { IconAsk, IconFilters, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim, IconTools, IconWeather } from './components/icons';
+import { IconAsk, IconFilters, IconInspect, IconInvestigations, IconLayers, IconLesson, IconLens, IconProbe, IconSim, IconTools, IconWeather } from './components/icons';
 import SimLab from './components/sim/SimLab';
 import SimTimeline from './components/sim/SimTimeline';
 import SimHelp from './components/sim/SimHelp';
@@ -68,7 +68,12 @@ const GAP_NOTE: Partial<Record<Category, { before: number; text: string }>> = {
 };
 
 type PanelView = 'forecast' | 'none' | 'about' | 'probe' | 'context' | 'assistant' | 'inspect' | 'sim' | 'category';
-type Popover = null | 'investigations' | 'filters' | 'layers';
+const LESSONS: [string, [GeoTool, string][]][] = [
+  ['See the whole Earth', [['sun', 'Day and night'], ['climatemap', 'Climate zones'], ['population', 'Population map'], ['plates', 'Plate boundaries']]],
+  ['Explore a place', [['countries', 'Countries'], ['climate', 'Climate chart'], ['landforms', 'Mountains and rivers'], ['coords', 'Coordinates and time'], ['size', 'True size']]],
+  ['Game', [['quiz', 'Find it on the map']]],
+];
+type Popover = null | 'investigations' | 'filters' | 'layers' | 'lesson';
 
 export default function App() {
   const [events, setEvents] = useState<SarEvent[]>([]);
@@ -529,6 +534,7 @@ export default function App() {
   /** Simple mode (default): only the tools a first-time student needs. "Tools" holds the rest. */
   const [advanced, setAdvanced] = useState<boolean>(false); // always starts closed: the first view stays simple
   const toggleAdvanced = useCallback(() => {
+    setPopover((p) => (p === 'lesson' ? null : p));
     setAdvanced((v) => {
       try {
         window.localStorage.setItem('gsar-advanced', v ? '0' : '1');
@@ -909,6 +915,10 @@ export default function App() {
             <IconFilters />
             <span className="tool-label">Filters</span>
           </button>
+          <button className="tool" aria-expanded={popover === 'lesson'} aria-pressed={!!geo} onClick={() => { setAdvanced(false); toggle('lesson'); }} title="Geography class: maps, charts and a quiz" aria-label="Lesson" data-tut="lesson">
+            <IconLesson />
+            <span className="tool-label">Lesson</span>
+          </button>
           <button className="tool tools-open" data-tut="more" aria-expanded={advanced} onClick={toggleAdvanced} title="What if?, predictions, coverage probe and map tools" aria-label="Tools">
             <IconTools />
             <span className="tool-label">Tools</span>
@@ -927,6 +937,33 @@ export default function App() {
           </button>
         </div>
       </header>
+      {popover === 'lesson' && (
+        <aside className="tools-drawer lesson-drawer" aria-label="Geography class">
+          <div className="tools-drawer-head">
+            <h2>Geography class</h2>
+            <button className="close" onClick={closePopover} aria-label="Close">
+              ×
+            </button>
+          </div>
+          {LESSONS.map(([group, tools]) => (
+            <div key={group} className="tools-drawer-body" role="group" aria-label={group}>
+              <h3>{group}</h3>
+              <div className="geo-buttons">
+                {tools.map(([id, name]) => (
+                  <button key={id} type="button" className="tool" aria-pressed={geo === id} data-tut={`geo-${id}`} onClick={() => {
+                    setPopover(null);
+                    if (geo === id) { setGeo(null); return; }
+                    // one thing at a time: other tools that listen to the globe are put down
+                    closePanel(); setCoverageMode(false); setInspectMode(false); setToolsOff((k) => k + 1); setWeatherMap(false); setGeo(id);
+                  }}>
+                    <span className="tool-label">{name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </aside>
+      )}
       {advanced && (
         <aside className="tools-drawer" aria-label="Tools">
           <div className="tools-drawer-head">
@@ -994,18 +1031,6 @@ export default function App() {
           </div>
           )}
           <div className="tools-drawer-body">
-            <h3>Geography class</h3>
-          <div className="geo-buttons">
-            {([['sun', 'Day and night'], ['climate', 'Climate chart'], ['quiz', 'Find it on the map'], ['plates', 'Plate boundaries'], ['coords', 'Coordinates and time'], ['countries', 'Countries'], ['landforms', 'Mountains and rivers'], ['climatemap', 'Climate zones'], ['population', 'Population map'], ['size', 'True size']] as [GeoTool, string][]).map(([id, name]) => (
-              <button key={id} type="button" className="tool" aria-pressed={geo === id} data-tut={`geo-${id}`} onClick={() => {
-                if (geo === id) { setGeo(null); return; }
-                // one thing at a time: other tools that listen to the globe are put down
-                closePanel(); setCoverageMode(false); setInspectMode(false); setToolsOff((k) => k + 1); setWeatherMap(false); setAdvanced(false); setPopover(null); setGeo(id);
-              }}>
-                <span className="tool-label">{name}</span>
-              </button>
-            ))}
-          </div>
           <h3>Measure and draw</h3>
             <div id="maptools-slot" className="tools-drawer-maptools" />
           </div>
