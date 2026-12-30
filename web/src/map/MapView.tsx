@@ -11,6 +11,7 @@ import { layerBounds, CATEGORY_COLOR } from '../lib';
 import type { CoverageResult } from '../services';
 import type { Pin } from '../content/explain';
 import { registerNodataProtocol } from './nodataKey';
+import { registerRadarProtocol } from './radarView';
 import { registerCropProtocol } from './cropTiles';
 import { registerOldEarthProtocol, type EarthLook } from './oldEarth';
 import { lensDayUnpublished, onLensDayUnpublished, registerLensTileProtocol } from './lensTiles';
@@ -51,6 +52,7 @@ registerNodataProtocol(maplibregl as unknown as Parameters<typeof registerNodata
 registerCropProtocol(maplibregl as unknown as Parameters<typeof registerCropProtocol>[0]);
 // the year bar's old pictures: several NASA pictures merged into one tile
 registerOldEarthProtocol(maplibregl as unknown as Parameters<typeof registerOldEarthProtocol>[0]);
+registerRadarProtocol(maplibregl as unknown as Parameters<typeof registerRadarProtocol>[0]);
 // SAR lens radar tiles: a one-off server error is asked for again, and failures keep their HTTP status; see lensTiles.ts
 registerLensTileProtocol(maplibregl as unknown as Parameters<typeof registerLensTileProtocol>[0]);
 // Up to three maps (A, B, SAR lens) share one image queue; the lens alone stacks twelve raster sources (two products x six days).

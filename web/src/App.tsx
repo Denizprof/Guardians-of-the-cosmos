@@ -20,7 +20,7 @@ import type { Box } from './inspect';
 import CategoryExplorer, { CATALOG_FOR } from './components/CategoryExplorer';
 import { PHOTO_FIRST, lookOf } from './map/oldEarth';
 import Feedback from './components/Feedback';
-import HistoryTimeline, { historyOverlay, radarOverlays, FIRE_PIXEL_FIRST, FIRE_PIXEL_LAST } from './components/HistoryTimeline';
+import HistoryTimeline, { historyOverlay, FIRE_PIXEL_FIRST, FIRE_PIXEL_LAST } from './components/HistoryTimeline';
 import Timeline from './components/Timeline';
 import SarLens, { type LensGeometry } from './components/SarLens';
 import { IconAsk, IconFilters, IconInspect, IconInvestigations, IconLayers, IconLens, IconProbe, IconSim, IconTools } from './components/icons';
@@ -49,6 +49,7 @@ import { loadLayerCatalog, toOverlay, type CatalogLayer } from './layers';
 import LayersPanel, { type LayerState } from './components/LayersPanel';
 import { nisarCoverage, type CoverageResult, type GeocodeHit } from './services';
 import { EVENT_CONTENT, type Pin } from './content/explain';
+import { radarOverlay } from './map/radarView';
 import { SAR_LENS_SOURCE, lensDateLabel } from './map/sarLens';
 import type { Category, CompareMode, ContextEvent, SarEvent } from './types';
 
@@ -227,7 +228,7 @@ export default function App() {
   const tileOverlays = useMemo(
     () => [
       ...[historyYear && historyOverlay(Math.min(historyYear, 2025))].filter((o) => !!o),
-      ...(radarView ? radarOverlays() : []),
+      ...(radarView ? [radarOverlay()] : []),
       ...catalogLayers.filter((l) => layerState[l.id]?.on).map((l) => toOverlay(l, layerState[l.id].date, layerState[l.id].opacity)),
     ],
     [catalogLayers, layerState, historyYear, radarView]
