@@ -24,6 +24,9 @@ export function softwareRenderer(): boolean {
   }
 }
 
+/** An old school laptop: two cores or 2 GB, or four of both. */
+export const weakDevice = (cores: number, gb: number): boolean => cores <= 2 || gb <= 2 || (cores <= 4 && gb <= 4);
+
 function detect(): boolean {
   const q = new URLSearchParams(location.search).get('lite');
   if (q === '1' || q === '0') {
@@ -33,7 +36,7 @@ function detect(): boolean {
   const saved = stored();
   if (saved !== null) return saved;
   const nav = navigator as Navigator & { deviceMemory?: number };
-  return softwareRenderer() || (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2;
+  return softwareRenderer() || weakDevice(nav.hardwareConcurrency ?? 8, nav.deviceMemory ?? 8);
 }
 
 let cached: boolean | null = null;

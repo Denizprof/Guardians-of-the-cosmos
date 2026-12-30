@@ -151,7 +151,7 @@ function InspectPanel({ box, context, events, collapsed, onSelectEvent, onSelect
               </ul>
               {sum.strongestQuake && (
                 <p className="small">
-                  Strongest earthquake: M{sum.strongestQuake.magnitude?.toFixed(1)}, {fmtDate(sum.strongestQuake.date)}.
+                  <span>Strongest earthquake</span>: M{sum.strongestQuake.magnitude?.toFixed(1)}, {fmtDate(sum.strongestQuake.date)}.
                 </p>
               )}
               <ul className="inspect-list">

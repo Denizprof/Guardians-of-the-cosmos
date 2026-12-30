@@ -524,6 +524,9 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   "Weather tool": "Hava durumu aracı",
   "Weather map": "Hava haritası",
   "Geography class": "Coğrafya dersi",
+  "Strongest earthquake": "En güçlü deprem",
+  "NISAR event analysis": "NISAR olay incelemesi",
+  "Geography lesson": "Coğrafya dersi",
   "Lesson": "Ders",
   "Geography class: maps, charts and a quiz": "Coğrafya dersi: haritalar, grafikler ve bir oyun",
   "See the whole Earth": "Dünyanın tamamına bak",
@@ -781,8 +784,6 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Where the data comes from': 'Veriler nereden geliyor',
   'See the full credits': 'Tüm kaynakları görün',
   'Get started': 'Başlayın',
-  'Five worked examples (an earthquake, a flood, a volcano, a forest clearing and a wildfire). Each compares radar images from before and after, with a timeline, and explains what you see at a Simple or Scientific level.':
-    'Beş hazır örnek (bir deprem, bir sel, bir yanardağ, bir orman kesimi ve bir orman yangını). Her biri önceki ve sonraki radar görüntülerini bir zaman çizelgesiyle karşılaştırır ve gördüklerinizi Basit ya da Bilimsel düzeyde açıklar.',
   'Choose which kinds of events appear on the globe, switch on catalogs of past earthquakes, tsunamis, eruptions, fires, landslides and floods, and set a range of years. Click a marker to read its record.':
     'Kürede hangi tür olayların görüneceğini seçin; geçmiş depremlerin, tsunamilerin, püskürmelerin, yangınların, heyelanların ve sellerin kataloglarını açın ve bir yıl aralığı belirleyin. Kaydını okumak için bir işaretçiye tıklayın.',
   'Lay global satellite datasets over the globe, such as daily true-colour imagery, snow, flood water or night lights. Each layer has a colour legend that says what its colours mean and where that comes from.':
@@ -1289,7 +1290,7 @@ export const TR: Record<string, string> = Object.assign(Object.create(null) as R
   'Earthquakes M7+ since 1900 (USGS)': '1900’den beri M7+ depremler (USGS)',
   'Significant eruptions since 1900 (NOAA NCEI)': '1900’den beri önemli püskürmeler (NOAA NCEI)',
   'Flood alerts since 2000 (GDACS)': '2000’den beri sel uyarıları (GDACS)',
-  'Landslides (NASA Global Landslide Catalog)': 'Heyelanlar (NASA Küresel Heyelan Kataloğu)',
+  'Landslides (NASA catalog, ends in 2017)': 'Heyelanlar (NASA kataloğu, 2017’de bitiyor)',
 
   // ---- Layers panel
   'Global datasets from NASA, ESA and partners, each live-checked. They show conditions, not a specific event.': 'NASA, ESA ve ortaklarından küresel veri setleri, her biri canlı olarak kontrol edildi. Belirli bir olayı değil, koşulları gösterirler.',

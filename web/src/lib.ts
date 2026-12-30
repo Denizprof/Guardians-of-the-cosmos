@@ -73,7 +73,7 @@ export const CATALOGS: { id: string; label: string; defaultOn: boolean }[] = [
   { id: 'usgs-earthquakes', label: 'Earthquakes M7+ since 1900 (USGS)', defaultOn: true },
   { id: 'noaa-volcanoes', label: 'Significant eruptions since 1900 (NOAA NCEI)', defaultOn: false },
   { id: 'gdacs-floods', label: 'Flood alerts since 2000 (GDACS)', defaultOn: false },
-  { id: 'nasa-glc', label: 'Landslides (NASA Global Landslide Catalog)', defaultOn: false },
+  { id: 'nasa-glc', label: 'Landslides (NASA catalog, ends in 2017)', defaultOn: false },
 ];
 
 const catalogCache = new Map<string, Promise<CatalogFile>>();

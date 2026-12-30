@@ -1338,7 +1338,7 @@ export default function App() {
         />
       )}
     </div>
-    {frontOpen && <FrontPage map={mainMap} onStart={startFromFront} onTutorial={startTutorial} onIntro={introFromFront} />}
+    {frontOpen && <FrontPage map={mainMap} onStart={startFromFront} onTutorial={startTutorial} onIntro={introFromFront} onLesson={() => { startFromFront(); setPopover('lesson'); }} />}
     {helpTopic && (
       <SimHelp
         topic={helpTopic}

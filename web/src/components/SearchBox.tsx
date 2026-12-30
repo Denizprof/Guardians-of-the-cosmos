@@ -150,7 +150,7 @@ export default function SearchBox({ events, onEvent, onPlace }: Props) {
               {it.kind === 'event' && (
                 <>
                   <div>{it.ev.title}</div>
-                  <div className="sub">NISAR event analysis · {it.ev.subtitle}</div>
+                  <div className="sub"><span>NISAR event analysis</span> · {it.ev.subtitle}</div>
                 </>
               )}
               {it.kind === 'place' && (

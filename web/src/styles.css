@@ -355,7 +355,7 @@ summary:active { color: var(--text); }
 .lang-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .tool-count { font: 600 var(--fs-micro) / 16px var(--mono); font-variant-numeric: tabular-nums; min-width: 16px; text-align: center; padding: 0 4px; border-radius: 999px; background: var(--focus); color: var(--on-focus); }
 /* Labels give way before the search box does. */
-@container (max-width: 1040px) { .tool-label { display: none; } .tool { width: var(--bar-h); padding: 0; justify-content: center; } .tool:has(.tool-count) { width: auto; padding: 0 8px; } }
+@container (max-width: 1220px) { .tool-label { display: none; } .tool { width: var(--bar-h); padding: 0; justify-content: center; } .tool:has(.tool-count) { width: auto; padding: 0 8px; } }
 @container (max-width: 700px) { .brand .mono { display: none; } }
 .hint {
   position: absolute; top: var(--under-bar-tag); left: 50%; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 12px; pointer-events: none;
@@ -1254,4 +1254,12 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
   .tools .tool, .tools .tool:has(.tool-count) { min-width: 0; width: auto; flex: 1 1 0; padding: 0; justify-content: center; }
   .tools > .lang-switch, .tools > .lang { flex: 0 0 auto; }
   .tools .lang-btn { min-width: 0; padding: 0 7px; }
+}
+
+/* short screens (old laptops, or Windows scaling on a 1366×768 one): the year bar and the cards give the globe room */
+@media (min-width: 821px) and (max-height: 640px) {
+  .history { padding-top: 4px; padding-bottom: 4px; }
+  .history-note { display: none; }
+  .weather-card, .geo-card { top: 64px; max-height: calc(100vh - 210px); overflow: auto; }
+  .weather-card p { margin: 2px 0; }
 }
