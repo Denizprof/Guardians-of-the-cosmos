@@ -164,6 +164,14 @@ export function TrueSizeTool({ map }: { map: MlMap | null }) {
   const [data, setData] = useState<GeoJSON.FeatureCollection>(fc([]));
   const [copy, setCopy] = useState<GeoJSON.FeatureCollection>(fc([]));
   useEffect(() => setData(fc(all ?? [])), [all]);
+  // on a globe a country keeps its look wherever it goes; a flat (Mercator) map stretches it towards the poles
+  const [flat, setFlat] = useState(true);
+  useEffect(() => {
+    if (!map || !flat) return;
+    map.setProjection({ type: 'mercator' });
+    map.easeTo({ center: [20, 30], zoom: 1.4, pitch: 0, bearing: 0, duration: 0 });
+    return () => { if (map.style) map.setProjection({ type: 'globe' }); };
+  }, [map, flat]);
   useEffect(() => setCopy(fc(moved ? [{ type: 'Feature', properties: { c: moved.shape.properties.c }, geometry: moveShape(moved.shape.geometry, moved.from, moved.to) }] : [])), [moved]);
   useMapData(map, 'geo-size', data, [area('#000000', 0.01), edge('#ffffff66', 0.8)]);
   useMapData(map, 'geo-size-copy', copy, [area('#ff6b8a', 0.55), edge('#ffffff', 2)]);
@@ -199,6 +207,11 @@ export function TrueSizeTool({ map }: { map: MlMap | null }) {
   return (
     <>
       <p>{failed ? 'The country data could not be loaded.' : all ? 'Drag a country somewhere else and compare. Its size on the ground stays the same.' : 'Loading…'}</p>
+      <div className="geo-row">
+        <button type="button" className="history-btn" aria-pressed={flat} onClick={() => setFlat(true)}>Flat map</button>
+        <button type="button" className="history-btn" aria-pressed={!flat} onClick={() => setFlat(false)}>Globe</button>
+      </div>
+      <p>{flat ? 'On this flat map a country looks bigger the nearer it is to a pole, and smaller near the equator.' : 'On the globe a country looks the same everywhere.'}</p>
       {moved && (
         <div role="status">
           <p className="geo-big">{moved.shape.properties[lang]}</p>

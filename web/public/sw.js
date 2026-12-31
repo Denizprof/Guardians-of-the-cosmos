@@ -2,7 +2,9 @@
 const APP = 'gsar-app-1';
 const TILES = 'gsar-tiles-1';
 const TILE_LIMIT = 1500;
-const TILE_HOSTS = ['tiles.maps.eox.at', 'tiles.openfreemap.org', 'cloudless.eox.at'];
+const TILE_HOSTS = ['tiles.maps.eox.at', 'tiles.openfreemap.org', 'cloudless.eox.at', 's3.amazonaws.com', 'server.arcgisonline.com'];
+// a radar picture of one day does not change (its address carries the date); other NASA layers do
+const RADAR = 'OPERA_L2_Radiometric_Terrain_Corrected_SAR';
 // the geography class works without a connection once these are in
 const LESSON = ['./', 'data/events.json', 'data/layers.json', 'data/context.json', 'data/countries.json', 'data/landforms.json', 'data/plates.json', 'data/koppen.png', 'data/tr-provinces.json'];
 
@@ -14,6 +16,9 @@ self.strategy = (url, navigate) => {
     if (u.pathname.includes('/api/')) return 'network';
     return 'stale-while-revalidate';
   }
+  if (u.hostname === 'gibs.earthdata.nasa.gov') return u.pathname.includes(RADAR) ? 'cache-first' : 'network';
+  // the list naming the newest street map: an old copy would point at files that are gone
+  if (u.hostname === 'tiles.openfreemap.org' && u.pathname === '/planet') return 'stale-while-revalidate';
   return TILE_HOSTS.includes(u.hostname) ? 'cache-first' : 'network';
 };
 
@@ -40,7 +45,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((names) => Promise.all(names.filter((n) => n.startsWith('gsar-') && n !== APP && n !== TILES).map((n) => caches.delete(n))))
+      .then((names) => Promise.all(names.filter((n) => n.startsWith('gsar-') && n !== APP && n !== TILES && n !== 'gsar-city-1').map((n) => caches.delete(n))))
       .then(() => self.clients.claim()),
   );
 });

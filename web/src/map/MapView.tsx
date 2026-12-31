@@ -203,6 +203,8 @@ function makeMap(container: HTMLElement, reducedMotion: () => boolean): MlMap {
   });
   map.on('style.load', () => {
     map.setProjection({ type: 'globe' });
+    // weak computers: one turn of the wheel goes further, so there are fewer pictures to draw on the way
+    if (isLite()) { map.scrollZoom.setWheelZoomRate(1 / 200); map.scrollZoom.setZoomRate(1 / 50); }
     if (isLite()) map.setSky({ 'atmosphere-blend': 0, 'fog-ground-blend': 0, 'horizon-fog-blend': 0 });
   });
   bindLabelLanguage(map);
@@ -313,6 +315,9 @@ function MapView(p: MapViewProps) {
       });
     }
     a.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'bottom-right');
+    // stacked as +, compass, −: moved in the page too, so the keyboard walks them in the order seen
+    const zoomOut = a.getContainer().querySelector('.maplibregl-ctrl-zoom-out');
+    zoomOut?.parentElement?.append(zoomOut);
     a.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     // Closest view: the scale bar never reads less than 50 m, at any latitude. zoomCeiling() is always a
     // value setMaxZoom() accepts: a throw here, in a 'moveend' fired from a React effect, stopped the whole app.
@@ -517,7 +522,8 @@ function MapView(p: MapViewProps) {
   // ---- 3D city of Türkiye: steps aside for investigations and the SAR lens
   useEffect(() => {
     city.current?.setAllowed(!p.selected && !lensOn);
-  }, [ready, p.selected, lensOn]);
+    city.current?.setYear(p.regionYear ?? null);
+  }, [ready, p.selected, lensOn, p.regionYear]);
 
   // ---- marker data: only when the data or the filters change. Opening or closing an investigation must not
   // re-serialize and re-cluster thousands of points (that is the visibility effect below).

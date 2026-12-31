@@ -51,3 +51,5 @@ Buildings that overlap a road or each other in the source data are cut back, so 
 NISAR L-band data: NASA/JPL-Caltech & ISRO, distributed by ASF DAAC (EOSDIS open data policy).
 
 3D city: Overture Maps Foundation, (c) OpenStreetMap contributors, Microsoft, Google (ODbL 1.0).
+
+| World Settlement Footprint Evolution (DLR, https://geoservice.dlr.de/web/datasets/wsf_evo) | Which year each spot in Türkiye was first built up, 1985–2015, so the 3D city follows the timeline | CC BY 4.0 |

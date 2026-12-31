@@ -74,8 +74,22 @@ export class BuildingArchive {
     })().catch((e: unknown) => { this.head = null; throw e; }));
   }
 
-  /** The decoded tile, or null where there are no buildings. */
+  /** The decoded tile, or null where there are no buildings. Kept on the computer: the next visit needs no download. */
   async tile(x: number, y: number, signal?: AbortSignal): Promise<Uint8Array | null> {
+    const key = `${this.url}?tile=${x}-${y}`;
+    const store = await globalThis.caches?.open('gsar-city-1').catch(() => undefined);
+    const kept = await store?.match(key).catch(() => undefined);
+    if (kept) return new Uint8Array(await kept.arrayBuffer());
+    const bytes = await this.download(x, y, signal);
+    if (store && bytes) {
+      await store.put(key, new Response(bytes.slice())).catch(() => {}); // a full disk must not break the city
+      const keys = await store.keys();
+      await Promise.all(keys.slice(0, Math.max(0, keys.length - 120)).map((k) => store.delete(k)));
+    }
+    return bytes;
+  }
+
+  private async download(x: number, y: number, signal?: AbortSignal): Promise<Uint8Array | null> {
     const { root, leaves, data } = await this.open(), id = tileId(TILE_ZOOM, x, y);
     let e = findEntry(root, id);
     for (let depth = 0; e && e.run === 0 && depth < 4; depth++) {

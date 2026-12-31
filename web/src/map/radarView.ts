@@ -1,5 +1,6 @@
 // The whole globe as the Sentinel-1 radar sees it (OPERA RTC-S1 on NASA GIBS). One day holds only the strips flown
 // that day, so each tile is put together from the newest day backwards until no hole is left.
+import { isLite } from '../app/perf';
 import type { TileOverlay } from './overlays';
 
 export const RADAR_PROTOCOL = 'radar-view';
@@ -20,7 +21,7 @@ export function radarOverlay(now = new Date()): TileOverlay {
     // twice the picture size: a quarter of the tiles, because each may need 24 requests
     tileSize: PX * 2,
     minzoom: 0,
-    maxzoom: 12,
+    maxzoom: isLite() ? 9 : 12, // closer in, the lighter version enlarges what it has
     opacity: 1,
     // grey like a radar picture: the colour channels of the product look like noise on a globe
     paint: { 'raster-saturation': -1, 'raster-contrast': 0.25, 'raster-brightness-min': 0.05 },
@@ -29,17 +30,17 @@ export function radarOverlay(now = new Date()): TileOverlay {
 }
 
 /** Asks a whole orbit at once, then another if holes are left, until `draw` says the picture is full. Returns the days drawn. */
-export async function collectDays<T>(days: string[], load: (day: string) => Promise<T>, draw: (picture: T) => { full: boolean; empty: boolean }): Promise<number> {
+export async function collectDays<T>(days: string[], load: (day: string) => Promise<T>, draw: (picture: T) => { full: boolean; empty: boolean }, atOnce = ORBIT_DAYS): Promise<number> {
   let drawn = 0, failure: unknown, nothing = true;
-  for (let i = 0; i < days.length; i += ORBIT_DAYS) {
-    for (const got of await Promise.allSettled(days.slice(i, i + ORBIT_DAYS).map(load))) {
+  for (let i = 0; i < days.length; i += atOnce) {
+    for (const got of await Promise.allSettled(days.slice(i, i + atOnce).map(load))) {
       if (got.status === 'rejected') { failure = got.reason; continue; }
       const { full, empty } = draw(got.value);
       drawn++;
       nothing &&= empty;
       if (full) return drawn;
     }
-    if (drawn && nothing) break; // open sea: the radar does not record here
+    if (drawn && nothing && i + atOnce >= ORBIT_DAYS) break; // open sea: the radar does not record here
   }
   if (!drawn) throw failure;
   return drawn;
@@ -62,7 +63,8 @@ async function tile(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
     let holes = 0;
     for (let i = 3; i < a.length; i += 4) if (a[i] === 0) holes++;
     return { full: holes === 0, empty: holes === PX * PX };
-  });
+    // weak computer or connection: ask a few days at a time, and stop as soon as the picture is full
+  }, isLite() ? 4 : ORBIT_DAYS);
   signal.throwIfAborted();
   return (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer();
 }
