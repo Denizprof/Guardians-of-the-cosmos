@@ -313,6 +313,9 @@ function MapView(p: MapViewProps) {
       });
     }
     a.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'bottom-right');
+    // stacked as +, compass, −: moved in the page too, so the keyboard walks them in the order seen
+    const zoomOut = a.getContainer().querySelector('.maplibregl-ctrl-zoom-out');
+    zoomOut?.parentElement?.append(zoomOut);
     a.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     // Closest view: the scale bar never reads less than 50 m, at any latitude. zoomCeiling() is always a
     // value setMaxZoom() accepts: a throw here, in a 'moveend' fired from a React effect, stopped the whole app.
