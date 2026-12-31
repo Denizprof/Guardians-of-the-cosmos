@@ -1267,3 +1267,5 @@ details.concept p { margin: var(--sp-1) 0 var(--sp-2); }
 .geo-options { display: grid; gap: 4px; margin-bottom: 6px; }
 .geo-options .history-btn.right { border-color: #35d07f; background: rgba(53, 208, 127, 0.25); }
 .geo-options .history-btn.wrong { border-color: #ff6b8a; background: rgba(255, 107, 138, 0.25); }
+/* the note sits above the city button: beside it, the timeline bar would cut it off */
+@media (min-width: 821px) { .city-ctrl { position: relative; } .app:has(.history) .city-note:not(:empty) { position: absolute; left: 0; bottom: calc(100% + 6px); width: max-content; max-width: 280px; } }

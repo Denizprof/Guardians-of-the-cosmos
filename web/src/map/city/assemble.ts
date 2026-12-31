@@ -2,7 +2,7 @@
 import type { Item, MeshWriter, Tree } from './buffers';
 import { buildingItems, plantTrees } from './details';
 import { readBuildings, type Building } from './footprints';
-import type { P2 } from './geometry';
+import { centroid, type P2 } from './geometry';
 import type { Ground, Photo } from './groundTiles';
 import { buildMesh, type Placed } from './mesh';
 import { readMapTile } from './openmap';
@@ -15,6 +15,8 @@ export interface TileInput {
   /** tile width in metres, and the latitude of its middle */
   side: number; lat: number;
   ground: Ground; photo: Photo | null;
+  /** for an old year: was there a town at this spot (metres from the tile's middle) by then? */
+  stood?: (x: number, y: number) => boolean;
 }
 export interface Scenery {
   /** buildings of this tile first, then those of its neighbours near the border (not drawn) */
@@ -49,8 +51,9 @@ export function clipLine(pts: readonly P2[], half: number): P2[][] {
   return out;
 }
 
-export function assemble({ bytes, mapBytes, side, lat, ground, photo }: TileInput): Scenery {
-  const separated = bytes ? separate(readBuildings(bytes, side)) : [], ours = separated.filter((b) => !b.outside);
+export function assemble({ bytes, mapBytes, side, lat, ground, photo, stood }: TileInput): Scenery {
+  const read = bytes ? readBuildings(bytes, side) : [];
+  const separated = separate(stood ? read.filter((b) => stood(...centroid(b.ring))) : read), ours = separated.filter((b) => !b.outside);
   const buildings = [...ours, ...separated.filter((b) => b.outside)].slice(0, MOST_BUILDINGS);
   const map = readMapTile(mapBytes, side), baseZ = ground(0, 0);
   // upper parts keep their place in the list, but are fitted as "fixed": they do not touch the street

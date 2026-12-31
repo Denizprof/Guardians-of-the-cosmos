@@ -2,9 +2,10 @@
 import * as maplibregl from 'maplibre-gl';
 import type { Map as MlMap } from 'maplibre-gl';
 import { onLangChange } from '../../i18n';
-import { isLite } from '../../app/perf';
+import { isLite, slowNetwork } from '../../app/perf';
 import { TERRAIN } from '../style';
 import { firstSymbolId } from '../overlays';
+import { yearRule } from './built';
 import { buildingCard } from './card';
 import { CityControl, type CityStatus } from './CityControl';
 import { CITY_LAYER, CityLayer } from './cityLayer';
@@ -22,7 +23,7 @@ export const STREET_ZOOM = 20.5;
 const STREET_PITCH = 80;
 const FLAT = 20;
 const RETRY_MS = 15_000;
-const CREDIT = '<a href="https://overturemaps.org" target="_blank" rel="noopener">Buildings: Overture Maps Foundation</a>, © OpenStreetMap contributors, Microsoft, Google';
+const CREDIT = '<a href="https://overturemaps.org" target="_blank" rel="noopener">Buildings: Overture Maps Foundation</a>, © OpenStreetMap contributors, Microsoft, Google · Built-up years: WSF Evolution © DLR (CC BY 4.0)';
 
 /** A touch screen as small as a phone's, upright or on its side. */
 const PHONE = '(pointer: coarse) and (max-width: 820px), (pointer: coarse) and (max-height: 500px)';
@@ -32,13 +33,15 @@ const remembered = (): boolean => {
   try { const v = localStorage.getItem(KEY); return v === null ? usual : v !== '0'; } catch { return usual; }
 };
 /** Fewer tiles on a computer that is probably weaker: a tile holds up to 17,000 buildings. */
-const mostTiles = (): number => { const n = navigator as Navigator & { deviceMemory?: number }; return (n.hardwareConcurrency ?? 8) < 8 || (n.deviceMemory ?? 8) < 8 ? 4 : 9; };
+const mostTiles = (): number => { const n = navigator as Navigator & { deviceMemory?: number; connection?: Parameters<typeof slowNetwork>[0] }; return (n.hardwareConcurrency ?? 8) < 8 || (n.deviceMemory ?? 8) < 8 || slowNetwork(n.connection) ? 4 : 9; };
 
 export interface CityOptions { reducedMotion: () => boolean; onError: (source: string) => void; onLimits: () => void }
 
 export class City {
   private on = remembered();
   private allowed = true;
+  private year: number | 'before' | null = null;
+  private yearTimer = 0;
   private loader: TileLoader | null = null;
   private layer: CityLayer | null = null;
   private streets: Streets | null = null;
@@ -64,13 +67,28 @@ export class City {
   /** Investigations and the radar lens need a clear view of their own imagery, so the city steps aside. */
   setAllowed(allowed: boolean): void { if (allowed !== this.allowed) { this.allowed = allowed; this.sync(); } }
 
+  /** The year on the timeline. Old years rebuild the city with only what stood then, once the slider rests. */
+  setYear(year: number | null): void {
+    window.clearTimeout(this.yearTimer);
+    const rule = yearRule(year);
+    if (rule === this.year) return;
+    this.yearTimer = window.setTimeout(() => {
+      this.year = rule;
+      this.popup?.remove();
+      this.stop();
+      this.failed.clear();
+      this.sync();
+      this.o.onLimits();
+    }, 300);
+  }
+
   /** How close the camera may go here, or null for the map's own limit. */
   zoomLimit(): number | null {
     const c = this.map.getCenter();
     return this.active() && inTurkiye(c.lng, c.lat) ? STREET_ZOOM : null;
   }
 
-  private active(): boolean { return this.on && this.allowed && !this.broken; }
+  private active(): boolean { return this.on && this.allowed && !this.broken && this.year !== 'before'; }
 
   private toggle(): void {
     this.on = !this.on;
@@ -89,7 +107,10 @@ export class City {
     if (!this.active()) this.stop();
     for (const key of tilesToDrop([...this.loaded.keys()], this.wanted, ...tileAt(c.lng, c.lat), this.most)) this.drop(key);
     const now = performance.now();
-    this.loader?.want(list.map((t) => ({ key: tileKey(t.x, t.y), request: { ...t, exaggeration: map.getTerrain()?.exaggeration ?? TERRAIN.exaggeration } }))
+    this.loader?.want(list.map((t) => ({ key: tileKey(t.x, t.y), request: {
+      ...t, exaggeration: map.getTerrain()?.exaggeration ?? TERRAIN.exaggeration,
+      ...(typeof this.year === 'number' ? { year: this.year, builtBase: new URL('data/built/', document.baseURI).href } : {}),
+    } }))
       .filter(({ key }) => !this.loaded.has(key) && now - (this.failed.get(key) ?? -Infinity) > RETRY_MS));
     const pitch = this.active() && here && map.getZoom() >= CITY_ZOOM ? STREET_PITCH : this.basePitch;
     if (map.getMaxPitch() !== pitch) map.setMaxPitch(pitch);
@@ -100,6 +121,7 @@ export class City {
     const c = this.map.getCenter(), z = this.map.getZoom();
     if (!this.allowed || this.broken || !inTurkiye(c.lng, c.lat) || z < BUTTON_ZOOM) return 'hidden';
     if (!this.on) return 'off';
+    if (this.year === 'before') return 'before';
     if (z < CITY_ZOOM) return 'far';
     if (this.loader?.pending) return 'loading';
     if (this.wanted.some((k) => this.failed.has(k))) return 'failed';
@@ -162,6 +184,7 @@ export class City {
   }
 
   destroy(): void {
+    window.clearTimeout(this.yearTimer);
     this.offLang();
     this.map.off('moveend', this.update);
     this.stop();

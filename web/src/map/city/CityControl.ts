@@ -1,9 +1,10 @@
 // The "3D city" button on the map. It shows only over Türkiye, where the buildings are.
 import type { IControl } from 'maplibre-gl';
 
-export type CityStatus = 'hidden' | 'off' | 'far' | 'loading' | 'ready' | 'empty' | 'failed';
+export type CityStatus = 'hidden' | 'off' | 'far' | 'loading' | 'ready' | 'empty' | 'failed' | 'before';
 const TEXT: Record<CityStatus, string> = {
   hidden: '', off: '', far: 'Zoom in to see the buildings', loading: 'Loading buildings…', ready: '', empty: 'No buildings are mapped here',
+  before: 'No building data before 1985',
   failed: 'Some buildings could not be loaded. Move the map to try again.',
 };
 
